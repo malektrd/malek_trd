@@ -1,18 +1,96 @@
-<section class="features" id="features">
-  <div class="feature">
-    <h3>إدارة الحسابات</h3>
-    <p>أضف حسابات التداول الخاصة بك وتابع أداء كل حساب بشكل مستقل.</p>
-  </div>
-  <div class="feature">
-    <h3>سجل الصفقات</h3>
-    <p>سجّل صفقاتك واحتفظ بتاريخ تداولاتك في مكان واحد.</p>
-  </div>
-  <div class="feature">
-    <h3>تحليل الأداء</h3>
-    <p>تابع الأرباح والخسائر ونسبة النجاح ومؤشرات أدائك.</p>
-  </div>
-  <div class="feature">
-    <h3>تطوير استراتيجيتك</h3>
-    <p>افهم نتائج قراراتك واكتشف فرص تحسين أسلوب تداولك.</p>
-  </div>
-</section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>MALEK TRD | Trading Intelligence</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b1020;
+      color: #f5f7fb;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 7%;
+      border-bottom: 1px solid #202a40;
+    }
+    .logo { font-size: 23px; font-weight: 800; letter-spacing: 2px; }
+    .logo span { color: #36d6a5; }
+    nav { display: flex; gap: 24px; }
+    nav a { color: #aab5ca; text-decoration: none; font-size: 14px; }
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 110px 24px;
+      text-align: center;
+    }
+    .tag {
+      display: inline-block;
+      color: #36d6a5;
+      border: 1px solid #236d5b;
+      border-radius: 30px;
+      padding: 9px 16px;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    h1 { font-size: clamp(42px, 8vw, 76px); margin: 28px 0 18px; }
+    h1 span { color: #36d6a5; }
+    p { color: #aab5ca; line-height: 1.8; font-size: 17px; }
+    .button {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 15px 28px;
+      background: #36d6a5;
+      color: #07131a;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #78849b;
+      border-top: 1px solid #202a40;
+      font-size: 13px;
+    }
+    @media(max-width:600px) {
+      nav { gap: 12px; }
+      nav a { font-size: 12px; }
+      header { padding: 20px; }
+      main { padding: 85px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">MALEK <span>TRD</span></div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="tag">TRADING INTELLIGENCE PLATFORM</div>
+    <h1>Trade Smarter.<br><span>Understand Better.</span></h1>
+    <p id="about">
+      Your trading journey, organized in one place.
+      Analyze performance, track decisions, and build consistency.
+    </p>
+    <a class="button" href="#features">Explore MALEK TRD</a>
+    <div id="features" style="margin-top:85px">
+      <h2>Your Trading. Your Data.</h2>
+      <p>Trading journal · Performance analytics · Account management</p>
+    </div>
+  </main>
+
+  <footer>© 2026 MALEK TRD — A JAMACO Product</footer>
+</body>
+</html>
