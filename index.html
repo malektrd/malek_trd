@@ -1,47 +1,439 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1020">
-<title>MALEK TRD | Trading Intelligence</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#0b1020;color:#f5f7fb;font-family:Arial,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:24px 7%;border-bottom:1px solid #202a40}
-.logo{font-size:23px;font-weight:800;letter-spacing:2px}
-.logo span{color:#36d6a5}
-nav{display:flex;gap:24px}
-nav a{color:#aab5ca;text-decoration:none;font-size:14px}
-main{max-width:1100px;margin:auto;padding:110px 24px;text-align:center}
-.tag{display:inline-block;color:#36d6a5;border:1px solid #236d5b;border-radius:30px;padding:9px 16px;font-size:12px;letter-spacing:1px}
-h1{font-size:clamp(42px,8vw,76px);margin:28px 0 18px}
-h1 span{color:#36d6a5}
-p{color:#aab5ca;line-height:1.8;font-size:17px}
-.button{display:inline-block;margin-top:25px;padding:15px 28px;background:#36d6a5;color:#07131a;border-radius:8px;text-decoration:none;font-weight:bold}
-footer{text-align:center;padding:25px;color:#78849b;border-top:1px solid #202a40;font-size:13px}
-@media(max-width:600px){nav{gap:12px}nav a{font-size:12px}header{padding:20px}main{padding:85px 20px}}
-</style>
-</head<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>>
-  <!-- Test Supabase Connection -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+
+  <title>MALEK TRD | Trading Intelligence</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0b1020;
+      color: #f5f7fb;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 7%;
+      border-bottom: 1px solid #202a40;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .logo span,
+    h1 span {
+      color: #36d6a5;
+    }
+
+    nav a {
+      color: #aab5ca;
+      text-decoration: none;
+      margin-right: 20px;
+      font-size: 14px;
+    }
+
+    main {
+      width: min(100% - 32px, 950px);
+      margin: auto;
+      padding: 75px 0;
+      text-align: center;
+    }
+
+    .tag {
+      display: inline-block;
+      color: #36d6a5;
+      border: 1px solid #236d5b;
+      border-radius: 30px;
+      padding: 9px 16px;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      font-size: clamp(38px, 7vw, 68px);
+      margin: 25px 0 15px;
+    }
+
+    p {
+      color: #aab5ca;
+      line-height: 1.8;
+    }
+
+    .auth-box {
+      max-width: 430px;
+      margin: 45px auto 0;
+      padding: 28px;
+      background: #121b2e;
+      border: 1px solid #26334b;
+      border-radius: 16px;
+      text-align: right;
+    }
+
+    .auth-box h2 {
+      text-align: center;
+      margin-top: 0;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin: 12px 0;
+      border: 1px solid #34425d;
+      border-radius: 8px;
+      background: #0b1020;
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #36d6a5;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      border: 0;
+      border-radius: 8px;
+      background: #36d6a5;
+      color: #07131a;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #26334b;
+      color: white;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      min-height: 24px;
+      text-align: center;
+      font-size: 14px;
+      margin-top: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .account-box {
+      display: none;
+      max-width: 430px;
+      margin: 25px auto;
+      padding: 25px;
+      background: #121b2e;
+      border: 1px solid #26334b;
+      border-radius: 16px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #78849b;
+      border-top: 1px solid #202a40;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 18px;
+      }
+
+      nav a {
+        margin-right: 10px;
+        font-size: 12px;
+      }
+
+      main {
+        padding: 55px 0;
+      }
+
+      .auth-box {
+        padding: 20px;
+      }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
 <body>
-<header>
-<div class="logo">MALEK <span>TRD</span></div>
-<nav>
-<a href="#features">Features</a>
-<a href="#about">About</a>
-</nav>
-</header>
-<main>
-<div class="tag">TRADING INTELLIGENCE PLATFORM</div>
-<h1>Trade Smarter.<br><span>Understand Better.</span></h1>
-<p id="about">Your trading journey, organized in one place. Analyze performance, track decisions, and build consistency.</p>
-<a class="button" href="#features">Explore MALEK TRD</a>
-<div id="features" style="margin-top:85px">
-<h2>Your Trading. Your Data.</h2>
-<p>Trading journal · Performance analytics · Account management</p>
-</div>
-</main>
-<footer>© 2026 MALEK TRD — A JAMACO Product</footer>
+
+  <header>
+    <div class="logo">MALEK <span>TRD</span></div>
+
+    <nav>
+      <a href="#home">الرئيسية</a>
+      <a href="#account">حسابي</a>
+    </nav>
+  </header>
+
+  <main id="home">
+
+    <div class="tag">TRADING INTELLIGENCE PLATFORM</div>
+
+    <h1>
+      Trade Smarter.<br>
+      <span>Understand Better.</span>
+    </h1>
+
+    <p>
+      منصة MALEK TRD لتنظيم تداولاتك وتحليل أدائك
+      ومتابعة حساباتك وبناء قرارات تداول أكثر انضباطاً.
+    </p>
+
+    <section class="auth-box" id="authBox">
+
+      <h2>إنشاء حساب أو تسجيل الدخول</h2>
+
+      <input
+        id="email"
+        type="email"
+        placeholder="البريد الإلكتروني"
+        autocomplete="email"
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="كلمة المرور"
+        autocomplete="current-password"
+      >
+
+      <button id="signupBtn">إنشاء حساب جديد</button>
+
+      <button id="loginBtn" class="secondary">
+        تسجيل الدخول
+      </button>
+
+      <button id="googleBtn" class="secondary">
+        المتابعة باستخدام Google
+      </button>
+
+      <div class="message" id="message"></div>
+
+    </section>
+
+    <section class="account-box" id="account">
+
+      <h2>مرحباً بك في MALEK TRD</h2>
+
+      <p id="userEmail"></p>
+
+      <button id="logoutBtn">تسجيل الخروج</button>
+
+    </section>
+
+  </main>
+
+  <footer>
+    © 2026 MALEK TRD — A JAMACO Product
+  </footer>
+
+  <script>
+    // Supabase project settings
+
+    const SUPABASE_URL =
+      "https://zguyqqbjanpxxhellyly.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_9-S4XCBbJm0Rf2oyOsm6gQ_P5N174sz";
+
+    // Connect to Supabase
+
+    const { createClient } = supabase;
+
+    const db = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    // Page elements
+
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const message = document.getElementById("message");
+
+    const authBox = document.getElementById("authBox");
+    const accountBox = document.getElementById("account");
+    const userEmail = document.getElementById("userEmail");
+
+    const signupBtn = document.getElementById("signupBtn");
+    const loginBtn = document.getElementById("loginBtn");
+    const googleBtn = document.getElementById("googleBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function showMessage(text, success = false) {
+      message.textContent = text;
+      message.style.color = success ? "#36d6a5" : "#ff8585";
+    }
+
+    function setLoading(loading) {
+      signupBtn.disabled = loading;
+      loginBtn.disabled = loading;
+      googleBtn.disabled = loading;
+    }
+
+    function getCredentials() {
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showMessage("يرجى إدخال البريد الإلكتروني وكلمة المرور.");
+        return null;
+      }
+
+      if (password.length < 6) {
+        showMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+        return null;
+      }
+
+      return { email, password };
+    }
+
+    // Create account
+
+    signupBtn.addEventListener("click", async () => {
+      const credentials = getCredentials();
+      if (!credentials) return;
+
+      setLoading(true);
+      showMessage("جارٍ إنشاء الحساب...", true);
+
+      try {
+        const { data, error } = await db.auth.signUp({
+          email: credentials.email,
+          password: credentials.password
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          showMessage("تم إنشاء الحساب وتسجيل الدخول بنجاح.", true);
+        } else {
+          showMessage(
+            "تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد التسجيل.",
+            true
+          );
+        }
+
+      } catch (error) {
+        showMessage(error.message);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Login
+
+    loginBtn.addEventListener("click", async () => {
+      const credentials = getCredentials();
+      if (!credentials) return;
+
+      setLoading(true);
+      showMessage("جارٍ تسجيل الدخول...", true);
+
+      try {
+        const { error } = await db.auth.signInWithPassword({
+          email: credentials.email,
+          password: credentials.password
+        });
+
+        if (error) throw error;
+
+        showMessage("تم تسجيل الدخول بنجاح.", true);
+
+      } catch (error) {
+        showMessage(error.message);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Google login
+
+    googleBtn.addEventListener("click", async () => {
+      setLoading(true);
+      showMessage("جارٍ الانتقال إلى Google...", true);
+
+      try {
+        const { error } = await db.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: window.location.origin
+          }
+        });
+
+        if (error) throw error;
+
+      } catch (error) {
+        showMessage(error.message);
+        setLoading(false);
+      }
+    });
+
+    // Logout
+
+    logoutBtn.addEventListener("click", async () => {
+      const { error } = await db.auth.signOut();
+
+      if (error) {
+        showMessage(error.message);
+      } else {
+        showMessage("تم تسجيل الخروج.", true);
+      }
+    });
+
+    // Update interface according to login status
+
+    async function updateInterface() {
+      const { data, error } = await db.auth.getSession();
+
+      if (error) {
+        showMessage(error.message);
+        return;
+      }
+
+      const session = data.session;
+
+      if (session) {
+        authBox.style.display = "none";
+        accountBox.style.display = "block";
+        userEmail.textContent = session.user.email;
+      } else {
+        authBox.style.display = "block";
+        accountBox.style.display = "none";
+      }
+    }
+
+    db.auth.onAuthStateChange(() => {
+      updateInterface();
+    });
+
+    updateInterface();
+
+  </script>
+
 </body>
 </html>
