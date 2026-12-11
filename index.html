@@ -239,6 +239,129 @@ function translate(){
 
 $("languageBtn").onclick=()=>{
  currentLanguage=currentLanguage==="ar"?"en":"ar";
+async function loadTrades() {
+  const { data: userData, error: userError } = await db.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("يرجى تسجيل الدخول أولاً.");
+    return;
+  }
+
+  const { data, error } = await db
+    .from("trades")
+    .select("*")
+    .eq("user_id", userData.user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("تعذر تحميل الصفقات: " + error.message);
+    return;
+  }
+
+  const area = $("tradesEmpty");
+  area.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    area.textContent = "لا توجد صفقات مسجلة حتى الآن.";
+    return;
+  }
+
+  data.forEach(trade => {
+    const item = document.createElement("div");
+    item.className = "card";
+    item.style.marginTop = "10px";
+
+    const details = document.createElement("p");
+    details.textContent =
+      trade.symbol + " | " + trade.direction +
+      " | الدخول: " + (trade.entry_price ?? "-") +
+      " | الخروج: " + (trade.exit_price ?? "-") +
+      " | الربح/الخسارة: " + (trade.profit_loss ?? "-");
+
+    item.appendChild(details);
+    area.appendChild(item);
+  });
+}
+
+async function openTradeForm() {
+  const symbol = prompt("رمز السوق، مثال XAUUSD:");
+  if (!symbol || !symbol.trim()) return;
+
+  const direction = prompt("نوع الصفقة: Buy أو Sell:");
+  if (direction !== "Buy" && direction !== "Sell") {
+    alert("اكتب Buy أو Sell باللغة الإنجليزية.");
+    return;
+  }
+
+  const entry = Number(prompt("سعر الدخول:"));
+  if (!Number.isFinite(entry) || entry <= 0) {
+    alert("سعر الدخول غير صحيح.");
+    return;
+  }
+
+  const exit = Number(prompt("سعر الخروج:"));
+  if (!Number.isFinite(exit) || exit <= 0) {
+    alert("سعر الخروج غير صحيح.");
+    return;
+  }
+
+  const volume = Number(prompt("حجم العقد:"));
+  if (!Number.isFinite(volume) || volume <= 0) {
+    alert("حجم العقد غير صحيح.");
+    return;
+  }
+
+  const profit = Number(prompt("الربح أو الخسارة:"));
+  if (!Number.isFinite(profit)) {
+    alert("قيمة الربح أو الخسارة غير صحيحة.");
+    return;
+  }
+
+  const { data: userData, error: userError } = await db.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("يرجى تسجيل الدخول أولاً.");
+    return;
+  }
+
+  const { error } = await db.from("trades").insert({
+    user_id: userData.user.id,
+    symbol: symbol.trim().toUpperCase(),
+    direction: direction,
+    entry_price: entry,
+    exit_price: exit,
+    volume: volume,
+    profit_loss: profit,
+    closed_at: new Date().toISOString()
+  });
+
+  if (error) {
+    alert("تعذر حفظ الصفقة: " + error.message);
+    return;
+  }
+
+  alert("تم حفظ الصفقة بنجاح.");
+  await loadTrades();
+}
+
+$("addTrade").onclick = openTradeForm;
+
+$("navTrades").onclick = async () => {
+  $("welcome").textContent = "سجل الصفقات";
+  await loadTrades();
+};
+
+$("navDashboard").onclick = () => {
+  $("welcome").textContent = "لوحة التحكم";
+};
+
+$("navAccounts").onclick = () => {
+  $("welcome").textContent = "حسابات التداول";
+};
+
+$("navAnalytics").onclick = () => {
+  $("welcome").textContent = "تحليل الأداء";
+}; 
  translate();
 };
 
@@ -506,19 +629,6 @@ db.auth.onAuthStateChange(()=>{
 
 $("addAccount").onclick=openAccountForm;
 
-["addTrade","navDashboard","navAccounts","navTrades","navAnalytics"].forEach(id=>{
- $(id).onclick=()=>{
-  const messages={
-   addTrade:"سيتم تفعيل تسجيل الصفقات في المرحلة التالية.",
-   navDashboard:"لوحة التحكم",
-   navAccounts:"حسابات التداول",
-   navTrades:"سجل الصفقات",
-   navAnalytics:"تحليل الأداء"
-  };
-
-  showMessage(messages[id],true);
- };
-});
 
 translate();
 refreshInterface();
