@@ -699,7 +699,7 @@ $("page-trades").prepend(panel);
       user_id:auth.user.id,
       account_id:String(fd.get("account_id")),
       symbol:String(fd.get("symbol")).trim().toUpperCase(),
-      direction:fd.get("direction"),
+     direction:String(fd.get("direction")).toLowerCase(),
       entry_price:Number(fd.get("entry_price")),
       exit_price:Number(fd.get("exit_price")),
       volume:Number(fd.get("volume")),
