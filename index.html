@@ -595,104 +595,146 @@ function renderTrades(){
  });
 }
 
-function openTradeForm(){
- if($("tradeForm"))return;
 
- const panel=document.createElement("div");
- panel.id="tradeForm";
- panel.className="panel section";
-
- panel.innerHTML=`
-  <h3>تسجيل صفقة جديدة</h3>
-  <form id="tradeEntry">
-   <div class="form-grid">
-    <div>
-     <label>رمز السوق</label>
-     <input name="symbol" placeholder="XAUUSD" required>
-    </div>
-    <div>
-     <label>نوع الصفقة</label>
-     <select name="direction">
-      <option value="Buy">Buy</option>
-      <option value="Sell">Sell</option>
-     </select>
-    </div>
-    <div>
-     <label>سعر الدخول</label>
-     <input name="entry_price" type="number" step="any" min="0.00000001" required>
-    </div>
-    <div>
-     <label>سعر الخروج</label>
-     <input name="exit_price" type="number" step="any" min="0.00000001" required>
-    </div>
-    <div>
-     <label>حجم العقد</label>
-     <input name="volume" type="number" step="any" min="0.00000001" required>
-    </div>
-    <div>
-     <label>الربح أو الخسارة</label>
-     <input name="profit_loss" type="number" step="any" required>
-    </div>
-   </div>
-   <div class="actions">
-    <button type="submit">حفظ الصفقة</button>
-    <button type="button" class="secondary" id="cancelTrade">إلغاء</button>
-   </div>
-   <p id="tradeMessage" class="message"></p>
-  </form>
- `;
-
- $("page-trades").prepend(panel);
-
- $("cancelTrade").onclick=()=>panel.remove();
-
- $("tradeEntry").onsubmit=async e=>{
-  e.preventDefault();
-
-  const form=e.currentTarget;
-  const fd=new FormData(form);
-
-  const entry=Number(fd.get("entry_price"));
-  const exit=Number(fd.get("exit_price"));
-  const volume=Number(fd.get("volume"));
-  const profit=Number(fd.get("profit_loss"));
-
-  if(!Number.isFinite(entry)||entry<=0||
-     !Number.isFinite(exit)||exit<=0||
-     !Number.isFinite(volume)||volume<=0||
-     !Number.isFinite(profit)){
-   $("tradeMessage").textContent="تحقق من جميع القيم.";
-   return;
-  }
-
+async function openTradeForm(){
   const {data:auth,error:authError}=await db.auth.getUser();
 
   if(authError||!auth.user){
-   $("tradeMessage").textContent="يرجى تسجيل الدخول.";
-   return;
+    alert("يرجى تسجيل الدخول.");
+    return;
   }
 
-  const payload={
-   user_id:auth.user.id,
-   symbol:String(fd.get("symbol")).trim().toUpperCase(),
-   direction:fd.get("direction"),
-   entry_price:entry,
-   exit_price:exit,
-   volume:volume,
-   profit_loss:profit,
-   closed_at:new Date().toISOString()
+  const {data:accountRows,error:accountError}=await db
+    .from("trading_accounts")
+    .select("id,account_name")
+    .eq("user_id",auth.user.id)
+    .order("created_at",{ascending:false});
+
+  if(accountError){
+    alert("تعذر تحميل حسابات التداول: "+accountError.message);
+    return;
+  }
+
+  if(!accountRows||accountRows.length===0){
+    alert("أضف حساب تداول أولاً.");
+    return;
+  }
+
+  if($("tradeForm"))return;
+
+  const panel=document.createElement("div");
+  panel.id="tradeForm";
+  panel.className="panel section";
+
+  panel.innerHTML=`
+    <h3>تسجيل صفقة جديدة</h3>
+    <form id="tradeEntry">
+
+      <label>حساب التداول</label>
+      <select name="account_id" id="tradeAccount" required></select>
+
+      <div class="form-grid">
+        <div>
+          <label>رمز السوق</label>
+          <input name="symbol" placeholder="XAUUSD" required>
+        </div>
+
+        <div>
+          <label>نوع الصفقة</label>
+          <select name="direction">
+            <option value="Buy">Buy</option>
+            <option value="Sell">Sell</option>
+          </select>
+        </div>
+
+        <div>
+          <label>سعر الدخول</label>
+          <input name="entry_price" type="number" step="any" min="0.00000001" required>
+        </div>
+
+        <div>
+          <label>سعر الخروج</label>
+          <input name="exit_price" type="number" step="any" min="0.00000001" required>
+        </div>
+
+        <div>
+          <label>حجم العقد</label>
+          <input name="volume" type="number" step="any" min="0.00000001" required>
+        </div>
+
+        <div>
+          <label>الربح أو الخسارة</label>
+          <input name="profit_loss" type="number" step="any" required>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit">حفظ الصفقة</button>
+        <button type="button" class="secondary" id="cancelTrade">إلغاء</button>
+      </div>
+
+      <p id="tradeMessage" class="message"></p>
+    </form>
+  `;
+
+$("tradesEmpty").parentElement.prepend(panel);
+
+  const selector=$("tradeAccount");
+
+  accountRows.forEach(account=>{
+    const option=document.createElement("option");
+    option.value=account.id;
+    option.textContent=account.account_name;
+    selector.appendChild(option);
+  });
+
+  $("cancelTrade").onclick=()=>panel.remove();
+
+  $("tradeEntry").onsubmit=async e=>{
+    e.preventDefault();
+
+    const fd=new FormData(e.currentTarget);
+
+    const payload={
+      user_id:auth.user.id,
+      account_id:String(fd.get("account_id")),
+      symbol:String(fd.get("symbol")).trim().toUpperCase(),
+      direction:fd.get("direction"),
+      entry_price:Number(fd.get("entry_price")),
+      exit_price:Number(fd.get("exit_price")),
+      volume:Number(fd.get("volume")),
+      profit_loss:Number(fd.get("profit_loss")),
+      closed_at:new Date().toISOString()
+    };
+
+    if(!payload.account_id||
+       !payload.symbol||
+       !Number.isFinite(payload.entry_price)||
+       payload.entry_price<=0||
+       !Number.isFinite(payload.exit_price)||
+       payload.exit_price<=0||
+       !Number.isFinite(payload.volume)||
+       payload.volume<=0||
+       !Number.isFinite(payload.profit_loss)){
+      $("tradeMessage").textContent="تحقق من جميع البيانات.";
+      return;
+    }
+
+    const submit=e.currentTarget.querySelector('button[type="submit"]');
+    submit.disabled=true;
+
+    const {error}=await db.from("trades").insert(payload);
+
+    if(error){
+      $("tradeMessage").textContent="تعذر حفظ الصفقة: "+error.message;
+      submit.disabled=false;
+      return;
+    }
+
+    alert("تم حفظ الصفقة بنجاح.");
+    panel.remove();
+    await loadTrades();
   };
-
-  const {error}=await db.from("trades").insert(payload);
-
-  if(error){
-   $("tradeMessage").textContent="تعذر حفظ الصفقة: "+error.message;
-   return;
-  }
-
-  panel.remove();
-  await loadTrades();
- };
 }
 
 $("addTrade").onclick=openTradeForm;
