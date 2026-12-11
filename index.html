@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -41,6 +40,17 @@ main{padding:30px;min-width:0}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .actions button{margin-top:10px}
 footer{text-align:center;padding:20px;color:#78849b}
+
+.account-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:15px 0}
+.account-item{background:#0b1020;border:1px solid #34425d;border-radius:10px;padding:15px}
+.account-item h3{margin:0 0 10px;color:#36d6a5}
+.account-item p{margin:6px 0;color:#aab5ca}
+.modal-backdrop{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}
+.account-modal{width:min(100%,480px);background:#121b2e;border:1px solid #34425d;border-radius:14px;padding:22px}
+.account-modal h2{margin-top:0}
+.account-modal label{display:block;margin-top:8px;color:#aab5ca}
+.account-modal .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.account-modal .modal-actions button{flex:1}
 @media(max-width:850px){
 .layout{grid-template-columns:1fr}
 aside{display:flex;flex-wrap:wrap;gap:5px;border-left:0;border-bottom:1px solid #202a40}
@@ -136,6 +146,7 @@ main{padding:18px}
     <div class="empty" id="accountsEmpty">
      لم تتم إضافة حساب تداول بعد.
     </div>
+    <div id="accountsList" class="account-list"></div>
     <button id="addAccount">إضافة حساب تداول</button>
    </div>
 
@@ -225,6 +236,7 @@ function translate(){
  $("password").placeholder=t.password;
  $("languageBtn").textContent=currentLanguage==="ar"?"English":"العربية";
 }
+
 $("languageBtn").onclick=()=>{
  currentLanguage=currentLanguage==="ar"?"en":"ar";
  translate();
@@ -257,24 +269,212 @@ async function refreshInterface(){
  const session=data.session;
  $("authBox").style.display=session?"none":"block";
  $("dashboard").style.display=session?"block":"none";
- if(session)$("userEmail").textContent=session.user.email;
+ if(session){
+  $("userEmail").textContent=session.user.email;
+  await loadTradingAccounts();
+ } else {
+  $("accountsList").innerHTML="";
+  $("accountsEmpty").style.display="block";
+ }
+}
+
+function accountText(ar,en){
+ return currentLanguage==="ar"?ar:en;
+}
+
+function renderTradingAccounts(rows){
+ const list=$("accountsList");
+ list.innerHTML="";
+ $("accountsEmpty").style.display=rows.length?"none":"block";
+
+ rows.forEach(row=>{
+  const card=document.createElement("article");
+  card.className="account-item";
+
+  const title=document.createElement("h3");
+  title.textContent=row.account_name||accountText("حساب تداول","Trading account");
+  card.appendChild(title);
+
+  const fields=[
+   [accountText("الوسيط","Broker"),row.broker],
+   [accountText("المنصة","Platform"),row.platform],
+   [accountText("نوع الحساب","Account type"),row.account_type],
+   [accountText("العملة","Currency"),row.currency],
+   [accountText("الرصيد الأولي","Initial balance"),row.initial_balance]
+  ];
+
+  fields.forEach(([label,value])=>{
+   if(value===null||value===undefined||value==="")return;
+   const p=document.createElement("p");
+   p.textContent=label+": "+value;
+   card.appendChild(p);
+  });
+
+  list.appendChild(card);
+ });
+}
+
+async function loadTradingAccounts(){
+ const {data:authData,error:authError}=await db.auth.getUser();
+
+ if(authError||!authData.user){
+  showMessage(authError?.message||accountText("سجّل الدخول أولاً.","Please sign in first."));
+  return;
+ }
+
+ const {data,error}=await db.from("trading_accounts")
+  .select("id,account_name,broker,platform,account_type,currency,initial_balance,created_at")
+  .eq("user_id",authData.user.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  showMessage(accountText("تعذر تحميل الحسابات: ","Could not load accounts: ")+error.message);
+  return;
+ }
+
+ renderTradingAccounts(data||[]);
+}
+
+function openAccountForm(){
+ if($("accountModal"))return;
+
+ const backdrop=document.createElement("div");
+ backdrop.id="accountModal";
+ backdrop.className="modal-backdrop";
+
+ const form=document.createElement("form");
+ form.className="account-modal";
+
+ form.innerHTML=`
+  <h2>${accountText("إضافة حساب تداول","Add Trading Account")}</h2>
+
+  <label>${accountText("اسم الحساب *","Account name *")}
+   <input name="account_name" required maxlength="100">
+  </label>
+
+  <label>${accountText("الوسيط","Broker")}
+   <input name="broker" maxlength="100">
+  </label>
+
+  <label>${accountText("المنصة","Platform")}
+   <input name="platform" maxlength="100" placeholder="MT5 / TradingView">
+  </label>
+
+  <label>${accountText("نوع الحساب","Account type")}
+   <input name="account_type" maxlength="50" placeholder="Demo / Live / Funded">
+  </label>
+
+  <label>${accountText("العملة","Currency")}
+   <input name="currency" maxlength="10" value="USD">
+  </label>
+
+  <label>${accountText("الرصيد الأولي *","Initial balance *")}
+   <input name="initial_balance" type="number" min="0" step="0.01" required>
+  </label>
+
+  <div class="modal-actions">
+   <button type="submit">${accountText("حفظ الحساب","Save account")}</button>
+   <button type="button" class="secondary" id="cancelAccount">${accountText("إلغاء","Cancel")}</button>
+  </div>
+
+  <p class="message" id="accountFormMessage"></p>
+ `;
+
+ backdrop.appendChild(form);
+ document.body.appendChild(backdrop);
+
+ $("cancelAccount").onclick=()=>backdrop.remove();
+
+ backdrop.addEventListener("click",e=>{
+  if(e.target===backdrop)backdrop.remove();
+ });
+
+ form.onsubmit=async e=>{
+  e.preventDefault();
+
+  const submit=form.querySelector('button[type="submit"]');
+  const message=$("accountFormMessage");
+  const fd=new FormData(form);
+  const balance=Number(fd.get("initial_balance"));
+
+  if(!Number.isFinite(balance)||balance<0){
+   message.textContent=accountText("أدخل رصيداً صحيحاً.","Enter a valid balance.");
+   return;
+  }
+
+  submit.disabled=true;
+  message.textContent=accountText("جارٍ الحفظ...","Saving...");
+
+  const {data:authData,error:authError}=await db.auth.getUser();
+
+  if(authError||!authData.user){
+   message.textContent=authError?.message||accountText("سجّل الدخول مجدداً.","Please sign in again.");
+   submit.disabled=false;
+   return;
+  }
+
+  const payload={
+   user_id:authData.user.id,
+   account_name:String(fd.get("account_name")).trim(),
+   broker:String(fd.get("broker")).trim()||null,
+   platform:String(fd.get("platform")).trim()||null,
+   account_type:String(fd.get("account_type")).trim()||null,
+   currency:String(fd.get("currency")).trim().toUpperCase()||"USD",
+   initial_balance:balance
+  };
+
+  const {error}=await db.from("trading_accounts").insert(payload);
+
+  if(error){
+   message.textContent=accountText("فشل الحفظ: ","Save failed: ")+error.message;
+   submit.disabled=false;
+   return;
+  }
+
+  backdrop.remove();
+
+  showMessage(
+   accountText("تم حفظ حساب التداول بنجاح.","Trading account saved successfully."),
+   true
+  );
+
+  await loadTradingAccounts();
+ };
 }
 
 $("signupBtn").onclick=async()=>{
- const c=credentials();if(!c)return;
+ const c=credentials();
+ if(!c)return;
+
  showMessage(translations[currentLanguage].loading,true);
+
  const {data,error}=await db.auth.signUp(c);
- if(error){showMessage(error.message);return;}
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
  showMessage(data.session?
  translations[currentLanguage].success:
- (currentLanguage==="ar"?"تحقق من بريدك لتأكيد الحساب.":"Check your email to confirm your account."),true);
+ (currentLanguage==="ar"?
+ "تحقق من بريدك لتأكيد الحساب.":
+ "Check your email to confirm your account."),true);
 };
 
 $("loginBtn").onclick=async()=>{
- const c=credentials();if(!c)return;
+ const c=credentials();
+ if(!c)return;
+
  showMessage(translations[currentLanguage].loading,true);
+
  const {error}=await db.auth.signInWithPassword(c);
- if(error){showMessage(error.message);return;}
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
  showMessage(translations[currentLanguage].success,true);
  await refreshInterface();
 };
@@ -284,12 +484,18 @@ $("googleBtn").onclick=async()=>{
   provider:"google",
   options:{redirectTo:window.location.origin}
  });
+
  if(error)showMessage(error.message);
 };
 
 $("logoutBtn").onclick=async()=>{
  const {error}=await db.auth.signOut();
- if(error){showMessage(error.message);return;}
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
  await refreshInterface();
  showMessage(translations[currentLanguage].logoutSuccess,true);
 };
@@ -298,16 +504,18 @@ db.auth.onAuthStateChange(()=>{
  refreshInterface();
 });
 
-["addTrade","addAccount","navDashboard","navAccounts","navTrades","navAnalytics"].forEach(id=>{
+$("addAccount").onclick=openAccountForm;
+
+["addTrade","navDashboard","navAccounts","navTrades","navAnalytics"].forEach(id=>{
  $(id).onclick=()=>{
   const messages={
    addTrade:"سيتم تفعيل تسجيل الصفقات في المرحلة التالية.",
-   addAccount:"سيتم تفعيل إضافة الحسابات في المرحلة التالية.",
    navDashboard:"لوحة التحكم",
    navAccounts:"حسابات التداول",
    navTrades:"سجل الصفقات",
    navAnalytics:"تحليل الأداء"
   };
+
   showMessage(messages[id],true);
  };
 });
