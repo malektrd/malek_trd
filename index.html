@@ -433,41 +433,7 @@ function renderAccounts(){
   });
 }
 
- const list=$("accountsList");
- list.innerHTML="";
-
- if(!accounts.length){
-  list.innerHTML='<div class="empty">لم تتم إضافة حساب تداول بعد.</div>';
-  return;
- }
-
- accounts.forEach(account=>{
-  const item=document.createElement("div");
-  item.className="account-item";
-
-  const title=document.createElement("h3");
-  title.textContent=account.account_name;
-  item.appendChild(title);
-
-  const fields=[
-   ["الوسيط",account.broker],
-   ["المنصة",account.platform],
-   ["نوع الحساب",account.account_type],
-   ["العملة",account.currency],
-   ["الرصيد الأولي",account.initial_balance]
-  ];
-
-  fields.forEach(([label,value])=>{
-   if(value===null||value===undefined||value==="")return;
-
-   const p=document.createElement("p");
-   p.textContent=label+": "+value;
-   item.appendChild(p);
-  });
-
-  list.appendChild(item);
- });
-}
+ 
 
 function openEditAccountForm(account){
   if($("accountForm"))return;
