@@ -1,25 +1,21 @@
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
-    });
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const geminiKey = process.env.GEMINI_API_KEY;
+    const openaiKey = process.env.OPENAI_API_KEY;
 
-    if (!supabaseUrl || !supabaseKey || !geminiKey) {
-      console.error("Missing environment variables");
-
+    if (!supabaseUrl || !supabaseKey || !openaiKey) {
       return res.status(500).json({
         error: "Server configuration is incomplete"
       });
     }
 
-    // Verify Supabase user session
+    // Verify Supabase session
     const authHeader = req.headers.authorization || "";
     const accessToken = authHeader.startsWith("Bearer ")
       ? authHeader.slice(7)
@@ -34,7 +30,6 @@ module.exports = async function handler(req, res) {
     const authResponse = await fetch(
       `${supabaseUrl}/auth/v1/user`,
       {
-        method: "GET",
         headers: {
           apikey: supabaseKey,
           Authorization: `Bearer ${accessToken}`
@@ -74,19 +69,18 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Send request to Google Gemini
-    const geminiResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+    // Send request to OpenAI
+    const aiResponse = await fetch(
+      "https://api.openai.com/v1/responses",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey
+          Authorization: `Bearer ${openaiKey}`
         },
         body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: `
+          model: "gpt-6.2-astra",
+          instructions: `
 You are MALEK AI, the intelligent trading assistant
 inside the MALEK TRD platform.
 
@@ -102,51 +96,38 @@ Your role:
 - Never promise profits or guaranteed results.
 - Explain uncertainty in market analysis.
 - Be concise, useful and professional.
-              `
-            }]
-          },
-          contents: [{
-            role: "user",
-            parts: [{
-              text: message
-            }]
-          }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 1000
-          }
+          `,
+          input: message,
+          max_output_tokens: 1000
         })
       }
     );
 
-    const geminiData = await geminiResponse.json();
+    const aiData = await aiResponse.json();
 
-    if (!geminiResponse.ok) {
-      console.error("Gemini API error:", geminiData);
+    if (!aiResponse.ok) {
+      console.error("OpenAI API error:", aiData);
 
       return res.status(502).json({
-        error: "Gemini service error. Please try again."
+        error: "AI service error. Please try again."
       });
     }
 
-    const answer = (
-      geminiData.candidates?.[0]?.content?.parts || []
-    )
+    const answer = (aiData.output || [])
+      .filter(item => item.type === "message")
+      .flatMap(item => item.content || [])
+      .filter(part => part.type === "output_text")
       .map(part => part.text || "")
       .join("\n")
       .trim();
 
     if (!answer) {
-      console.error("Gemini returned no text:", geminiData);
-
       return res.status(502).json({
         error: "The AI returned an empty response"
       });
     }
 
-    return res.status(200).json({
-      answer: answer
-    });
+    return res.status(200).json({ answer });
 
   } catch (error) {
     console.error("MALEK AI error:", error);
