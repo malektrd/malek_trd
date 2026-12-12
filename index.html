@@ -107,7 +107,7 @@ onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none'"
  <button data-page="accounts">حسابات التداول</button>
  <button data-page="trades">سجل الصفقات</button>
  <button data-page="analytics">تحليل الأداء</button>
- <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+<button data-page="notes">📝 ملاحظاتي</button> <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
 </aside>
 
 <main>
@@ -186,6 +186,30 @@ onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none'"
  </div>
 </section>
 
+
+<!-- Notes -->
+<section id="page-notes" class="page">
+  <div class="top">
+    <h2>📝 ملاحظاتي</h2>
+    <small>مساحتك الخاصة للأفكار والملاحظات والملفات</small>
+  </div>
+
+  <div class="panel" style="min-height:450px;display:flex;flex-direction:column;gap:15px">
+    <div id="notesMessages" style="flex:1;min-height:300px;max-height:500px;overflow-y:auto;padding:12px">
+      <div class="empty">ابدأ بكتابة أول ملاحظة...</div>
+    </div>
+
+    <textarea id="noteInput" rows="3" placeholder="اكتب ملاحظتك هنا..."></textarea>
+
+    <div class="actions">
+      <label class="secondary" style="cursor:pointer;padding:12px;border-radius:9px">
+        📎 إرفاق ملف
+        <input id="noteFile" type="file" hidden>
+      </label>
+      <button id="saveNoteBtn">إرسال الملاحظة</button>
+    </div>
+  </div>
+</section>
 </main>
 </div>
 </section>
@@ -233,7 +257,7 @@ function goPage(page){
   home:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء"
+  analytics:"تحليل الأداء", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي"
  };
 
  $("welcome").textContent=titles[page];
@@ -259,7 +283,7 @@ const translations={
   dashboard:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء",
+  analytics:"تحليل الأداء", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي",
   logout:"تسجيل الخروج"
  },
  en:{
@@ -362,16 +386,7 @@ $("loginBtn").onclick=async()=>{
  await refreshInterface();
 };
 
-$("googleBtn").onclick=async()=>{
- const {error}=await db.auth.signInWithOAuth({
-  provider:"google",
-  options:{
-   redirectTo:window.location.origin
-  }
- });
 
- if(error)showMessage(error.message);
-};
 
 $("logoutBtn").onclick=async()=>{
  const {error}=await db.auth.signOut();
