@@ -1,15 +1,18 @@
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
   }
 
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const openaiKey = process.env.OPENAI_API_KEY;
+    const geminiKey = process.env.GEMINI_API_KEY;
 
-    if (!supabaseUrl || !supabaseKey || !openaiKey) {
+    if (!supabaseUrl || !supabaseKey || !geminiKey) {
+      console.error("Missing environment variables");
       return res.status(500).json({
         error: "Server configuration is incomplete"
       });
@@ -30,6 +33,7 @@ module.exports = async function handler(req, res) {
     const authResponse = await fetch(
       `${supabaseUrl}/auth/v1/user`,
       {
+        method: "GET",
         headers: {
           apikey: supabaseKey,
           Authorization: `Bearer ${accessToken}`
@@ -69,18 +73,19 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Send request to OpenAI
-    const aiResponse = await fetch(
-      "https://api.openai.com/v1/responses",
+    // Google Gemini API
+    const geminiResponse = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${openaiKey}`
+          "x-goog-api-key": geminiKey
         },
         body: JSON.stringify({
-          model: "gpt-6.2-astra",
-          instructions: `
+          systemInstruction: {
+            parts: [{
+              text: `
 You are MALEK AI, the intelligent trading assistant
 inside the MALEK TRD platform.
 
@@ -96,38 +101,49 @@ Your role:
 - Never promise profits or guaranteed results.
 - Explain uncertainty in market analysis.
 - Be concise, useful and professional.
-          `,
-          input: message,
-          max_output_tokens: 1000
+              `
+            }]
+          },
+          contents: [{
+            role: "user",
+            parts: [{
+              text: message
+            }]
+          }],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 1000
+          }
         })
       }
     );
 
-    const aiData = await aiResponse.json();
+    const geminiData = await geminiResponse.json();
 
-    if (!aiResponse.ok) {
-      console.error("OpenAI API error:", aiData);
-
+    if (!geminiResponse.ok) {
+      console.error("Gemini API error:", geminiData);
       return res.status(502).json({
-        error: "AI service error. Please try again."
+        error: "Gemini service error. Please try again."
       });
     }
 
-    const answer = (aiData.output || [])
-      .filter(item => item.type === "message")
-      .flatMap(item => item.content || [])
-      .filter(part => part.type === "output_text")
+    const answer = (
+      geminiData.candidates?.[0]?.content?.parts || []
+    )
       .map(part => part.text || "")
       .join("\n")
       .trim();
 
     if (!answer) {
+      console.error("Gemini returned no text:", geminiData);
       return res.status(502).json({
         error: "The AI returned an empty response"
       });
     }
 
-    return res.status(200).json({ answer });
+    return res.status(200).json({
+      answer
+    });
 
   } catch (error) {
     console.error("MALEK AI error:", error);
