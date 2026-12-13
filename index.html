@@ -334,7 +334,37 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
   <div class="card"><small>متوسط الربح</small><div class="value" id="averageWin">0</div></div>
   <div class="card"><small>متوسط الخسارة</small><div class="value" id="averageLoss">0</div></div>
  </div>
- <div class="section panel">
+<div class="analytics-charts">
+
+  <div class="analytics-chart-card">
+    <div class="analytics-chart-header">
+      <div>
+        <h3>منحنى الأداء التراكمي</h3>
+        <p>تطور صافي نتائج صفقاتك بمرور الوقت</p>
+      </div>
+      <span class="chart-tag">EQUITY CURVE</span>
+    </div>
+
+    <div class="chart-area">
+      <canvas id="analyticsEquityChart"></canvas>
+    </div>
+  </div>
+
+  <div class="analytics-chart-card">
+    <div class="analytics-chart-header">
+      <div>
+        <h3>توزيع نتائج الصفقات</h3>
+        <p>الصفقات الرابحة والخاسرة والمتعادلة</p>
+      </div>
+      <span class="chart-tag">TRADE OUTCOMES</span>
+    </div>
+
+    <div class="chart-area doughnut-area">
+      <canvas id="analyticsOutcomeChart"></canvas>
+    </div>
+  </div>
+
+</div> <div class="section panel">
   <h2>ملخص النتائج</h2>
   <p id="analyticsSummary">لا توجد بيانات حتى الآن.</p>
  </div>
@@ -1242,7 +1272,153 @@ function renderAnalyticsCharts() {
       }
     }
   });
-}function calculateAnalytics(){
+let analyticsEquityInstance = null;
+let analyticsOutcomeInstance = null;
+
+function renderDetailedAnalytics() {
+
+  const equityCanvas = document.getElementById("analyticsEquityChart");
+  const outcomeCanvas = document.getElementById("analyticsOutcomeChart");
+
+  if (!equityCanvas || !outcomeCanvas) return;
+
+  if (typeof Chart === "undefined") {
+    console.error("Chart.js library not loaded");
+    return;
+  }
+
+  const sortedTrades = [...trades].sort((a, b) =>
+    new Date(a.created_at || 0) - new Date(b.created_at || 0)
+  );
+
+  let cumulative = 0;
+
+  const equityValues = sortedTrades.map(trade => {
+    cumulative += Number(trade.profit_loss || 0);
+    return Number(cumulative.toFixed(2));
+  });
+
+  const labels = sortedTrades.map((trade, index) => {
+    const date = trade.created_at
+      ? new Date(trade.created_at)
+      : null;
+
+    return date && !isNaN(date.getTime())
+      ? date.toLocaleDateString("ar-SA", {
+          day: "2-digit",
+          month: "short"
+        })
+      : "صفقة " + (index + 1);
+  });
+
+  const winners = trades.filter(
+    t => Number(t.profit_loss) > 0
+  ).length;
+
+  const losers = trades.filter(
+    t => Number(t.profit_loss) < 0
+  ).length;
+
+  const breakeven = trades.filter(
+    t => Number(t.profit_loss) === 0
+  ).length;
+
+  if (analyticsEquityInstance) {
+    analyticsEquityInstance.destroy();
+  }
+
+  if (analyticsOutcomeInstance) {
+    analyticsOutcomeInstance.destroy();
+  }
+
+  const ctx = equityCanvas.getContext("2d");
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+  gradient.addColorStop(0, "rgba(0,214,160,0.30)");
+  gradient.addColorStop(1, "rgba(0,214,160,0)");
+
+  analyticsEquityInstance = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        label: "صافي الربح التراكمي",
+        data: equityValues,
+        borderColor: "#00d6a0",
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.35,
+        borderWidth: 3,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+        pointBackgroundColor: "#00d6a0"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        intersect: false,
+        mode: "index"
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#071923",
+          titleColor: "#ffffff",
+          bodyColor: "#00d6a0",
+          padding: 12
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: "#91aab5" }
+        },
+        y: {
+          grid: {
+            color: "rgba(145,170,181,0.12)"
+          },
+          ticks: { color: "#91aab5" }
+        }
+      }
+    }
+  });
+
+  analyticsOutcomeInstance = new Chart(outcomeCanvas, {
+    type: "doughnut",
+    data: {
+      labels: ["رابحة", "خاسرة", "متعادلة"],
+      datasets: [{
+        data: [winners, losers, breakeven],
+        backgroundColor: [
+          "#00d6a0",
+          "#ff647c",
+          "#8ba2b0"
+        ],
+        borderColor: "#081923",
+        borderWidth: 5,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "72%",
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            color: "#d4e4e8",
+            usePointStyle: true,
+            pointStyle: "circle",
+            padding: 20
+          }
+        }
+      }
+    }
+  });
+}}function calculateAnalytics(){
  const winners=trades.filter(t=>Number(t.profit_loss)>0);
  const losers=trades.filter(t=>Number(t.profit_loss)<0);
 
@@ -1257,7 +1433,8 @@ function renderAnalyticsCharts() {
  $("averageWin").textContent=averageWin.toFixed(2);
  $("averageLoss").textContent=averageLoss.toFixed(2);
 
-renderAnalyticsCharts(); $("analyticsSummary").textContent=
+renderAnalyticsCharts();
+renderDetailedAnalytics(); $("analyticsSummary").textContent=
   "إجمالي الصفقات: "+trades.length+
   " | الرابحة: "+winners.length+
   " | الخاسرة: "+losers.length+
