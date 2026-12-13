@@ -193,6 +193,35 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
   .doughnut-area {
     height: 240px;
   }
+}
+.social-links {
+  display: flex;
+  gap: 10px;
+  margin: 18px 12px 12px;
+  direction: ltr;
+}
+
+.social-links a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  border: 1px solid rgba(0, 214, 160, 0.25);
+  border-radius: 12px;
+  background: rgba(0, 214, 160, 0.07);
+  color: #d4e4e8;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.social-links a:hover {
+  background: rgba(0, 214, 160, 0.18);
+  border-color: #00d6a0;
+  color: #00d6a0;
+  transform: translateY(-2px);
 }</style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script></head>
 <body>
@@ -236,6 +265,14 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
  <button data-page="trades">سجل الصفقات</button>
  <button data-page="analytics">تحليل الأداء</button>
 <button data-page="notes">📝 ملاحظاتي</button> <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+<div class="social-links">
+  <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer">
+    TikTok
+  </a>
+  <a href="https://t.me/JAMCO123" target="_blank" rel="noopener noreferrer">
+    Telegram
+  </a>
+</div>
 </aside>
 
 <main>
@@ -1567,10 +1604,7 @@ box-shadow:0 5px 20px rgba(0,0,0,.35);
 ">
   ✨ MALEK AI
 </button>
-<div style="position:fixed;bottom:22px;right:22px;z-index:99999;display:flex;gap:12px;">
-  <a href="https://t.me/JAMCO123" target="_blank" rel="noopener noreferrer" aria-label="Telegram" style="width:52px;height:52px;border-radius:50%;background:#229ED9;color:white;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:25px;box-shadow:0 4px 15px #0008;">✈</a>
-  <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer" aria-label="TikTok" style="width:52px;height:52px;border-radius:50%;background:#171717;color:white;border:1px solid #36d6a5;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:25px;box-shadow:0 4px 15px #0008;">♪</a>
-</div>
+
 
 
 <script>
