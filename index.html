@@ -1272,10 +1272,11 @@ function renderAnalyticsCharts() {
       }
     }
   });
+
+}
 let analyticsEquityInstance = null;
 let analyticsOutcomeInstance = null;
-
-function renderDetailedAnalytics() {
+ function renderDetailedAnalytics() {
 
   const equityCanvas = document.getElementById("analyticsEquityChart");
   const outcomeCanvas = document.getElementById("analyticsOutcomeChart");
@@ -1418,7 +1419,8 @@ function renderDetailedAnalytics() {
       }
     }
   });
-}}function calculateAnalytics(){
+}
+ function calculateAnalytics(){
  const winners=trades.filter(t=>Number(t.profit_loss)>0);
  const losers=trades.filter(t=>Number(t.profit_loss)<0);
 
