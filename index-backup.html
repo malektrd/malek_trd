@@ -1,0 +1,1124 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>MALEK TRD | Trading Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f5f7fb;font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px;background:#36d6a5;color:#07131a;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select{width:100%;padding:12px;margin:8px 0;background:#0b1020;border:1px solid #34425d;border-radius:8px;color:white}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 5%;border-bottom:1px solid #202a40}
+.logo{font-size:24px;font-weight:800}
+.logo span,.accent{color:#36d6a5}
+ #authBox{width:94%;max-width:1100px;margin:35px auto;padding:32px;background:#121b2e;border:1px solid #26334b;border-radius:20px}
+#authBox button{width:100%;margin-top:10px}
+.secondary{background:#26334b;color:white}
+.message{text-align:center;min-height:25px;margin-top:12px;overflow-wrap:anywhere}
+#dashboard{display:none}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 70px)}
+aside{padding:20px;background:#10182a;border-left:1px solid #202a40}
+aside button{display:block;width:100%;margin:8px 0;text-align:right;background:transparent;color:#aab5ca}
+aside button:hover,aside button.active{background:#202a40;color:#36d6a5}
+main{padding:25px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card,.panel{background:#121b2e;border:1px solid #26334b;border-radius:13px;padding:18px}
+.card small{color:#aab5ca}
+.value{font-size:25px;font-weight:bold;margin-top:14px}
+.section{margin-top:20px}
+.section h2{font-size:18px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty{text-align:center;color:#aab5ca;padding:25px}
+.page{display:none}
+.page.active{display:block}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+td,th{text-align:right;padding:12px;border-bottom:1px solid #26334b}
+th{color:#36d6a5}
+.account-item{background:#0b1020;border:1px solid #34425d;border-radius:10px;padding:15px;margin:10px 0}
+.account-item p{color:#aab5ca}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;color:#aab5ca;font-size:13px}
+footer{text-align:center;padding:20px;color:#78849b}
+@media(max-width:850px){
+.layout{grid-template-columns:1fr}
+aside{display:flex;flex-wrap:wrap;gap:5px}
+aside button{width:auto}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+main{padding:14px}
+}
+@media(max-width:450px){
+.grid,.form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">MALEK <span>TRD</span></div>
+ <button class="secondary" id="languageBtn">English</button>
+</header>
+
+<section id="authBox">
+ <h2 id="loginTitle">مرحباً بك في MALEK TRD</h2>
+ <p style="color:#aab5ca">منصة ذكاء وتحليل التداول</p>
+
+ 
+<div style="margin:22px 0;padding:14px;background:#101b30;border:1px solid #263b59;border-radius:16px;text-align:center;">
+  <a href="#email" style="text-decoration:none;color:inherit;">
+    <img src="/%D9%85%D9%86%D8%B5%D8%A9%20%D9%85%D8%A7%D9%84%D9%83%20%D9%84%D9%84%D8%AA%D8%AF%D8%A7%D9%88%D9%84%20%D9%81%D9%8A%20%D8%BA%D8%B1%D9%81%D8%A9%20%D9%85%D8%B3%D8%AA%D9%82%D8%A8%D9%84%D9%8A%D8%A9.png" alt="JAMACO - MALEK TRD"style="width:100%;max-width:100%;height:auto;border-radius:20px;display:block;margin:auto;cursor:pointer;transition:all .35s ease;"onmouseover="this.style.transform='scale(1.025)';this.style.boxShadow='0 0 30px #36d6a5'"
+onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none'" 
+  <h3 style="color:#36d6a5;margin:16px 0 8px;">مرحباً بك في عائلة MALEK TRD</h3>
+  <p style="color:#c5d2e5;line-height:1.9;margin:0;">
+    إحدى منتجات JAMACO – مجموعة حلول التداول.<br>
+    نرافقك نحو تداول أكثر احترافية من خلال إدارة صفقاتك وتحليل أدائك وتطوير مهاراتك.
+  </p>
+</div>
+
+<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0;">
+  <a href="https://t.me/JAMCO123" target="_blank" rel="noopener noreferrer" style="background:#229ED9;color:white;padding:13px 28px;border-radius:12px;text-decoration:none;font-weight:bold;">
+    ✈️ Telegram
+  </a>
+  <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer" style="background:#171717;color:white;padding:13px 28px;border-radius:12px;text-decoration:none;font-weight:bold;border:1px solid #36d6a5;">
+    ♪ TikTok
+  </a>
+</div>
+
+ <input id="email" type="email" placeholder="البريد الإلكتروني">
+ <input id="password" type="password" placeholder="كلمة المرور">
+<button id="loginBtn" class="secondary">تسجيل الدخول</button>
+<button id="signupBtn">إنشاء حساب</button>
+ 
+ <div id="message" class="message"></div>
+</section>
+
+<section id="dashboard">
+<div class="layout">
+
+<aside>
+ <button class="active" data-page="home">لوحة التحكم</button>
+ <button data-page="accounts">حسابات التداول</button>
+ <button data-page="trades">سجل الصفقات</button>
+ <button data-page="analytics">تحليل الأداء</button>
+<button data-page="notes">📝 ملاحظاتي</button> <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+</aside>
+
+<main>
+
+<div class="top">
+ <div>
+  <h1 id="welcome">لوحة التحكم</h1>
+  <p id="userEmail" style="color:#aab5ca"></p>
+ </div>
+ <span class="accent">● متصل</span>
+</div>
+
+<!-- Dashboard -->
+<section id="page-home" class="page active">
+ <h2>ملخص الأداء</h2>
+ <div class="grid">
+  <div class="card"><small>صافي الأرباح والخسائر</small><div class="value" id="totalProfit">0.00</div></div>
+  <div class="card"><small>نسبة الفوز</small><div class="value" id="winRate">0%</div></div>
+  <div class="card"><small>عدد الصفقات</small><div class="value" id="totalTrades">0</div></div>
+  <div class="card"><small>معامل الربحية</small><div class="value" id="profitFactor">0</div></div>
+ </div>
+ <div class="section panel">
+  <h2>آخر الصفقات</h2>
+  <div id="recentTrades" class="empty">جارٍ التحميل...</div>
+ </div>
+</section>
+
+<!-- Accounts -->
+<section id="page-accounts" class="page">
+ <div class="top">
+  <h2>حسابات التداول</h2>
+  <button id="addAccount">+ إضافة حساب تداول</button>
+ </div>
+ <div id="accountsList" class="panel">
+  <div class="empty">جارٍ التحميل...</div>
+ </div>
+</section>
+
+<!-- Trades -->
+<section id="page-trades" class="page">
+ <div class="top">
+  <h2>سجل الصفقات</h2>
+  <button id="addTrade">+ إضافة صفقة</button>
+ </div>
+ <div class="panel table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>السوق</th>
+     <th>الاتجاه</th>
+     <th>الدخول</th>
+     <th>الخروج</th>
+     <th>الحجم</th>
+     <th>الربح / الخسارة</th>
+    </tr>
+   </thead>
+   <tbody id="tradesTable">
+    <tr><td colspan="6">جارٍ التحميل...</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- Analytics -->
+<section id="page-analytics" class="page">
+ <h2>تحليل الأداء</h2>
+ <div class="grid">
+  <div class="card"><small>إجمالي الصفقات الرابحة</small><div class="value" id="winningTrades">0</div></div>
+  <div class="card"><small>إجمالي الصفقات الخاسرة</small><div class="value" id="losingTrades">0</div></div>
+  <div class="card"><small>متوسط الربح</small><div class="value" id="averageWin">0</div></div>
+  <div class="card"><small>متوسط الخسارة</small><div class="value" id="averageLoss">0</div></div>
+ </div>
+ <div class="section panel">
+  <h2>ملخص النتائج</h2>
+  <p id="analyticsSummary">لا توجد بيانات حتى الآن.</p>
+ </div>
+</section>
+
+
+<!-- Notes -->
+<section id="page-notes" class="page">
+  <div class="top">
+    <h2>📝 ملاحظاتي</h2>
+    <small>مساحتك الخاصة للأفكار والملاحظات والملفات</small>
+  </div>
+
+  <div class="panel" style="min-height:450px;display:flex;flex-direction:column;gap:15px">
+    <div id="notesMessages" style="flex:1;min-height:300px;max-height:500px;overflow-y:auto;padding:12px">
+      <div class="empty">ابدأ بكتابة أول ملاحظة...</div>
+    </div>
+
+    <textarea id="noteInput" rows="3" placeholder="اكتب ملاحظتك هنا..."></textarea>
+
+    <div class="actions">
+      <label class="secondary" style="cursor:pointer;padding:12px;border-radius:9px">
+        📎 إرفاق ملف
+        <input id="noteFile" type="file" hidden>
+      </label>
+      <button id="saveNoteBtn">إرسال الملاحظة</button>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+</section>
+
+<footer>© 2026 MALEK TRD — A JAMACO Product</footer>
+
+<script>
+"use strict";
+
+// Supabase configuration
+const SUPABASE_URL="https://zguyqqbjanpxxhellyly.supabase.co";
+const SUPABASE_KEY="sb_publishable_9-S4XCBbJm0Rf2oyOsm6gQ_P5N174sz";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const $=id=>document.getElementById(id);
+
+let currentLanguage="ar";
+let trades=[];
+let accounts=[];
+let currentPage="home";
+
+function showMessage(message,success=false){
+ $("message").textContent=message;
+ $("message").style.color=success?"#36d6a5":"#ff8585";
+}
+
+function goPage(page){
+ currentPage=page;
+
+ document.querySelectorAll(".page").forEach(el=>{
+  el.classList.remove("active");
+ });
+
+ $("page-"+page).classList.add("active");
+
+ document.querySelectorAll("aside button[data-page]").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.page===page);
+ });
+
+ const titles={
+  home:"لوحة التحكم",
+  accounts:"حسابات التداول",
+  trades:"سجل الصفقات",
+  analytics:"تحليل الأداء", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي"
+ };
+
+ $("welcome").textContent=titles[page];
+
+ if(page==="accounts")loadTradingAccounts();
+ if(page==="trades")loadTrades();
+ if(page==="analytics")calculateAnalytics();
+}
+
+document.querySelectorAll("aside button[data-page]").forEach(btn=>{
+ btn.onclick=()=>goPage(btn.dataset.page);
+});
+
+// Language
+const translations={
+ ar:{
+  title:"مرحباً بك في MALEK TRD",
+  email:"البريد الإلكتروني",
+  password:"كلمة المرور",
+  signup:"إنشاء حساب جديد",
+  login:"تسجيل الدخول",
+  google:"المتابعة باستخدام Google",
+  dashboard:"لوحة التحكم",
+  accounts:"حسابات التداول",
+  trades:"سجل الصفقات",
+  analytics:"تحليل الأداء", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي",
+  logout:"تسجيل الخروج"
+ },
+ en:{
+  title:"Welcome to MALEK TRD",
+  email:"Email address",
+  password:"Password",
+  signup:"Create Account",
+  login:"Login",
+  google:"Continue with Google",
+  dashboard:"Dashboard",
+  accounts:"Trading Accounts",
+  trades:"Trade Journal",
+  analytics:"Performance Analytics",
+  logout:"Logout"
+ }
+};
+
+function translate(){
+ const t=translations[currentLanguage];
+
+ document.documentElement.lang=currentLanguage;
+ document.documentElement.dir=currentLanguage==="ar"?"rtl":"ltr";
+
+ $("loginTitle").textContent=t.title;
+ $("email").placeholder=t.email;
+ $("password").placeholder=t.password;
+ $("signupBtn").textContent=t.signup;
+ $("loginBtn").textContent=t.login;
+ $("googleBtn").textContent=t.google;
+ $("languageBtn").textContent=currentLanguage==="ar"?"English":"العربية";
+
+ const names=["dashboard","accounts","trades","analytics"];
+ document.querySelectorAll("aside button[data-page]").forEach((btn,i)=>{
+  btn.textContent=t[names[i]];
+ });
+
+ $("logoutBtn").textContent=t.logout;
+}
+
+$("languageBtn").onclick=()=>{
+ currentLanguage=currentLanguage==="ar"?"en":"ar";
+ translate();
+};
+
+// Authentication
+function getCredentials(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email||!password){
+  showMessage("يرجى إدخال البريد وكلمة المرور.");
+  return null;
+ }
+
+ if(password.length<6){
+  showMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+  return null;
+ }
+
+ return {email,password};
+}
+
+$("signupBtn").onclick=async()=>{
+ const credentials=getCredentials();
+ if(!credentials)return;
+
+ showMessage("جارٍ إنشاء الحساب...",true);
+
+ const {data,error}=await db.auth.signUp(credentials);
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ showMessage(
+  data.session?
+  "تم إنشاء الحساب بنجاح.":
+  "تحقق من بريدك الإلكتروني لتأكيد الحساب.",
+  true
+ );
+
+ if(data.session)await refreshInterface();
+};
+
+$("loginBtn").onclick=async()=>{
+ const credentials=getCredentials();
+ if(!credentials)return;
+
+ showMessage("جارٍ تسجيل الدخول...",true);
+
+ const {error}=await db.auth.signInWithPassword(credentials);
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ showMessage("تم تسجيل الدخول بنجاح.",true);
+ await refreshInterface();
+};
+
+
+
+$("logoutBtn").onclick=async()=>{
+ const {error}=await db.auth.signOut();
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ await refreshInterface();
+ showMessage("تم تسجيل الخروج.",true);
+};
+
+// Refresh application
+async function refreshInterface(){
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ const session=data.session;
+
+ $("authBox").style.display=session?"none":"block";
+ $("dashboard").style.display=session?"block":"none";
+
+ if(session){
+  $("userEmail").textContent=session.user.email;
+  await loadTradingAccounts();
+  await loadTrades();
+  goPage("home");
+ }else{
+  trades=[];
+  accounts=[];
+ }
+}
+
+// Trading accounts
+
+function renderAccounts(){
+  const list=$("accountsList");
+  list.innerHTML="";
+
+  if(!accounts.length){
+    list.innerHTML='<div class="empty">لم تتم إضافة حساب تداول بعد.</div>';
+    return;
+  }
+
+  accounts.forEach(account=>{
+    const item=document.createElement("div");
+    item.className="account-item";
+
+    const title=document.createElement("h3");
+    title.textContent=account.account_name;
+    item.appendChild(title);
+
+    const fields=[
+      ["الوسيط",account.broker],
+      ["المنصة",account.platform],
+      ["نوع الحساب",account.account_type],
+      ["العملة",account.currency],
+      ["الرصيد الأولي",account.initial_balance]
+    ];
+
+    fields.forEach(([label,value])=>{
+      if(value===null||value===undefined||value==="")return;
+
+      const p=document.createElement("p");
+      p.textContent=label+": "+value;
+      item.appendChild(p);
+    });
+
+    const editButton=document.createElement("button");
+    editButton.textContent="تعديل الحساب";
+    editButton.className="secondary";
+    editButton.onclick=()=>openEditAccountForm(account);
+
+    item.appendChild(editButton);
+    list.appendChild(item);
+  });
+}
+
+ 
+
+function openEditAccountForm(account){
+  if($("accountForm"))return;
+
+  const panel=document.createElement("div");
+  panel.id="accountForm";
+  panel.className="panel section";
+
+  panel.innerHTML=`
+    <h3>تعديل حساب التداول</h3>
+    <form id="editAccountEntry">
+      <label>اسم الحساب</label>
+      <input name="account_name" required maxlength="100">
+
+      <label>الوسيط</label>
+      <input name="broker">
+
+      <label>المنصة</label>
+      <input name="platform">
+
+      <label>نوع الحساب</label>
+      <input name="account_type">
+
+      <label>العملة</label>
+      <input name="currency">
+
+      <label>الرصيد الأولي</label>
+      <input name="initial_balance" type="number" min="0" step="0.01" required>
+
+      <div class="actions">
+        <button type="submit">حفظ التعديلات</button>
+        <button type="button" class="secondary" id="cancelEditAccount">إلغاء</button>
+      </div>
+
+      <p id="editAccountMessage" class="message"></p>
+    </form>
+  `;
+
+  $("page-accounts").prepend(panel);
+
+  const form=$("editAccountEntry");
+
+  form.elements.account_name.value=account.account_name||"";
+  form.elements.broker.value="Vantage";
+  form.elements.platform.value="MT5";
+  form.elements.account_type.value=account.account_type||"Live";
+  form.elements.currency.value=account.currency||"USD";
+  form.elements.initial_balance.value=account.initial_balance??0;
+
+  $("cancelEditAccount").onclick=()=>panel.remove();
+
+  form.onsubmit=async e=>{
+    e.preventDefault();
+
+    const fd=new FormData(form);
+
+    const payload={
+      account_name:String(fd.get("account_name")).trim(),
+      broker:String(fd.get("broker")).trim(),
+      platform:String(fd.get("platform")).trim(),
+      account_type:String(fd.get("account_type")).trim(),
+      currency:String(fd.get("currency")).trim().toUpperCase(),
+      initial_balance:Number(fd.get("initial_balance"))
+    };
+
+    if(!payload.account_name||
+       !Number.isFinite(payload.initial_balance)||
+       payload.initial_balance<0){
+      $("editAccountMessage").textContent="تحقق من البيانات.";
+      return;
+    }
+
+    const button=form.querySelector('button[type="submit"]');
+    button.disabled=true;
+
+    const {error}=await db
+      .from("trading_accounts")
+      .update(payload)
+      .eq("id",account.id);
+
+    if(error){
+      $("editAccountMessage").textContent="تعذر التعديل: "+error.message;
+      button.disabled=false;
+      return;
+    }
+
+    panel.remove();
+    await loadTradingAccounts();
+    alert("تم تعديل الحساب بنجاح.");
+  };
+}
+
+async function loadTradingAccounts(){
+ const {data:auth,error:authError}=await db.auth.getUser();
+
+ if(authError||!auth.user)return;
+
+ const {data,error}=await db
+  .from("trading_accounts")
+  .select("id,account_name,broker,platform,account_type,currency,initial_balance,created_at")
+  .eq("user_id",auth.user.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("accountsList").textContent="تعذر تحميل الحسابات: "+error.message;
+  return;
+ }
+
+ accounts=data||[];
+ renderAccounts();
+}
+
+function openAccountForm(){
+ if($("accountForm"))return;
+
+ const panel=document.createElement("div");
+ panel.id="accountForm";
+ panel.className="panel section";
+
+ panel.innerHTML=`
+  <h3>إضافة حساب تداول</h3>
+  <form id="accountEntry">
+   <label>اسم الحساب</label>
+   <input name="account_name" required maxlength="100">
+   <label>الوسيط</label>
+   <input name="broker">
+   <label>المنصة</label>
+   <input name="platform" placeholder="MT5 / TradingView">
+   <label>نوع الحساب</label>
+   <input name="account_type" placeholder="Demo / Live / Funded">
+   <label>العملة</label>
+   <input name="currency" value="USD">
+   <label>الرصيد الأولي</label>
+   <input name="initial_balance" type="number" min="0" step="0.01" required>
+   <div class="actions">
+    <button type="submit">حفظ الحساب</button>
+    <button type="button" class="secondary" id="cancelAccount">إلغاء</button>
+   </div>
+   <p id="accountMessage" class="message"></p>
+  </form>
+ `;
+
+ $("page-accounts").prepend(panel);
+
+ $("cancelAccount").onclick=()=>panel.remove();
+
+ $("accountEntry").onsubmit=async e=>{
+  e.preventDefault();
+
+  const form=e.currentTarget;
+  const fd=new FormData(form);
+  const balance=Number(fd.get("initial_balance"));
+
+  if(!Number.isFinite(balance)||balance<0)return;
+
+  const {data:auth,error:authError}=await db.auth.getUser();
+
+  if(authError||!auth.user){
+   $("accountMessage").textContent="يرجى تسجيل الدخول.";
+   return;
+  }
+
+  const payload={
+   user_id:auth.user.id,
+   account_name:String(fd.get("account_name")).trim(),
+   broker:String(fd.get("broker")).trim()||null,
+   platform:String(fd.get("platform")).trim()||null,
+   account_type:String(fd.get("account_type")).trim()||null,
+   currency:String(fd.get("currency")).trim().toUpperCase()||"USD",
+   initial_balance:balance
+  };
+
+  const {error}=await db.from("trading_accounts").insert(payload);
+
+  if(error){
+   $("accountMessage").textContent="فشل الحفظ: "+error.message;
+   return;
+  }
+
+  panel.remove();
+  await loadTradingAccounts();
+ };
+}
+
+$("addAccount").onclick=openAccountForm;
+
+// Trades
+async function loadTrades(){
+ const {data:auth,error:authError}=await db.auth.getUser();
+
+ if(authError||!auth.user)return;
+
+ const {data,error}=await db
+  .from("trades")
+  .select("*")
+  .eq("user_id",auth.user.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("tradesTable").innerHTML=
+   '<tr><td colspan="6">تعذر تحميل الصفقات: '+
+   escapeHTML(error.message)+'</td></tr>';
+  return;
+ }
+
+ trades=data||[];
+ renderTrades();
+ updateDashboard();
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function renderTrades(){
+ const tbody=$("tradesTable");
+ tbody.innerHTML="";
+
+ $("recentTrades").innerHTML="";
+
+ if(!trades.length){
+  tbody.innerHTML='<tr><td colspan="6">لا توجد صفقات مسجلة.</td></tr>';
+  $("recentTrades").textContent="لا توجد صفقات حتى الآن.";
+  return;
+ }
+
+ trades.forEach((trade,index)=>{
+  const tr=document.createElement("tr");
+
+  [
+   trade.symbol,
+   trade.direction,
+   trade.entry_price,
+   trade.exit_price,
+   trade.volume,
+   trade.profit_loss
+  ].forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value??"-";
+   tr.appendChild(td);
+  });
+
+  tbody.appendChild(tr);
+
+  if(index<5){
+   const card=document.createElement("div");
+   card.className="account-item";
+   card.textContent=
+    trade.symbol+" | "+trade.direction+
+    " | "+trade.profit_loss;
+   $("recentTrades").appendChild(card);
+  }
+ });
+}
+
+
+async function openTradeForm(){
+  const {data:auth,error:authError}=await db.auth.getUser();
+
+  if(authError||!auth.user){
+    alert("يرجى تسجيل الدخول.");
+    return;
+  }
+
+  const {data:accountRows,error:accountError}=await db
+    .from("trading_accounts")
+    .select("id,account_name")
+    .eq("user_id",auth.user.id)
+    .order("created_at",{ascending:false});
+
+  if(accountError){
+    alert("تعذر تحميل حسابات التداول: "+accountError.message);
+    return;
+  }
+
+  if(!accountRows||accountRows.length===0){
+    alert("أضف حساب تداول أولاً.");
+    return;
+  }
+
+  if($("tradeForm"))return;
+
+  const panel=document.createElement("div");
+  panel.id="tradeForm";
+  panel.className="panel section";
+
+  panel.innerHTML=`
+    <h3>تسجيل صفقة جديدة</h3>
+    <form id="tradeEntry">
+
+      <label>حساب التداول</label>
+      <select name="account_id" id="tradeAccount" required></select>
+
+      <div class="form-grid">
+        <div>
+          <label>رمز السوق</label>
+          <input name="symbol" placeholder="XAUUSD" required>
+        </div>
+
+        <div>
+          <label>نوع الصفقة</label>
+          <select name="direction">
+            <option value="Buy">Buy</option>
+            <option value="Sell">Sell</option>
+          </select>
+        </div>
+
+        <div>
+          <label>سعر الدخول</label>
+          <input name="entry_price" type="number" step="any" min="0.00000001" required>
+        </div>
+
+        <div>
+          <label>سعر الخروج</label>
+          <input name="exit_price" type="number" step="any" min="0.00000001" required>
+        </div>
+
+        <div>
+          <label>حجم العقد</label>
+          <input name="volume" type="number" step="any" min="0.00000001" required>
+        </div>
+
+        <div>
+          <label>الربح أو الخسارة</label>
+          <input name="profit_loss" type="number" step="any" required>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit">حفظ الصفقة</button>
+        <button type="button" class="secondary" id="cancelTrade">إلغاء</button>
+      </div>
+
+      <p id="tradeMessage" class="message"></p>
+    </form>
+  `;
+
+$("page-trades").prepend(panel);
+
+  const selector=$("tradeAccount");
+
+  accountRows.forEach(account=>{
+    const option=document.createElement("option");
+    option.value=account.id;
+    option.textContent=account.account_name;
+    selector.appendChild(option);
+  });
+
+  $("cancelTrade").onclick=()=>panel.remove();
+
+  $("tradeEntry").onsubmit=async e=>{
+    e.preventDefault();
+
+    const fd=new FormData(e.currentTarget);
+
+    const payload={
+      user_id:auth.user.id,
+      account_id:String(fd.get("account_id")),
+      symbol:String(fd.get("symbol")).trim().toUpperCase(),
+     direction:String(fd.get("direction")).toLowerCase(),
+      entry_price:Number(fd.get("entry_price")),
+      exit_price:Number(fd.get("exit_price")),
+      volume:Number(fd.get("volume")),
+      profit_loss:Number(fd.get("profit_loss")),
+      closed_at:new Date().toISOString()
+    };
+
+    if(!payload.account_id||
+       !payload.symbol||
+       !Number.isFinite(payload.entry_price)||
+       payload.entry_price<=0||
+       !Number.isFinite(payload.exit_price)||
+       payload.exit_price<=0||
+       !Number.isFinite(payload.volume)||
+       payload.volume<=0||
+       !Number.isFinite(payload.profit_loss)){
+      $("tradeMessage").textContent="تحقق من جميع البيانات.";
+      return;
+    }
+
+    const submit=e.currentTarget.querySelector('button[type="submit"]');
+    submit.disabled=true;
+
+    const {error}=await db.from("trades").insert(payload);
+
+    if(error){
+      $("tradeMessage").textContent="تعذر حفظ الصفقة: "+error.message;
+      submit.disabled=false;
+      return;
+    }
+
+    alert("تم حفظ الصفقة بنجاح.");
+    panel.remove();
+    await loadTrades();
+  };
+}
+
+$("addTrade").onclick=openTradeForm;
+
+// Performance calculations
+function updateDashboard(){
+ const total=trades.reduce(
+  (sum,t)=>sum+Number(t.profit_loss||0),0
+ );
+
+ const winners=trades.filter(t=>Number(t.profit_loss)>0);
+ const losers=trades.filter(t=>Number(t.profit_loss)<0);
+
+ const losses=Math.abs(losers.reduce(
+  (sum,t)=>sum+Number(t.profit_loss),0
+ ));
+
+ const gains=winners.reduce(
+  (sum,t)=>sum+Number(t.profit_loss),0
+ );
+
+ const rate=trades.length?
+  winners.length/trades.length*100:0;
+
+ const factor=losses===0?
+  (gains>0?"∞":"0"):(gains/losses).toFixed(2);
+
+ $("totalProfit").textContent=total.toFixed(2);
+ $("winRate").textContent=rate.toFixed(1)+"%";
+ $("totalTrades").textContent=trades.length;
+ $("profitFactor").textContent=factor;
+}
+
+function calculateAnalytics(){
+ const winners=trades.filter(t=>Number(t.profit_loss)>0);
+ const losers=trades.filter(t=>Number(t.profit_loss)<0);
+
+ const averageWin=winners.length?
+  winners.reduce((s,t)=>s+Number(t.profit_loss),0)/winners.length:0;
+
+ const averageLoss=losers.length?
+  losers.reduce((s,t)=>s+Math.abs(Number(t.profit_loss)),0)/losers.length:0;
+
+ $("winningTrades").textContent=winners.length;
+ $("losingTrades").textContent=losers.length;
+ $("averageWin").textContent=averageWin.toFixed(2);
+ $("averageLoss").textContent=averageLoss.toFixed(2);
+
+ $("analyticsSummary").textContent=
+  "إجمالي الصفقات: "+trades.length+
+  " | الرابحة: "+winners.length+
+  " | الخاسرة: "+losers.length+
+  " | صافي النتيجة: "+
+  trades.reduce((s,t)=>s+Number(t.profit_loss||0),0).toFixed(2);
+}
+
+// Initial startup
+translate();
+
+refreshInterface();
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN"||event==="SIGNED_OUT"){
+  setTimeout(()=>refreshInterface(),0);
+ }
+});
+</script>
+
+
+<!-- MALEK AI Chat Window -->
+<div id="malekAIBox" style="
+display:none;
+position:fixed;
+bottom:160px;
+right:22px;
+width:360px;
+max-width:calc(100vw - 30px);
+height:480px;
+max-height:70vh;
+background:#111827;
+border:1px solid #334155;
+border-radius:16px;
+z-index:100000;
+overflow:hidden;
+box-shadow:0 10px 35px rgba(0,0,0,.5);
+direction:rtl;
+font-family:Arial,sans-serif;
+">
+
+  <div style="
+  background:#172554;
+  padding:16px;
+  color:white;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  ">
+    <strong>MALEK AI</strong>
+    <button onclick="document.getElementById('malekAIBox').style.display='none'"
+    style="background:none;border:0;color:white;font-size:22px;cursor:pointer;">×</button>
+  </div>
+
+  <div id="malekAIMessages" style="
+  height:calc(100% - 135px);
+  overflow-y:auto;
+  padding:14px;
+  color:white;
+  font-size:14px;
+  line-height:1.8;
+  ">
+    <div style="background:#1e293b;padding:12px;border-radius:10px;">
+      أهلاً بك في MALEK AI 👋
+      <br>
+      مساعدك الذكي في عالم التداول.
+      <br>
+      كيف يمكنني مساعدتك؟
+    </div>
+  </div>
+
+  <div style="
+  position:absolute;
+  bottom:0;
+  width:100%;
+  box-sizing:border-box;
+  display:flex;
+  gap:8px;
+  padding:12px;
+  background:#1f2937;
+  ">
+    <input id="malekAIInput"
+    type="text"
+    placeholder="اكتب سؤالك هنا..."
+    style="
+    flex:1;
+    min-width:0;
+    padding:12px;
+    border:1px solid #475569;
+    border-radius:8px;
+    background:#0f172a;
+    color:white;
+    outline:none;
+    ">
+
+    <button id="malekAISend"
+    style="
+    padding:10px 14px;
+    background:#2563eb;
+    color:white;
+    border:0;
+    border-radius:8px;
+    cursor:pointer;
+    ">
+      إرسال
+    </button>
+  </div>
+</div>
+
+<button id="malekAIToggle" onclick="
+const box=document.getElementById('malekAIBox');
+box.style.display=box.style.display==='none'?'block':'none';
+" style="
+position:fixed;
+bottom:90px;
+right:22px;
+z-index:100001;
+background:#2563eb;
+color:white;
+border:0;
+border-radius:50px;
+padding:15px 22px;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+box-shadow:0 5px 20px rgba(0,0,0,.35);
+">
+  ✨ MALEK AI
+</button>
+<div style="position:fixed;bottom:22px;right:22px;z-index:99999;display:flex;gap:12px;">
+  <a href="https://t.me/JAMCO123" target="_blank" rel="noopener noreferrer" aria-label="Telegram" style="width:52px;height:52px;border-radius:50%;background:#229ED9;color:white;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:25px;box-shadow:0 4px 15px #0008;">✈</a>
+  <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer" aria-label="TikTok" style="width:52px;height:52px;border-radius:50%;background:#171717;color:white;border:1px solid #36d6a5;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:25px;box-shadow:0 4px 15px #0008;">♪</a>
+</div>
+
+
+<script>
+// MALEK AI message handler
+const malekAIInput = document.getElementById("malekAIInput");
+const malekAISend = document.getElementById("malekAISend");
+const malekAIMessages = document.getElementById("malekAIMessages");
+
+async function sendMalekAIMessage() {
+  const message = malekAIInput.value.trim();
+  if (!message) return;
+
+  malekAIInput.value = "";
+  malekAISend.disabled = true;
+
+  const userMessage = document.createElement("div");
+  userMessage.style.cssText =
+    "background:#1d4ed8;padding:10px;border-radius:10px;margin:10px 0;";
+  userMessage.textContent = message;
+  malekAIMessages.appendChild(userMessage);
+
+  const loading = document.createElement("div");
+  loading.style.cssText =
+    "background:#1e293b;padding:10px;border-radius:10px;margin:10px 0;";
+  loading.textContent = "MALEK AI يفكر...";
+  malekAIMessages.appendChild(loading);
+
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if (error || !data.session) {
+      throw new Error("يرجى تسجيل الدخول أولاً.");
+    }
+
+    const response = await fetch("/api/ai-chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + data.session.access_token
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "تعذر الاتصال بالخدمة.");
+    }
+
+    loading.textContent = result.answer;
+
+  } catch (error) {
+    loading.textContent = "حدث خطأ: " + error.message;
+  } finally {
+    malekAISend.disabled = false;
+    malekAIMessages.scrollTop = malekAIMessages.scrollHeight;
+  }
+}
+
+malekAISend.addEventListener("click", sendMalekAIMessage);
+
+malekAIInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMalekAIMessage();
+  }
+});
+</script>
+</body>
+</html>
