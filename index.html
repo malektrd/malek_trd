@@ -1070,6 +1070,7 @@ function renderTrades(){
 }
 
 
+
 async function openTradeForm(){
   const {data:auth,error:authError}=await db.auth.getUser();
 
@@ -1102,19 +1103,22 @@ async function openTradeForm(){
 
   panel.innerHTML=`
     <h3>تسجيل صفقة جديدة</h3>
+
     <form id="tradeEntry">
 
       <label>حساب التداول</label>
       <select name="account_id" id="tradeAccount" required></select>
 
+      <h4 class="accent">البيانات الأساسية</h4>
       <div class="form-grid">
+
         <div>
           <label>رمز السوق</label>
           <input name="symbol" placeholder="XAUUSD" required>
         </div>
 
         <div>
-          <label>نوع الصفقة</label>
+          <label>اتجاه الصفقة</label>
           <select name="direction">
             <option value="Buy">Buy</option>
             <option value="Sell">Sell</option>
@@ -1122,8 +1126,23 @@ async function openTradeForm(){
         </div>
 
         <div>
+          <label>تاريخ ووقت الدخول</label>
+          <input name="opened_at" type="datetime-local">
+        </div>
+
+        <div>
           <label>سعر الدخول</label>
           <input name="entry_price" type="number" step="any" min="0.00000001" required>
+        </div>
+
+        <div>
+          <label>سعر وقف الخسارة SL</label>
+          <input name="stop_loss" type="number" step="any">
+        </div>
+
+        <div>
+          <label>سعر الهدف TP</label>
+          <input name="take_profit" type="number" step="any">
         </div>
 
         <div>
@@ -1137,10 +1156,110 @@ async function openTradeForm(){
         </div>
 
         <div>
-          <label>الربح أو الخسارة</label>
+          <label>صافي الربح أو الخسارة بعد التكاليف</label>
           <input name="profit_loss" type="number" step="any" required>
         </div>
+
+        <div>
+          <label>العمولة (للتوثيق فقط)</label>
+          <input name="commission" type="number" step="any" min="0" value="0">
+        </div>
+
+        <div>
+          <label>السواب (للتوثيق فقط)</label>
+          <input name="swap" type="number" step="any" value="0">
+        </div>
+
       </div>
+
+      <h4 class="accent">إدارة المخاطر</h4>
+      <div class="form-grid">
+
+        <div>
+          <label>مبلغ المخاطرة</label>
+          <input name="risk_amount" type="number" step="any" min="0">
+        </div>
+
+        <div>
+          <label>نسبة المخاطرة %</label>
+          <input name="risk_percent" type="number" step="any" min="0" max="100">
+        </div>
+
+      </div>
+
+      <h4 class="accent">تحليل ICT والاستراتيجية</h4>
+      <div class="form-grid">
+
+        <div>
+          <label>نوع الإعداد</label>
+          <select name="setup_type">
+            <option value="">اختر الإعداد</option>
+            <option value="Liquidity Sweep">Liquidity Sweep</option>
+            <option value="MSS">MSS</option>
+            <option value="Displacement">Displacement</option>
+            <option value="FVG">FVG</option>
+            <option value="Other">أخرى</option>
+          </select>
+        </div>
+
+        <div>
+          <label>نوع السيولة</label>
+          <select name="liquidity_type">
+            <option value="">اختر النوع</option>
+            <option value="BSL">BSL</option>
+            <option value="SSL">SSL</option>
+            <option value="Equal Highs">Equal Highs</option>
+            <option value="Equal Lows">Equal Lows</option>
+            <option value="Other">أخرى</option>
+          </select>
+        </div>
+
+        <div>
+          <label>جلسة التداول</label>
+          <select name="trading_session">
+            <option value="">اختر الجلسة</option>
+            <option value="Asian">آسيوية</option>
+            <option value="London">لندن</option>
+            <option value="New York">نيويورك</option>
+            <option value="Other">أخرى</option>
+          </select>
+        </div>
+
+        <div>
+          <label>الالتزام بالخطة</label>
+          <select name="plan_adherence">
+            <option value="">اختر</option>
+            <option value="Yes">ملتزم</option>
+            <option value="Partial">التزام جزئي</option>
+            <option value="No">غير ملتزم</option>
+          </select>
+        </div>
+
+        <div>
+          <label>الحالة النفسية</label>
+          <select name="emotional_state">
+            <option value="">اختر الحالة</option>
+            <option value="Calm">هادئ</option>
+            <option value="Confident">واثق</option>
+            <option value="Fear">خوف</option>
+            <option value="Greed">طمع</option>
+            <option value="Revenge">انتقام من السوق</option>
+            <option value="FOMO">الخوف من فوات الفرصة</option>
+          </select>
+        </div>
+
+      </div>
+
+      <h4 class="accent">التوثيق والمراجعة</h4>
+
+      <label>سبب الدخول</label>
+      <textarea name="entry_reason" rows="3" style="width:100%;padding:12px;background:#0b1020;color:white;border:1px solid #34425d;border-radius:8px"></textarea>
+
+      <label>ملاحظات الصفقة</label>
+      <textarea name="trade_notes" rows="3" style="width:100%;padding:12px;background:#0b1020;color:white;border:1px solid #34425d;border-radius:8px"></textarea>
+
+      <label>رابط صورة الشارت</label>
+      <input name="chart_url" type="url" placeholder="https://...">
 
       <div class="actions">
         <button type="submit">حفظ الصفقة</button>
@@ -1148,10 +1267,11 @@ async function openTradeForm(){
       </div>
 
       <p id="tradeMessage" class="message"></p>
+
     </form>
   `;
 
-$("page-trades").prepend(panel);
+  $("page-trades").prepend(panel);
 
   const selector=$("tradeAccount");
 
@@ -1167,35 +1287,91 @@ $("page-trades").prepend(panel);
   $("tradeEntry").onsubmit=async e=>{
     e.preventDefault();
 
-    const fd=new FormData(e.currentTarget);
+    const form=e.currentTarget;
+    const fd=new FormData(form);
+
+    const optionalNumber=name=>{
+      const value=fd.get(name);
+      return value===""||value===null?null:Number(value);
+    };
+
+    const openedValue=fd.get("opened_at");
 
     const payload={
       user_id:auth.user.id,
       account_id:String(fd.get("account_id")),
       symbol:String(fd.get("symbol")).trim().toUpperCase(),
-     direction:String(fd.get("direction")).toLowerCase(),
+      direction:String(fd.get("direction")).toLowerCase(),
+
+      opened_at:openedValue
+        ?new Date(openedValue).toISOString()
+        :new Date().toISOString(),
+
       entry_price:Number(fd.get("entry_price")),
       exit_price:Number(fd.get("exit_price")),
       volume:Number(fd.get("volume")),
       profit_loss:Number(fd.get("profit_loss")),
+
+      stop_loss:optionalNumber("stop_loss"),
+      take_profit:optionalNumber("take_profit"),
+      risk_amount:optionalNumber("risk_amount"),
+      risk_percent:optionalNumber("risk_percent"),
+
+      commission:Number(fd.get("commission")||0),
+      swap:Number(fd.get("swap")||0),
+
+      setup_type:fd.get("setup_type")||null,
+      liquidity_type:fd.get("liquidity_type")||null,
+      trading_session:fd.get("trading_session")||null,
+      entry_reason:String(fd.get("entry_reason")).trim()||null,
+      plan_adherence:fd.get("plan_adherence")||null,
+      emotional_state:fd.get("emotional_state")||null,
+      trade_notes:String(fd.get("trade_notes")).trim()||null,
+      chart_url:String(fd.get("chart_url")).trim()||null,
+
       closed_at:new Date().toISOString()
     };
 
-    if(!payload.account_id||
-       !payload.symbol||
-       !Number.isFinite(payload.entry_price)||
-       payload.entry_price<=0||
-       !Number.isFinite(payload.exit_price)||
-       payload.exit_price<=0||
-       !Number.isFinite(payload.volume)||
-       payload.volume<=0||
-       !Number.isFinite(payload.profit_loss)){
-      $("tradeMessage").textContent="تحقق من جميع البيانات.";
+    const numericFields=[
+      "entry_price",
+      "exit_price",
+      "volume",
+      "profit_loss",
+      "stop_loss",
+      "take_profit",
+      "risk_amount",
+      "risk_percent",
+      "commission",
+      "swap"
+    ];
+
+    const invalidNumber=numericFields.some(name=>
+      payload[name]!==null&&!Number.isFinite(payload[name])
+    );
+
+    if(
+      !payload.account_id||
+      !payload.symbol||
+      !Number.isFinite(payload.entry_price)||
+      payload.entry_price<=0||
+      !Number.isFinite(payload.exit_price)||
+      payload.exit_price<=0||
+      !Number.isFinite(payload.volume)||
+      payload.volume<=0||
+      !Number.isFinite(payload.profit_loss)||
+      invalidNumber||
+      (payload.risk_percent!==null&&
+       (payload.risk_percent<0||payload.risk_percent>100))||
+      (payload.risk_amount!==null&&payload.risk_amount<0)||
+      (payload.commission<0)
+    ){
+      $("tradeMessage").textContent="تحقق من صحة جميع البيانات والأرقام.";
       return;
     }
 
-    const submit=e.currentTarget.querySelector('button[type="submit"]');
+    const submit=form.querySelector('button[type="submit"]');
     submit.disabled=true;
+    $("tradeMessage").textContent="جارٍ حفظ الصفقة...";
 
     const {error}=await db.from("trades").insert(payload);
 
@@ -1210,6 +1386,8 @@ $("page-trades").prepend(panel);
     await loadTrades();
   };
 }
+
+$("addTrade").onclick=openTradeForm;
 
 $("addTrade").onclick=openTradeForm;
 
