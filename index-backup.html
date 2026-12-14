@@ -46,7 +46,7 @@ th{color:#36d6a5}
 .account-item p{color:#aab5ca}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label{display:block;color:#aab5ca;font-size:13px}
-footer{text-align:center;padding:20px;color:#78849b}
+#dashboard footer{text-align:center;padding:20px;color:#78849b}
 @media(max-width:850px){
 .layout{grid-template-columns:1fr}
 aside{display:flex;flex-wrap:wrap;gap:5px}
@@ -57,45 +57,202 @@ main{padding:14px}
 @media(max-width:450px){
 .grid,.form-grid{grid-template-columns:1fr}
 }
-</style>
-</head>
+
+:root{--bg:#030b12;--panel:#081923;--line:#173746;--green:#00e6a0;--muted:#a9bdc8;--gold:#f4c542}
+body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:#f4f8fb}
+.site-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 4%;background:rgba(3,11,18,.94);backdrop-filter:blur(14px);border-bottom:1px solid #14303a}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1px;font-size:21px;white-space:nowrap}.brand-mark{color:var(--green);font-size:29px}.brand small{display:block;font-size:10px;color:#a9bdc8;letter-spacing:2px;text-align:center}
+.site-nav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,28px);flex-wrap:wrap}.site-nav a,.footer-links a{color:#dce7ec;text-decoration:none;font-size:13px}.site-nav a:hover,.footer-links a:hover{color:var(--green)}
+.header-actions{display:flex;align-items:center;gap:9px}.btn-outline{background:transparent;color:#eaf5f4;border:1px solid #236052}.btn-glow,.primary-cta{background:linear-gradient(110deg,#00d78f,#00f0b0);color:#001b15;box-shadow:0 0 24px #00d99a55}.site-header button{white-space:nowrap;padding:10px 16px;border-radius:30px}
+.landing{max-width:1240px;margin:auto;padding:0 28px 26px}.hero{min-height:440px;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:24px;padding:42px 0 24px;position:relative;overflow:hidden}.hero-copy{position:relative;z-index:2}.eyebrow{color:var(--green);font-weight:bold;letter-spacing:2px}.hero h1{font-size:clamp(38px,5vw,66px);line-height:1.08;margin:12px 0}.hero h1 span{color:var(--green)}.hero p{color:#c2d0d8;line-height:2;font-size:17px;max-width:590px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.hero-actions a,.hero-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 25px;border-radius:30px;text-decoration:none;font-weight:bold}.hero-visual{min-height:350px;display:flex;align-items:center;justify-content:center;position:relative}.hero-art{width:100%;height:390px;border-radius:26px;background:radial-gradient(circle at 55% 45%,#0b5b4d 0%,#092a32 28%,#06121c 68%);border:1px solid #164b4a;box-shadow:inset 0 0 60px #00d99a18,0 20px 70px #0008;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.hero-art:before,.hero-art:after{content:"";position:absolute;inset:auto 5% 12% 5%;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent);box-shadow:0 0 30px var(--green);transform:rotate(-13deg)}.hero-art:after{transform:rotate(14deg);opacity:.35}.hero-symbol{font-size:clamp(90px,15vw,180px);color:#00d99a;text-shadow:0 0 40px #00d99a66}.floating-tag{position:absolute;bottom:22px;right:20px;background:#06131ee8;border:1px solid #1b6354;border-radius:12px;padding:12px 16px;color:#dffbf2}
+.market-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 24px}.market-pill,.feature-strip,.stat-strip{background:linear-gradient(135deg,#091923,#06121b);border:1px solid #173b45;border-radius:16px}.market-pill{padding:14px;text-align:center;font-size:13px;color:#d8e8eb}.market-pill b{color:var(--green);margin-inline-start:8px}
+.feature-strip{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 8px;margin:20px 0 55px}.feature{padding:12px;text-align:center;border-left:1px solid #183541}.feature:last-child{border:0}.feature i{font-style:normal;font-size:29px;color:var(--green)}.feature strong{display:block;margin:8px 0}.feature small{color:var(--muted)}
+.about{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:35px;margin:48px 0}.about-art{min-height:260px;border-radius:22px;border:1px solid #17433e;background:radial-gradient(ellipse at 50% 70%,#08704e55,transparent 60%),linear-gradient(140deg,#071923,#030b12);display:grid;place-items:center;font-size:100px;color:var(--green);text-shadow:0 0 35px #00d99a66}.about h2,.section-heading{font-size:29px}.about p{color:#c2d0d8;line-height:2}.check-list{list-style:none;padding:0;color:#dce9e9;line-height:2.3}.check-list li:before{content:'✓';color:var(--green);margin-left:10px}
+.section-heading{text-align:center;margin:52px 0 24px}.services{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.service-card{padding:24px 18px;text-align:center;border:1px solid #173b45;border-radius:17px;background:linear-gradient(145deg,#0b1c26,#06111a);transition:.25s}.service-card:hover{transform:translateY(-5px);border-color:#00bd86;box-shadow:0 12px 35px #00d99a14}.service-icon{font-size:30px;color:var(--green)}.service-card p{font-size:13px;color:var(--muted);line-height:1.8;min-height:45px}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0;padding:18px 8px}.stat{text-align:center;border-left:1px solid #183541}.stat:last-child{border:0}.stat strong{display:block;font-size:25px;color:#f5fbfc}.stat small{color:var(--muted)}.join-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 35px;margin:25px 0;background:linear-gradient(100deg,#063d32,#09232a 70%,#07141c);border:1px solid #14614b;border-radius:18px}.join-banner p{color:#c4d5d9;margin-bottom:0}.join-banner button{padding:14px 26px;border-radius:30px;white-space:nowrap}
+.site-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid #18313b;padding:24px 4%;color:#9eb0b9;font-size:13px}.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+#authBox{display:none;max-width:520px;margin:55px auto;padding:30px;background:linear-gradient(145deg,#0b1e29,#08121d);border:1px solid #1c4b4b;border-radius:20px;box-shadow:0 20px 60px #0008}#authBox button{width:100%;margin-top:10px}.auth-back{background:transparent;color:var(--green);padding:0;margin-bottom:14px}
+@media(max-width:900px){.site-nav{display:none}.hero{grid-template-columns:1fr;min-height:auto}.hero-visual{min-height:260px}.hero-art{height:270px}.services{grid-template-columns:repeat(2,1fr)}.about{grid-template-columns:1fr}.market-strip{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.landing{padding:0 16px 20px}.site-header{padding:12px 4%}.brand{font-size:16px}.header-actions button{font-size:11px;padding:9px 11px}.hero{padding-top:28px}.hero h1{font-size:42px}.hero p{font-size:15px}.feature-strip{grid-template-columns:repeat(2,1fr)}.feature:nth-child(2){border-left:0}.feature:nth-child(-n+2){border-bottom:1px solid #183541}.services{grid-template-columns:1fr 1fr;gap:9px}.service-card{padding:18px 10px}.stats{grid-template-columns:repeat(2,1fr);gap:16px}.stat:nth-child(2){border:0}.join-banner{padding:20px;flex-direction:column;text-align:center}.site-footer{justify-content:center;text-align:center}.footer-links{justify-content:center}}
+
+
+/* MALEK TRD — unified member dashboard visual system */
+#dashboard{--dash-bg:#030b12;--dash-panel:rgba(8,25,35,.88);--dash-line:#173746;--dash-green:#00e6a0;--dash-muted:#a9bdc8;color:#f4f8fb;background:radial-gradient(ellipse at 70% 0%,#0b2930 0%,#030b12 55%);min-height:100vh}
+#dashboard .layout{grid-template-columns:250px minmax(0,1fr);min-height:100vh;gap:0}
+#dashboard aside{position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 18px;background:rgba(4,16,23,.88);border-left:1px solid var(--dash-line);backdrop-filter:blur(16px)}
+#dashboard aside:before{content:'◢  MALEK TRD';display:block;color:#f4f8fb;font-size:19px;font-weight:900;letter-spacing:.6px;padding:5px 12px 27px;border-bottom:1px solid var(--dash-line);margin-bottom:20px}
+#dashboard aside button{display:flex;align-items:center;gap:11px;min-height:48px;width:100%;margin:7px 0;padding:12px 14px;border:1px solid transparent;border-radius:12px;text-align:right;color:#b7c8ce;background:transparent;transition:background .2s,border-color .2s,color .2s,transform .2s}
+#dashboard aside button:hover{background:#0b242b;border-color:#17473e;color:#eafff8;transform:translateX(-2px)}
+#dashboard aside button.active{background:linear-gradient(100deg,#063d32aa,#0b282d);border-color:#17634e;color:var(--dash-green);box-shadow:inset -3px 0 0 var(--dash-green),0 8px 24px #0003}
+#dashboard aside #logoutBtn{margin-top:28px;border-color:#273d43;color:#e5eeee;background:#0a1a22}
+#dashboard aside #logoutBtn:hover{border-color:#b65a5a;color:#ffdede;background:#29171b}
+#dashboard main{width:100%;max-width:1600px;margin:0 auto;padding:34px clamp(18px,3vw,48px) 48px;min-width:0}
+#dashboard .top{padding:20px 24px;margin:0 0 28px;border:1px solid var(--dash-line);border-radius:18px;background:linear-gradient(120deg,rgba(8,31,39,.92),rgba(5,17,25,.84));box-shadow:0 14px 40px #0002}
+#dashboard .top h1,#dashboard main>section>h2,#dashboard .top h2{margin:0 0 7px;color:#f5fbfc;font-weight:800}
+#dashboard .top p{margin:6px 0 0;color:var(--dash-muted)}
+#dashboard .accent{color:var(--dash-green);font-weight:700;white-space:nowrap}
+#dashboard .page>h2{margin:0 0 20px;font-size:21px}
+#dashboard .grid{gap:16px}
+#dashboard .card,#dashboard .panel{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(10,31,42,.96),rgba(5,18,27,.96));border:1px solid #19404a;border-radius:17px;padding:22px;box-shadow:0 14px 35px #0002}
+#dashboard .card:before{content:'';position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--dash-green),transparent);opacity:.55}
+#dashboard .card small{color:var(--dash-muted);font-size:13px}
+#dashboard .value{margin-top:18px;font-size:clamp(25px,2.5vw,34px);font-weight:800;letter-spacing:.2px;color:#f5fffc}
+#dashboard .section{margin-top:22px}
+#dashboard .section h2{margin:0 0 18px;color:#eaf8f4;font-size:18px}
+#dashboard button:not(aside button){border-radius:11px;background:linear-gradient(110deg,#00d78f,#00efb0);color:#001b15;box-shadow:0 7px 22px #00d99a20;transition:transform .2s,filter .2s}
+#dashboard button:not(aside button):hover{filter:brightness(1.07);transform:translateY(-1px)}
+#dashboard input,#dashboard select,#dashboard textarea{background:#04131c;border:1px solid #244653;border-radius:10px;color:#f4f8fb;padding:13px}
+#dashboard input:focus,#dashboard select:focus,#dashboard textarea:focus{outline:none;border-color:var(--dash-green);box-shadow:0 0 0 3px #00e6a01c}
+#dashboard .account-item{background:linear-gradient(145deg,#0a202a,#06141d);border:1px solid #1b4650;border-radius:13px}
+#dashboard .account-item p,#dashboard label{color:var(--dash-muted)}
+#dashboard .table-wrap{padding:8px 18px}
+#dashboard table{border-collapse:separate;border-spacing:0;min-width:650px}
+#dashboard th{color:var(--dash-green);font-weight:700;background:#0b252d}
+#dashboard td,#dashboard th{padding:15px 13px;border-bottom:1px solid #183640}
+#dashboard tbody tr:hover td{background:#0a222b}
+#dashboard .empty{color:var(--dash-muted);padding:30px}
+#dashboard footer{color:#78939b;border-top:1px solid var(--dash-line)}
+@media(max-width:850px){
+ #dashboard .layout{grid-template-columns:1fr}
+ #dashboard aside{position:relative;top:auto;height:auto;display:flex;flex-wrap:wrap;gap:6px;padding:14px;border-left:0;border-bottom:1px solid var(--dash-line)}
+ #dashboard aside:before{width:100%;padding:5px 8px 14px;margin-bottom:5px}
+ #dashboard aside button{width:auto;flex:1 1 145px;justify-content:center;text-align:center;margin:2px 0;padding:10px 9px;font-size:13px}
+ #dashboard aside #logoutBtn{margin-top:2px}
+ #dashboard main{padding:18px 14px 32px}
+ #dashboard .top{padding:17px;margin-bottom:20px}
+}
+@media(max-width:520px){#dashboard .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#dashboard .card{padding:15px}#dashboard .value{font-size:23px}#dashboard .top{align-items:flex-start}}
+
+.analytics-charts {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 18px;
+  margin: 22px 0;
+}
+
+.analytics-chart-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid rgba(0, 214, 160, 0.2);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #0b2028, #07151d);
+  box-shadow: 0 12px 35px rgba(0,0,0,.22);
+}
+
+.analytics-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.analytics-chart-header h3 {
+  margin: 0 0 8px;
+  color: #f3fbf8;
+  font-size: 17px;
+}
+
+.analytics-chart-header p {
+  margin: 0;
+  color: #91aab5;
+  font-size: 12px;
+}
+
+.chart-tag {
+  color: #00d6a0;
+  background: rgba(0,214,160,.09);
+  border: 1px solid rgba(0,214,160,.25);
+  border-radius: 20px;
+  padding: 7px 10px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.chart-area {
+  position: relative;
+  height: 280px;
+  width: 100%;
+}
+
+.doughnut-area {
+  height: 280px;
+}
+
+@media (max-width: 900px) {
+  .analytics-charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .analytics-chart-card {
+    padding: 15px;
+  }
+
+  .chart-area,
+  .doughnut-area {
+    height: 240px;
+  }
+}
+.social-links {
+  display: flex;
+  gap: 10px;
+  margin: 18px 12px 12px;
+  direction: ltr;
+}
+
+.social-links a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  border: 1px solid rgba(0, 214, 160, 0.25);
+  border-radius: 12px;
+  background: rgba(0, 214, 160, 0.07);
+  color: #d4e4e8;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.social-links a:hover {
+  background: rgba(0, 214, 160, 0.18);
+  border-color: #00d6a0;
+  color: #00d6a0;
+  transform: translateY(-2px);
+}</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script></head>
 <body>
 
-<header>
- <div class="logo">MALEK <span>TRD</span></div>
- <button class="secondary" id="languageBtn">English</button>
+<header class="site-header" id="publicHeader">
+ <a class="brand" href="#home" style="text-decoration:none;color:#f4f8fb"><span class="brand-mark">◢</span><span>JAMACO<small>جماكو</small></span></a>
+ <nav class="site-nav"><a href="#about">من نحن</a><a href="#services">الاشتراكات</a><a href="#services">التحليلات</a><a href="#services">الدورات</a><a href="#services">الأدوات</a><a href="#strategy">الاستراتيجية</a><a href="#home" style="color:var(--green)">الرئيسية</a></nav>
+ <div class="header-actions"><button class="btn-outline" id="languageBtn" aria-label="تغيير اللغة">EN</button><button class="btn-outline" onclick="showAuth('login')">تسجيل الدخول</button><button class="btn-glow" onclick="showAuth('signup')">إنشاء حساب</button></div>
 </header>
 
+<section id="landingPage" class="landing">
+ <div class="hero" id="home">
+  <div class="hero-visual"><div class="hero-art"><div class="hero-symbol">◢</div><div class="floating-tag">✦ Trading Intelligence</div></div></div>
+  <div class="hero-copy"><div class="eyebrow">منصة ذكية للمتداول الطموح</div><h1>مرحباً بك في<br><span>MALEK TRD</span></h1><h2>منصة ذكاء وتحليل التداول</h2><p>تحليلات احترافية، استراتيجية واضحة، وأدوات ذكية. طوّر مهاراتك في تداول الذهب وناسداك، وتابع أداءك وقراراتك من مكان واحد.</p><div class="hero-actions"><button class="primary-cta" onclick="showAuth('signup')">ابدأ الآن مجاناً ↗</button><a class="btn-outline" href="#services">اكتشف المنصة ▷</a></div></div>
+ </div>
+ <div class="market-strip"><div class="market-pill">🟢 DXY <b>مؤشر الدولار</b></div><div class="market-pill">📈 NASDAQ <b>ناسداك</b></div><div class="market-pill">🟡 XAUUSD <b>الذهب</b></div><div class="market-pill">⚪ XAGUSD <b>الفضة</b></div></div>
+ <div class="feature-strip"><div class="feature"><i>♙</i><strong>دورات احترافية</strong><small>من الصفر إلى الاحتراف</small></div><div class="feature"><i>▥</i><strong>تحليلات يومية</strong><small>للذهب وناسداك</small></div><div class="feature" id="strategy"><i>▱</i><strong>استراتيجية MALEK TRD</strong><small>ICT + MSS + السيولة</small></div><div class="feature"><i>✧</i><strong>أدوات ذكية (AI)</strong><small>لدعم قراراتك</small></div></div>
+ <div class="about" id="about"><div class="about-art">▥</div><div><div class="eyebrow">JAMACO • TRADING SOLUTIONS</div><h2>ما هو MALEK TRD؟</h2><p>إحدى منتجات شركة JAMACO، وهي منصة متكاملة تساعدك على تحليل الأسواق، اتخاذ قرارات تداول احترافية، وتطوير أدائك بخطوات عملية وواضحة.</p><ul class="check-list"><li>تحليل احترافي للأسواق</li><li>أدوات وإشارات داعمة</li><li>تطوير مستمر لمهاراتك</li></ul></div></div>
+ <h2 class="section-heading" id="services">خدمات ومنتجات المنصة</h2><div class="services"><div class="service-card"><div class="service-icon">♛</div><h3>الاشتراكات</h3><p>باقات مرنة لمتابعة التحليلات والفرص المباشرة.</p></div><div class="service-card"><div class="service-icon">▥</div><h3>أدوات التداول</h3><p>مؤشرات وإضافات احترافية لمنصة TradingView.</p></div><div class="service-card"><div class="service-icon">▣</div><h3>الدورات التدريبية</h3><p>برنامج متكامل لتطوير مهاراتك في التداول.</p></div><div class="service-card"><div class="service-icon">◎</div><h3>استراتيجية MALEK TRD</h3><p>شرح الاستراتيجية وقواعد إدارة المخاطر.</p></div></div>
+ <div class="feature-strip stats"><div class="stat"><strong>+15,000</strong><small>متابع على المنصات</small></div><div class="stat"><strong>+4 سنوات</strong><small>خبرة في الأسواق</small></div><div class="stat"><strong>55%+</strong><small>نسبة نجاح استراتيجية*</small></div><div class="stat"><strong>متداولون من</strong><small>العالم العربي والعالمي</small></div></div>
+ <div class="join-banner"><div><h2>ابدأ رحلتك في التداول بذكاء</h2><p>انضم إلى مجتمع MALEK TRD الآن واحصل على تحليلات وأدوات ودعم مستمر.</p></div><button class="btn-glow" onclick="showAuth('signup')">انضم الآن ↗</button></div>
+</section>
+<footer class="site-footer" id="publicFooter"><div>◢ JAMACO | MALEK TRD</div><div class="footer-links"><a href="#about">من نحن</a><a href="#services">الخدمات</a><a href="https://t.me/JAMCO123" target="_blank" rel="noopener noreferrer">اتصل بنا</a><a href="#">سياسة الخصوصية</a></div><div>© 2026 JAMACO</div></footer>
 <section id="authBox">
+ <button class="auth-back" type="button" onclick="showLanding()">← العودة للرئيسية</button>
  <h2 id="loginTitle">مرحباً بك في MALEK TRD</h2>
- <p style="color:#aab5ca">منصة ذكاء وتحليل التداول</p>
-
- 
-<div style="margin:22px 0;padding:14px;background:#101b30;border:1px solid #263b59;border-radius:16px;text-align:center;">
-  <a href="#email" style="text-decoration:none;color:inherit;">
-    <img src="/%D9%85%D9%86%D8%B5%D8%A9%20%D9%85%D8%A7%D9%84%D9%83%20%D9%84%D9%84%D8%AA%D8%AF%D8%A7%D9%88%D9%84%20%D9%81%D9%8A%20%D8%BA%D8%B1%D9%81%D8%A9%20%D9%85%D8%B3%D8%AA%D9%82%D8%A8%D9%84%D9%8A%D8%A9.png" alt="JAMACO - MALEK TRD"style="width:100%;max-width:100%;height:auto;border-radius:20px;display:block;margin:auto;cursor:pointer;transition:all .35s ease;"onmouseover="this.style.transform='scale(1.025)';this.style.boxShadow='0 0 30px #36d6a5'"
-onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none'" 
-  <h3 style="color:#36d6a5;margin:16px 0 8px;">مرحباً بك في عائلة MALEK TRD</h3>
-  <p style="color:#c5d2e5;line-height:1.9;margin:0;">
-    إحدى منتجات JAMACO – مجموعة حلول التداول.<br>
-    نرافقك نحو تداول أكثر احترافية من خلال إدارة صفقاتك وتحليل أدائك وتطوير مهاراتك.
-  </p>
-</div>
-
-<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0;">
-  <a href="https://t.me/JAMCO123" target="_blank" rel="noopener noreferrer" style="background:#229ED9;color:white;padding:13px 28px;border-radius:12px;text-decoration:none;font-weight:bold;">
-    ✈️ Telegram
-  </a>
-  <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer" style="background:#171717;color:white;padding:13px 28px;border-radius:12px;text-decoration:none;font-weight:bold;border:1px solid #36d6a5;">
-    ♪ TikTok
-  </a>
-</div>
-
- <input id="email" type="email" placeholder="البريد الإلكتروني">
- <input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginBtn" class="secondary">تسجيل الدخول</button>
-<button id="signupBtn">إنشاء حساب</button>
- 
+ <p style="color:#aab5ca">منصة ذكاء وتحليل التداول — إحدى منتجات JAMACO</p>
+ <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+ <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+ <button id="loginBtn" class="secondary">تسجيل الدخول</button>
+ <button id="signupBtn">إنشاء حساب</button>
  <div id="message" class="message"></div>
 </section>
 
@@ -108,6 +265,14 @@ onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none'"
  <button data-page="trades">سجل الصفقات</button>
  <button data-page="analytics">تحليل الأداء</button>
 <button data-page="notes">📝 ملاحظاتي</button> <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+<div class="social-links">
+  <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer">
+    TikTok
+  </a>
+  <a href="https://t.me/JAMCO123" target="_blank" rel="noopener noreferrer">
+    Telegram
+  </a>
+</div>
 </aside>
 
 <main>
@@ -129,7 +294,33 @@ onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none'"
   <div class="card"><small>عدد الصفقات</small><div class="value" id="totalTrades">0</div></div>
   <div class="card"><small>معامل الربحية</small><div class="value" id="profitFactor">0</div></div>
  </div>
- <div class="section panel">
+<div class="analytics-charts">
+  <div class="analytics-chart-card">
+    <div class="analytics-chart-header">
+      <div>
+        <h3>منحنى الأداء التراكمي</h3>
+        <p>تطور صافي نتائج صفقاتك بمرور الوقت</p>
+      </div>
+      <span class="chart-tag">EQUITY CURVE</span>
+    </div>
+    <div class="chart-area">
+      <canvas id="equityChart"></canvas>
+    </div>
+  </div>
+
+  <div class="analytics-chart-card">
+    <div class="analytics-chart-header">
+      <div>
+        <h3>توزيع نتائج الصفقات</h3>
+        <p>نسبة الصفقات الرابحة والخاسرة والمتعادلة</p>
+      </div>
+      <span class="chart-tag">TRADE OUTCOMES</span>
+    </div>
+    <div class="chart-area doughnut-area">
+      <canvas id="outcomeChart"></canvas>
+    </div>
+  </div>
+</div> <div class="section panel">
   <h2>آخر الصفقات</h2>
   <div id="recentTrades" class="empty">جارٍ التحميل...</div>
  </div>
@@ -180,7 +371,37 @@ onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none'"
   <div class="card"><small>متوسط الربح</small><div class="value" id="averageWin">0</div></div>
   <div class="card"><small>متوسط الخسارة</small><div class="value" id="averageLoss">0</div></div>
  </div>
- <div class="section panel">
+<div class="analytics-charts">
+
+  <div class="analytics-chart-card">
+    <div class="analytics-chart-header">
+      <div>
+        <h3>منحنى الأداء التراكمي</h3>
+        <p>تطور صافي نتائج صفقاتك بمرور الوقت</p>
+      </div>
+      <span class="chart-tag">EQUITY CURVE</span>
+    </div>
+
+    <div class="chart-area">
+      <canvas id="analyticsEquityChart"></canvas>
+    </div>
+  </div>
+
+  <div class="analytics-chart-card">
+    <div class="analytics-chart-header">
+      <div>
+        <h3>توزيع نتائج الصفقات</h3>
+        <p>الصفقات الرابحة والخاسرة والمتعادلة</p>
+      </div>
+      <span class="chart-tag">TRADE OUTCOMES</span>
+    </div>
+
+    <div class="chart-area doughnut-area">
+      <canvas id="analyticsOutcomeChart"></canvas>
+    </div>
+  </div>
+
+</div> <div class="section panel">
   <h2>ملخص النتائج</h2>
   <p id="analyticsSummary">لا توجد بيانات حتى الآن.</p>
  </div>
@@ -234,6 +455,7 @@ let currentLanguage="ar";
 let trades=[];
 let accounts=[];
 let currentPage="home";
+let authMode="login";
 
 function showMessage(message,success=false){
  $("message").textContent=message;
@@ -257,7 +479,7 @@ function goPage(page){
   home:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي"
+  analytics:"تحليل الأداء", notes:"ملاحظاتي"
  };
 
  $("welcome").textContent=titles[page];
@@ -271,6 +493,24 @@ document.querySelectorAll("aside button[data-page]").forEach(btn=>{
  btn.onclick=()=>goPage(btn.dataset.page);
 });
 
+function showLanding(){
+  $("landingPage").style.display="block";
+  $("authBox").style.display="none";
+  $("publicFooter").style.display="flex";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showAuth(mode="login"){
+  authMode=mode;
+  $("landingPage").style.display="none";
+  $("publicFooter").style.display="none";
+  $("authBox").style.display="block";
+  $("loginTitle").textContent=mode==="signup"?"إنشاء حساب جديد في MALEK TRD":"تسجيل الدخول إلى MALEK TRD";
+  $("loginBtn").style.display=mode==="signup"?"none":"block";
+  $("signupBtn").style.display=mode==="signup"?"block":"none";
+  $("message").textContent="";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
 // Language
 const translations={
  ar:{
@@ -279,11 +519,10 @@ const translations={
   password:"كلمة المرور",
   signup:"إنشاء حساب جديد",
   login:"تسجيل الدخول",
-  google:"المتابعة باستخدام Google",
   dashboard:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي", notes:"ملاحظاتي",
+  analytics:"تحليل الأداء", notes:"ملاحظاتي",
   logout:"تسجيل الخروج"
  },
  en:{
@@ -292,11 +531,11 @@ const translations={
   password:"Password",
   signup:"Create Account",
   login:"Login",
-  google:"Continue with Google",
   dashboard:"Dashboard",
   accounts:"Trading Accounts",
   trades:"Trade Journal",
   analytics:"Performance Analytics",
+  notes:"My Notes",
   logout:"Logout"
  }
 };
@@ -312,12 +551,12 @@ function translate(){
  $("password").placeholder=t.password;
  $("signupBtn").textContent=t.signup;
  $("loginBtn").textContent=t.login;
- $("googleBtn").textContent=t.google;
  $("languageBtn").textContent=currentLanguage==="ar"?"English":"العربية";
 
- const names=["dashboard","accounts","trades","analytics"];
- document.querySelectorAll("aside button[data-page]").forEach((btn,i)=>{
-  btn.textContent=t[names[i]];
+ const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,notes:t.notes};
+ document.querySelectorAll("aside button[data-page]").forEach(btn=>{
+  const label=pageLabels[btn.dataset.page];
+  if(label) btn.textContent=btn.dataset.page==="notes" ? "📝 "+label : label;
  });
 
  $("logoutBtn").textContent=t.logout;
@@ -411,10 +650,12 @@ async function refreshInterface(){
 
  const session=data.session;
 
- $("authBox").style.display=session?"none":"block";
  $("dashboard").style.display=session?"block":"none";
-
  if(session){
+  $("landingPage").style.display="none";
+  $("publicHeader").style.display="none";
+  $("publicFooter").style.display="none";
+  $("authBox").style.display="none";
   $("userEmail").textContent=session.user.email;
   await loadTradingAccounts();
   await loadTrades();
@@ -422,6 +663,8 @@ async function refreshInterface(){
  }else{
   trades=[];
   accounts=[];
+  $("publicHeader").style.display="flex";
+  showLanding();
  }
 }
 
@@ -905,7 +1148,316 @@ function updateDashboard(){
  $("profitFactor").textContent=factor;
 }
 
-function calculateAnalytics(){
+let equityChartInstance = null;
+let outcomeChartInstance = null;
+
+function renderAnalyticsCharts() {
+  const equityCanvas = document.getElementById("equityChart");
+  const outcomeCanvas = document.getElementById("outcomeChart");
+
+  if (!equityCanvas || !outcomeCanvas) return;
+
+  if (typeof Chart === "undefined") {
+    console.error("Chart.js لم يتم تحميلها");
+    return;
+  }
+
+  const sortedTrades = [...trades].sort((a, b) => {
+    return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+  });
+
+  let cumulative = 0;
+
+  const equityValues = sortedTrades.map(trade => {
+    cumulative += Number(trade.profit_loss || 0);
+    return Number(cumulative.toFixed(2));
+  });
+
+  const equityLabels = sortedTrades.map((trade, index) => {
+    if (trade.created_at) {
+      const date = new Date(trade.created_at);
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleDateString("ar-SA", {
+          day: "2-digit",
+          month: "short"
+        });
+      }
+    }
+    return "صفقة " + (index + 1);
+  });
+
+  const winners = trades.filter(
+    t => Number(t.profit_loss) > 0
+  ).length;
+
+  const losers = trades.filter(
+    t => Number(t.profit_loss) < 0
+  ).length;
+
+  const breakeven = trades.filter(
+    t => Number(t.profit_loss) === 0
+  ).length;
+
+  if (equityChartInstance) {
+    equityChartInstance.destroy();
+  }
+
+  if (outcomeChartInstance) {
+    outcomeChartInstance.destroy();
+  }
+
+  const ctx = equityCanvas.getContext("2d");
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+  gradient.addColorStop(0, "rgba(0,214,160,0.30)");
+  gradient.addColorStop(1, "rgba(0,214,160,0)");
+
+  equityChartInstance = new Chart(ctx, {
+    type: "line",
+
+    data: {
+      labels: equityLabels,
+      datasets: [{
+        label: "صافي الربح التراكمي",
+        data: equityValues,
+        borderColor: "#00d6a0",
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.35,
+        borderWidth: 3,
+        pointRadius: sortedTrades.length > 25 ? 0 : 4,
+        pointHoverRadius: 7,
+        pointBackgroundColor: "#00d6a0"
+      }]
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+
+      interaction: {
+        intersect: false,
+        mode: "index"
+      },
+
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          backgroundColor: "#071923",
+          titleColor: "#ffffff",
+          bodyColor: "#00d6a0",
+          padding: 12,
+          callbacks: {
+            label: context =>
+              " صافي النتيجة: " +
+              Number(context.parsed.y).toFixed(2)
+          }
+        }
+      },
+
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: "#91aab5" }
+        },
+        y: {
+          grid: {
+            color: "rgba(145,170,181,0.12)"
+          },
+          ticks: { color: "#91aab5" }
+        }
+      }
+    }
+  });
+
+  outcomeChartInstance = new Chart(outcomeCanvas, {
+    type: "doughnut",
+
+    data: {
+      labels: ["رابحة", "خاسرة", "متعادلة"],
+
+      datasets: [{
+        data: [winners, losers, breakeven],
+        backgroundColor: [
+          "#00d6a0",
+          "#ff647c",
+          "#8ba2b0"
+        ],
+        borderColor: "#081923",
+        borderWidth: 5,
+        hoverOffset: 8
+      }]
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "72%",
+
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            color: "#d4e4e8",
+            usePointStyle: true,
+            pointStyle: "circle",
+            padding: 20
+          }
+        }
+      }
+    }
+  });
+
+}
+let analyticsEquityInstance = null;
+let analyticsOutcomeInstance = null;
+ function renderDetailedAnalytics() {
+
+  const equityCanvas = document.getElementById("analyticsEquityChart");
+  const outcomeCanvas = document.getElementById("analyticsOutcomeChart");
+
+  if (!equityCanvas || !outcomeCanvas) return;
+
+  if (typeof Chart === "undefined") {
+    console.error("Chart.js library not loaded");
+    return;
+  }
+
+  const sortedTrades = [...trades].sort((a, b) =>
+    new Date(a.created_at || 0) - new Date(b.created_at || 0)
+  );
+
+  let cumulative = 0;
+
+  const equityValues = sortedTrades.map(trade => {
+    cumulative += Number(trade.profit_loss || 0);
+    return Number(cumulative.toFixed(2));
+  });
+
+  const labels = sortedTrades.map((trade, index) => {
+    const date = trade.created_at
+      ? new Date(trade.created_at)
+      : null;
+
+    return date && !isNaN(date.getTime())
+      ? date.toLocaleDateString("ar-SA", {
+          day: "2-digit",
+          month: "short"
+        })
+      : "صفقة " + (index + 1);
+  });
+
+  const winners = trades.filter(
+    t => Number(t.profit_loss) > 0
+  ).length;
+
+  const losers = trades.filter(
+    t => Number(t.profit_loss) < 0
+  ).length;
+
+  const breakeven = trades.filter(
+    t => Number(t.profit_loss) === 0
+  ).length;
+
+  if (analyticsEquityInstance) {
+    analyticsEquityInstance.destroy();
+  }
+
+  if (analyticsOutcomeInstance) {
+    analyticsOutcomeInstance.destroy();
+  }
+
+  const ctx = equityCanvas.getContext("2d");
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, 280);
+  gradient.addColorStop(0, "rgba(0,214,160,0.30)");
+  gradient.addColorStop(1, "rgba(0,214,160,0)");
+
+  analyticsEquityInstance = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        label: "صافي الربح التراكمي",
+        data: equityValues,
+        borderColor: "#00d6a0",
+        backgroundColor: gradient,
+        fill: true,
+        tension: 0.35,
+        borderWidth: 3,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+        pointBackgroundColor: "#00d6a0"
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        intersect: false,
+        mode: "index"
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#071923",
+          titleColor: "#ffffff",
+          bodyColor: "#00d6a0",
+          padding: 12
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: "#91aab5" }
+        },
+        y: {
+          grid: {
+            color: "rgba(145,170,181,0.12)"
+          },
+          ticks: { color: "#91aab5" }
+        }
+      }
+    }
+  });
+
+  analyticsOutcomeInstance = new Chart(outcomeCanvas, {
+    type: "doughnut",
+    data: {
+      labels: ["رابحة", "خاسرة", "متعادلة"],
+      datasets: [{
+        data: [winners, losers, breakeven],
+        backgroundColor: [
+          "#00d6a0",
+          "#ff647c",
+          "#8ba2b0"
+        ],
+        borderColor: "#081923",
+        borderWidth: 5,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "72%",
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            color: "#d4e4e8",
+            usePointStyle: true,
+            pointStyle: "circle",
+            padding: 20
+          }
+        }
+      }
+    }
+  });
+}
+ function calculateAnalytics(){
  const winners=trades.filter(t=>Number(t.profit_loss)>0);
  const losers=trades.filter(t=>Number(t.profit_loss)<0);
 
@@ -920,7 +1472,8 @@ function calculateAnalytics(){
  $("averageWin").textContent=averageWin.toFixed(2);
  $("averageLoss").textContent=averageLoss.toFixed(2);
 
- $("analyticsSummary").textContent=
+renderAnalyticsCharts();
+renderDetailedAnalytics(); $("analyticsSummary").textContent=
   "إجمالي الصفقات: "+trades.length+
   " | الرابحة: "+winners.length+
   " | الخاسرة: "+losers.length+
@@ -929,6 +1482,8 @@ function calculateAnalytics(){
 }
 
 // Initial startup
+$("landingPage").style.display="block";
+$("authBox").style.display="none";
 translate();
 
 refreshInterface();
@@ -1049,10 +1604,7 @@ box-shadow:0 5px 20px rgba(0,0,0,.35);
 ">
   ✨ MALEK AI
 </button>
-<div style="position:fixed;bottom:22px;right:22px;z-index:99999;display:flex;gap:12px;">
-  <a href="https://t.me/JAMCO123" target="_blank" rel="noopener noreferrer" aria-label="Telegram" style="width:52px;height:52px;border-radius:50%;background:#229ED9;color:white;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:25px;box-shadow:0 4px 15px #0008;">✈</a>
-  <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer" aria-label="TikTok" style="width:52px;height:52px;border-radius:50%;background:#171717;color:white;border:1px solid #36d6a5;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:25px;box-shadow:0 4px 15px #0008;">♪</a>
-</div>
+
 
 
 <script>
