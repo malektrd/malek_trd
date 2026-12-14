@@ -236,10 +236,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
   width:390px;
   max-width:calc(100vw - 28px);
   height:min(690px,calc(100vh - 130px));
-  max-height:calc(100dvh - 130px);
+  height:min(690px,calc(100dvh - 130px));
   z-index:100000;
   overflow:hidden;
-  display:none;
   flex-direction:column;
   direction:rtl;
   border:1px solid #00d6a0;
@@ -249,28 +248,28 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
   font-family:Arial,sans-serif;
 }
 
-#malekAIBox .ai-head{height:66px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;background:#06151eeF;border-bottom:1px solid #17434a}
+#malekAIBox .ai-head{flex:0 0 66px;height:66px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;background:#06151eeF;border-bottom:1px solid #17434a}
 #malekAIBox .ai-brand{display:flex;align-items:center;gap:10px}
 #malekAIBox .ai-bot-icon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#00e6b0;background:#063b3b;border:1px solid #00a982;font-size:22px;box-shadow:0 0 18px #00d6a044}
 #malekAIBox .ai-title{font-size:17px;font-weight:800;letter-spacing:.4px}
 #malekAIBox .ai-subtitle{font-size:11px;color:#9bb7bd;margin-top:3px}
 #malekAIBox .ai-close{background:transparent!important;color:#d6e6e8!important;box-shadow:none!important;padding:5px 10px!important;font-size:25px}
-#malekAIBox .ai-profile{height:190px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#087a6555,transparent 65%)}
+#malekAIBox .ai-profile{flex:0 0 170px;height:170px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#087a6555,transparent 65%)}
 #malekAIBox .ai-profile:before{content:"";position:absolute;width:172px;height:172px;border-radius:50%;border:1px solid #00d6a077;box-shadow:0 0 0 10px #00d6a010,0 0 35px #00d6a044;animation:malekPulse 3.4s ease-in-out infinite}
 #malekAIBox .ai-avatar{position:relative;z-index:1;width:158px;height:178px;object-fit:cover;object-position:50% 18%;border-radius:85px 85px 28px 28px;border:2px solid #00d6a0;box-shadow:0 0 28px #00d6a055;transition:transform .3s,filter .3s}
 #malekAIBox.is-thinking .ai-avatar{animation:malekThinking 1.1s ease-in-out infinite;filter:brightness(1.12)}
 #malekAIBox.is-speaking .ai-avatar{animation:malekSpeaking .55s ease-in-out infinite alternate}
 #malekAIBox .ai-status{position:absolute;bottom:10px;right:50%;transform:translateX(50%);z-index:2;padding:5px 12px;border:1px solid #176d59;border-radius:20px;background:#041a20;color:#00e6a0;font-size:11px;white-space:nowrap}
 #malekAIBox .ai-status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#00e6a0;margin-left:6px;box-shadow:0 0 9px #00e6a0}
-#malekAIBox .ai-welcome{margin:0 14px 10px;padding:12px 14px;border:1px solid #1b4d55;border-radius:15px;background:linear-gradient(135deg,#102c36,#091923);color:#eaf7f5;font-size:13px;line-height:1.8}
-#malekAIBox .ai-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 10px}
+#malekAIBox .ai-welcome{flex:0 0 auto;margin:0 14px 10px;padding:12px 14px;border:1px solid #1b4d55;border-radius:15px;background:linear-gradient(135deg,#102c36,#091923);color:#eaf7f5;font-size:13px;line-height:1.8}
+#malekAIBox .ai-quick-actions{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 10px}
 #malekAIBox .ai-quick-actions button{padding:10px 8px!important;font-size:12px!important;border:1px solid #087e70!important;background:linear-gradient(135deg,#073a39,#09232c)!important;color:#d9fff5!important;box-shadow:none!important;border-radius:12px!important}
 #malekAIBox .ai-quick-actions button:hover{border-color:#00e6a0!important;box-shadow:0 0 16px #00d6a033!important}
-#malekAIMessages{height:calc(100% - 66px - 190px - 106px - 82px);min-height:90px;overflow-y:auto;padding:4px 14px 12px;color:white;font-size:13px;line-height:1.8}
+#malekAIMessages{flex:1 1 0;min-height:70px;height:auto;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 12px;color:white;font-size:13px;line-height:1.8}
 #malekAIMessages .ai-user-message{background:#075b51;padding:10px 12px;border-radius:13px 13px 4px 13px;margin:9px 0 9px auto;max-width:88%;border:1px solid #087f6b}
 #malekAIMessages .ai-assistant-message{background:#102630;padding:10px 12px;border-radius:13px 13px 13px 4px;margin:9px auto 9px 0;max-width:92%;border:1px solid #1d4650;white-space:pre-wrap;overflow-wrap:anywhere}
 #malekAIMessages .ai-loading{color:#8fe8d0}
-#malekAIBox .ai-compose{position:absolute;bottom:0;right:0;left:0;display:flex;gap:8px;align-items:center;padding:12px;background:#06151e;border-top:1px solid #17434a}
+#malekAIBox .ai-compose{position:relative;flex:0 0 auto;bottom:auto;right:auto;left:auto;display:flex;gap:8px;align-items:center;padding:12px;background:#06151e;border-top:1px solid #17434a}
 #malekAIInput{flex:1;min-width:0;margin:0!important;padding:12px 13px!important;border:1px solid #28515b!important;border-radius:24px!important;background:#071923!important;color:white!important;font-size:13px}
 #malekAISend{width:44px;height:44px;padding:0!important;border-radius:50%!important;background:linear-gradient(135deg,#00d6a0,#00a98a)!important;color:#00251e!important;font-size:19px!important;box-shadow:0 0 18px #00d6a044!important}
 #malekAIToggle{position:fixed;left:22px;right:auto;bottom:22px;z-index:100001;display:flex;align-items:center;gap:10px;padding:9px 16px 9px 10px!important;border:1px solid #00d6a0!important;border-radius:40px!important;background:linear-gradient(120deg,#063b39,#071923)!important;color:#eafff8!important;box-shadow:0 8px 28px #0008,0 0 22px #00d6a044!important}
@@ -281,7 +280,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 @keyframes malekPulse{50%{transform:scale(1.06);opacity:.55}}
 @keyframes malekThinking{50%{transform:translateY(-4px) scale(1.015)}}
 @keyframes malekSpeaking{to{transform:translateY(-2px) scale(1.025)}}
-@media(max-width:520px){#malekAIBox{right:10px;bottom:88px;width:calc(100vw - 20px);height:min(680px,calc(100vh - 105px))}#malekAIToggle{right:12px;bottom:12px}}
+@media(max-width:520px){#malekAIBox{right:10px;bottom:88px;width:calc(100vw - 20px);height:min(680px,calc(100dvh - 105px))}#malekAIToggle{right:12px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){#malekAIBox .ai-profile:before,#malekAIBox.is-thinking .ai-avatar,#malekAIBox.is-speaking .ai-avatar{animation:none}}
 
 </style>
@@ -1483,7 +1482,7 @@ function setMalekAIState(state, label) {
 }
 
 function openMalekAI() {
-  malekAIBox.style.display = "block";
+  malekAIBox.style.display = "flex";
   malekAIToggle.setAttribute("aria-expanded", "true");
   window.setTimeout(() => malekAIInput.focus(), 80);
 }
@@ -1492,7 +1491,7 @@ function closeMalekAI() {
   malekAIToggle.setAttribute("aria-expanded", "false");
 }
 malekAIToggle.addEventListener("click", () => {
-  if (malekAIBox.style.display === "block") closeMalekAI();
+  if (malekAIBox.style.display === "flex") closeMalekAI();
   else openMalekAI();
 });
 document.getElementById("malekAIClose").addEventListener("click", closeMalekAI);
