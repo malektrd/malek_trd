@@ -283,6 +283,11 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 @media(max-width:520px){#malekAIBox{right:10px;bottom:88px;width:calc(100vw - 20px);height:min(680px,calc(100dvh - 105px))}#malekAIToggle{right:12px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){#malekAIBox .ai-profile:before,#malekAIBox.is-thinking .ai-avatar,#malekAIBox.is-speaking .ai-avatar{animation:none}}
 
+.field-hint{display:block;color:#9db3bf;font-size:12px;line-height:1.6;margin-top:-4px}
+#dashboard .table-wrap button{white-space:nowrap;padding:8px 10px;font-size:12px}
+#dashboard input:focus,#dashboard select:focus,#dashboard textarea:focus{outline:2px solid #00e6a0;outline-offset:1px}
+#dashboard button:focus-visible,#malekAIToggle:focus-visible,#malekAIBox button:focus-visible{outline:2px solid #00e6a0;outline-offset:3px}
+@media(max-width:700px){#dashboard .layout{grid-template-columns:1fr}#dashboard aside{position:relative;height:auto;display:flex;gap:6px;overflow-x:auto;padding:10px;border-left:0;border-bottom:1px solid var(--dash-line)}#dashboard aside:before{display:none}#dashboard aside button{flex:0 0 auto;width:auto;min-height:42px;margin:0;white-space:nowrap}#dashboard aside #logoutBtn{margin:0}#dashboard main{padding:16px 12px 32px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
@@ -438,11 +443,11 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
      <th>الدخول</th>
      <th>الخروج</th>
      <th>الحجم</th>
-     <th>الربح / الخسارة</th>
+     <th>الربح / الخسارة</th><th>الإجراءات</th>
     </tr>
    </thead>
    <tbody id="tradesTable">
-    <tr><td colspan="6">جارٍ التحميل...</td></tr>
+    <tr><td colspan="7">جارٍ التحميل...</td></tr>
    </tbody>
   </table>
  </div>
@@ -680,6 +685,7 @@ function getCredentials(){
 }
 
 $("signupBtn").onclick=async()=>{
+ try {
  const credentials=getCredentials();
  if(!credentials)return;
 
@@ -700,9 +706,11 @@ $("signupBtn").onclick=async()=>{
  );
 
  if(data.session)await refreshInterface();
+ } catch(error){ showMessage("تعذر إنشاء الحساب: "+(error?.message||"خطأ غير متوقع")); }
 };
 
 $("loginBtn").onclick=async()=>{
+ try {
  const credentials=getCredentials();
  if(!credentials)return;
 
@@ -717,11 +725,13 @@ $("loginBtn").onclick=async()=>{
 
  showMessage("تم تسجيل الدخول بنجاح.",true);
  await refreshInterface();
+ } catch(error){ showMessage("تعذر تسجيل الدخول: "+(error?.message||"خطأ غير متوقع")); }
 };
 
 
 
 $("logoutBtn").onclick=async()=>{
+ try {
  const {error}=await db.auth.signOut();
 
  if(error){
@@ -731,6 +741,7 @@ $("logoutBtn").onclick=async()=>{
 
  await refreshInterface();
  showMessage("تم تسجيل الخروج.",true);
+ } catch(error){ showMessage("تعذر تسجيل الخروج: "+(error?.message||"خطأ غير متوقع")); }
 };
 
 // Refresh application
@@ -851,8 +862,8 @@ function openEditAccountForm(account){
   const form=$("editAccountEntry");
 
   form.elements.account_name.value=account.account_name||"";
-  form.elements.broker.value="Vantage";
-  form.elements.platform.value="MT5";
+  form.elements.broker.value=account.broker||"";
+  form.elements.platform.value=account.platform||"";
   form.elements.account_type.value=account.account_type||"Live";
   form.elements.currency.value=account.currency||"USD";
   form.elements.initial_balance.value=account.initial_balance??0;
@@ -886,7 +897,8 @@ function openEditAccountForm(account){
     const {error}=await db
       .from("trading_accounts")
       .update(payload)
-      .eq("id",account.id);
+      .eq("id",account.id)
+      .eq("user_id",(await db.auth.getUser()).data.user.id);
 
     if(error){
       $("editAccountMessage").textContent="تعذر التعديل: "+error.message;
@@ -1008,7 +1020,7 @@ async function loadTrades(){
 
  if(error){
   $("tradesTable").innerHTML=
-   '<tr><td colspan="6">تعذر تحميل الصفقات: '+
+   '<tr><td colspan="7">تعذر تحميل الصفقات: '+
    escapeHTML(error.message)+'</td></tr>';
   return;
  }
@@ -1035,7 +1047,7 @@ function renderTrades(){
  $("recentTrades").innerHTML="";
 
  if(!trades.length){
-  tbody.innerHTML='<tr><td colspan="6">لا توجد صفقات مسجلة.</td></tr>';
+  tbody.innerHTML='<tr><td colspan="7">لا توجد صفقات مسجلة.</td></tr>';
   $("recentTrades").textContent="لا توجد صفقات حتى الآن.";
   return;
  }
@@ -1056,6 +1068,20 @@ function renderTrades(){
    tr.appendChild(td);
   });
 
+  const actions=document.createElement("td");
+  const edit=document.createElement("button");
+  edit.type="button";
+  edit.className="secondary";
+  edit.textContent="تعديل";
+  edit.addEventListener("click",()=>openTradeForm(trade));
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="secondary";
+  remove.textContent="حذف";
+  remove.style.marginInlineStart="6px";
+  remove.addEventListener("click",()=>deleteTrade(trade));
+  actions.append(edit,remove);
+  tr.appendChild(actions);
   tbody.appendChild(tr);
 
   if(index<5){
@@ -1071,7 +1097,7 @@ function renderTrades(){
 
 
 
-async function openTradeForm(){
+async function openTradeForm(existingTrade=null){
   const {data:auth,error:authError}=await db.auth.getUser();
 
   if(authError||!auth.user){
@@ -1102,7 +1128,7 @@ async function openTradeForm(){
   panel.className="panel section";
 
   panel.innerHTML=`
-    <h3>تسجيل صفقة جديدة</h3>
+    <h3>${existingTrade ? "تعديل الصفقة" : "تسجيل صفقة جديدة"}</h3>
 
     <form id="tradeEntry">
 
@@ -1114,7 +1140,7 @@ async function openTradeForm(){
 
         <div>
           <label>رمز السوق</label>
-          <input name="symbol" placeholder="XAUUSD" required>
+          <input name="symbol" placeholder="XAUUSD" required value="${escapeHTML(existingTrade?.symbol||"")}">
         </div>
 
         <div>
@@ -1132,42 +1158,43 @@ async function openTradeForm(){
 
         <div>
           <label>سعر الدخول</label>
-          <input name="entry_price" type="number" step="any" min="0.00000001" required>
+          <input name="entry_price" type="number" step="any" min="0.00000001" required value="${existingTrade?.entry_price??""}">
         </div>
 
         <div>
           <label>سعر وقف الخسارة SL</label>
-          <input name="stop_loss" type="number" step="any">
+          <input name="stop_loss" type="number" step="any" value="${existingTrade?.stop_loss??""}">
         </div>
 
         <div>
           <label>سعر الهدف TP</label>
-          <input name="take_profit" type="number" step="any">
+          <input name="take_profit" type="number" step="any" value="${existingTrade?.take_profit??""}">
         </div>
 
         <div>
           <label>سعر الخروج</label>
-          <input name="exit_price" type="number" step="any" min="0.00000001" required>
+          <input name="exit_price" type="number" step="any" min="0.00000001" required value="${existingTrade?.exit_price??""}">
         </div>
 
         <div>
           <label>حجم العقد</label>
-          <input name="volume" type="number" step="any" min="0.00000001" required>
+          <input name="volume" type="number" step="any" min="0.00000001" required value="${existingTrade?.volume??""}">
         </div>
 
         <div>
           <label>صافي الربح أو الخسارة بعد التكاليف</label>
-          <input name="profit_loss" type="number" step="any" required>
+          <small class="field-hint">أدخل النتيجة الصافية كما تظهر في سجل الوسيط؛ العمولة والسواب للتوثيق ولا يُخصمان تلقائياً.</small>
+          <input name="profit_loss" type="number" step="any" required value="${existingTrade?.profit_loss??""}">
         </div>
 
         <div>
           <label>العمولة (للتوثيق فقط)</label>
-          <input name="commission" type="number" step="any" min="0" value="0">
+          <input name="commission" type="number" step="any" min="0" value="${existingTrade?.commission??0}">
         </div>
 
         <div>
           <label>السواب (للتوثيق فقط)</label>
-          <input name="swap" type="number" step="any" value="0">
+          <input name="swap" type="number" step="any" value="${existingTrade?.swap??0}">
         </div>
 
       </div>
@@ -1177,12 +1204,12 @@ async function openTradeForm(){
 
         <div>
           <label>مبلغ المخاطرة</label>
-          <input name="risk_amount" type="number" step="any" min="0">
+          <input name="risk_amount" type="number" step="any" min="0" value="${existingTrade?.risk_amount??""}">
         </div>
 
         <div>
           <label>نسبة المخاطرة %</label>
-          <input name="risk_percent" type="number" step="any" min="0" max="100">
+          <input name="risk_percent" type="number" step="any" min="0" max="100" value="${existingTrade?.risk_percent??""}">
         </div>
 
       </div>
@@ -1253,13 +1280,13 @@ async function openTradeForm(){
       <h4 class="accent">التوثيق والمراجعة</h4>
 
       <label>سبب الدخول</label>
-      <textarea name="entry_reason" rows="3" style="width:100%;padding:12px;background:#0b1020;color:white;border:1px solid #34425d;border-radius:8px"></textarea>
+      <textarea name="entry_reason" rows="3" style="width:100%;padding:12px;background:#0b1020;color:white;border:1px solid #34425d;border-radius:8px">${escapeHTML(existingTrade?.entry_reason||"")}</textarea>
 
       <label>ملاحظات الصفقة</label>
-      <textarea name="trade_notes" rows="3" style="width:100%;padding:12px;background:#0b1020;color:white;border:1px solid #34425d;border-radius:8px"></textarea>
+      <textarea name="trade_notes" rows="3" style="width:100%;padding:12px;background:#0b1020;color:white;border:1px solid #34425d;border-radius:8px">${escapeHTML(existingTrade?.trade_notes||"")}</textarea>
 
       <label>رابط صورة الشارت</label>
-      <input name="chart_url" type="url" placeholder="https://...">
+      <input name="chart_url" type="url" placeholder="https://..." value="${escapeHTML(existingTrade?.chart_url||"")}">
 
       <div class="actions">
         <button type="submit">حفظ الصفقة</button>
@@ -1281,6 +1308,17 @@ async function openTradeForm(){
     option.textContent=account.account_name;
     selector.appendChild(option);
   });
+  if(existingTrade?.account_id) selector.value=existingTrade.account_id;
+  const setSelect=(name,value)=>{ if(value) form.elements[name].value=value; };
+  const form=$("tradeEntry");
+  if(existingTrade){
+    const opened=existingTrade.opened_at ? new Date(existingTrade.opened_at) : null;
+    if(opened && !Number.isNaN(opened.getTime())){
+      const local=new Date(opened.getTime()-opened.getTimezoneOffset()*60000);
+      form.elements.opened_at.value=local.toISOString().slice(0,16);
+    }
+    ["setup_type","liquidity_type","trading_session","plan_adherence","emotional_state"].forEach(name=>setSelect(name,existingTrade[name]));
+  }
 
   $("cancelTrade").onclick=()=>panel.remove();
 
@@ -1297,15 +1335,21 @@ async function openTradeForm(){
 
     const openedValue=fd.get("opened_at");
 
+    let openedAt;
+    try {
+      openedAt=openedValue ? new Date(openedValue).toISOString() : (existingTrade?.opened_at||new Date().toISOString());
+    } catch (_) {
+      $("tradeMessage").textContent="تاريخ الدخول غير صالح.";
+      return;
+    }
+
     const payload={
       user_id:auth.user.id,
       account_id:String(fd.get("account_id")),
       symbol:String(fd.get("symbol")).trim().toUpperCase(),
       direction:String(fd.get("direction")).toLowerCase(),
 
-      opened_at:openedValue
-        ?new Date(openedValue).toISOString()
-        :new Date().toISOString(),
+      opened_at:openedAt,
 
       entry_price:Number(fd.get("entry_price")),
       exit_price:Number(fd.get("exit_price")),
@@ -1363,7 +1407,14 @@ async function openTradeForm(){
       (payload.risk_percent!==null&&
        (payload.risk_percent<0||payload.risk_percent>100))||
       (payload.risk_amount!==null&&payload.risk_amount<0)||
-      (payload.commission<0)
+      (payload.commission<0)||
+      (payload.swap<0)||
+      (payload.stop_loss!==null&&payload.stop_loss<=0)||
+      (payload.take_profit!==null&&payload.take_profit<=0)||
+      (payload.direction==="buy"&&payload.stop_loss!==null&&payload.stop_loss>=payload.entry_price)||
+      (payload.direction==="buy"&&payload.take_profit!==null&&payload.take_profit<=payload.entry_price)||
+      (payload.direction==="sell"&&payload.stop_loss!==null&&payload.stop_loss<=payload.entry_price)||
+      (payload.direction==="sell"&&payload.take_profit!==null&&payload.take_profit>=payload.entry_price)
     ){
       $("tradeMessage").textContent="تحقق من صحة جميع البيانات والأرقام.";
       return;
@@ -1373,7 +1424,11 @@ async function openTradeForm(){
     submit.disabled=true;
     $("tradeMessage").textContent="جارٍ حفظ الصفقة...";
 
-    const {error}=await db.from("trades").insert(payload);
+    const currentUser=(await db.auth.getUser()).data.user;
+    const query=existingTrade
+      ? db.from("trades").update(payload).eq("id",existingTrade.id).eq("user_id",currentUser.id)
+      : db.from("trades").insert(payload);
+    const {error}=await query;
 
     if(error){
       $("tradeMessage").textContent="تعذر حفظ الصفقة: "+error.message;
@@ -1381,15 +1436,25 @@ async function openTradeForm(){
       return;
     }
 
-    alert("تم حفظ الصفقة بنجاح.");
+    alert(existingTrade ? "تم تحديث الصفقة بنجاح." : "تم حفظ الصفقة بنجاح.");
     panel.remove();
     await loadTrades();
   };
 }
 
-$("addTrade").onclick=openTradeForm;
+$("addTrade").onclick=()=>openTradeForm();
 
-$("addTrade").onclick=openTradeForm;
+async function deleteTrade(trade){
+  if(!trade?.id) return alert("لا يمكن حذف هذه الصفقة: معرّف الصفقة غير متوفر.");
+  if(!confirm("هل أنت متأكد من حذف الصفقة؟ لا يمكن التراجع عن هذا الإجراء.")) return;
+  const {data:auth,error:authError}=await db.auth.getUser();
+  if(authError||!auth.user) return alert("انتهت الجلسة. يرجى تسجيل الدخول مجدداً.");
+  const {error}=await db.from("trades").delete()
+    .eq("id",trade.id)
+    .eq("user_id",auth.user.id);
+  if(error) return alert("تعذر حذف الصفقة: "+error.message);
+  await loadTrades();
+}
 
 // Performance calculations
 function updateDashboard(){
@@ -1629,9 +1694,15 @@ translate();
 
 refreshInterface();
 
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_IN"||event==="SIGNED_OUT"){
-  setTimeout(()=>refreshInterface(),0);
+let authRefreshQueued=false;
+db.auth.onAuthStateChange((event)=>{
+ if((event==="SIGNED_IN"||event==="SIGNED_OUT")&&!authRefreshQueued){
+  authRefreshQueued=true;
+  window.setTimeout(async()=>{
+    authRefreshQueued=false;
+    try { await refreshInterface(); }
+    catch(error){ console.error("Auth refresh failed:",error); }
+  },0);
  }
 });
 </script>
@@ -1718,6 +1789,10 @@ function appendAIMessage(text, className) {
 async function sendMalekAIMessage(prefilledMessage) {
   const message = String(prefilledMessage || malekAIInput.value).trim();
   if (!message || malekAISend.disabled) return;
+  if (message.length > 6000) {
+    appendAIMessage("الرسالة طويلة جداً. اختصرها إلى 6000 حرف أو أقل.", "ai-assistant-message");
+    return;
+  }
 
   malekAIInput.value = "";
   malekAISend.disabled = true;
