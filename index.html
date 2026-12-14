@@ -284,7 +284,32 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 @media(prefers-reduced-motion:reduce){#malekAIBox .ai-profile:before,#malekAIBox.is-thinking .ai-avatar,#malekAIBox.is-speaking .ai-avatar{animation:none}}
 
 </style>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script></head>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+.dashboard-footer{
+  width:min(100% - 40px, 1180px);
+  margin:34px auto 22px;
+  padding:18px 12px 14px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+  border-top:1px solid rgba(0,214,160,.18);
+  color:#8fa6b0;
+  text-align:center;
+  direction:ltr;
+  font:500 12px/1.6 Arial,sans-serif;
+  letter-spacing:.25px;
+}
+.dashboard-footer .footer-brand{color:#e8f5f3;font-weight:800;font-size:13px;letter-spacing:1.1px}
+.dashboard-footer .footer-separator{color:#00d6a0}
+.dashboard-footer .footer-tagline{flex-basis:100%;color:#6f8994;font-size:10px;letter-spacing:1.4px;text-transform:uppercase}
+.dashboard-footer .footer-tagline i{color:#00d6a0;font-style:normal;padding:0 4px}
+@media(max-width:560px){.dashboard-footer{width:calc(100% - 24px);margin:24px auto 16px;gap:6px;font-size:11px}}
+</style>
+
+</head>
 <body>
 
 <header class="site-header" id="publicHeader">
@@ -496,7 +521,14 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 </div>
 </section>
 
-<footer>© 2026 MALEK TRD — A JAMACO Product</footer>
+<footer class="dashboard-footer" aria-label="MALEK TRD footer">
+  <span class="footer-brand">MALEK TRD</span>
+  <span class="footer-separator">•</span>
+  <span>A JAMACO Product</span>
+  <span class="footer-separator">•</span>
+  <span>© 2026</span>
+  <div class="footer-tagline">Precision <i>·</i> Discipline <i>·</i> Performance</div>
+</footer>
 
 <script>
 "use strict";
