@@ -44,12 +44,11 @@ Status: specification baseline only. This document does not enable live trading.
 - Do not move the stop to a structural point; the fixed 50-pip distance takes precedence.
 - IMPORTANT: a universal pip-to-price conversion cannot safely be assumed for XAUUSD and NASDAQ. Define this per exact broker symbol/instrument before calculating prices or placing orders. NASDAQ CFD and futures use different contract/tick conventions, and some providers may not define a conventional pip for the instrument.
 - Reject execution if the instrument's pip convention or pip/tick value is unknown or cannot be mapped reliably to price and monetary risk.
-- Concurrent exposure rule is not yet specified: if both markets trigger at once, 2% risk per trade could mean 4% combined open risk.
+- Concurrent exposure rule: both markets may open simultaneously, each with 2% risk; maximum planned combined open risk is 4% of equity.
 
 ## Unresolved implementation decisions
 1. Exact NASDAQ instrument and symbol (CFD vs futures).
 2. Broker-specific pip/tick conversion and pip/tick value for both markets.
-3. Whether simultaneous XAUUSD and NASDAQ trades may each risk 2% (up to 4% combined), or whether 2% is a combined exposure cap.
 4. Formal Pin Bar thresholds (wick/body ratio, wick direction, candle range).
 5. Formal Engulfing definition (body engulfing vs full-range engulfing).
 6. Deterministic internal swing/MSS detection rules.
