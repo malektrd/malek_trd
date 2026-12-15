@@ -47,12 +47,13 @@ Status: specification baseline only. This document does not enable live trading.
 - IMPORTANT: a universal pip-to-price conversion cannot safely be assumed for XAUUSD and NASDAQ. Define this per exact broker symbol/instrument before calculating prices or placing orders. NASDAQ CFD and futures use different contract/tick conventions, and some providers may not define a conventional pip for the instrument.
 - Reject execution if the instrument's pip convention or pip/tick value is unknown or cannot be mapped reliably to price and monetary risk.
 - Risk baseline previously confirmed: 2% per trade; Gold and one NASDAQ execution stream may be open together (4% combined).
-- Because both NASDAQ Futures and NASDAQ CFD are now requested for monitoring, execution policy for simultaneous NQ/MNQ and US100/NAS100 signals is still unconfirmed. If all three feeds were allowed to execute independently at 2% each, combined planned exposure could reach 6%. Do not enable that behavior without explicit approval.
+- Monitor NASDAQ Futures and NASDAQ CFD in parallel, but permit only one NASDAQ execution stream at a time. The selected execution feed risks 2%; the other feed remains monitoring-only. Gold may independently risk 2%, so the planned maximum combined exposure remains 4% when Gold and one NASDAQ trade are both open.
+- The Pine prototype exposes a NASDAQ execution-feed selector (Futures only / CFD only / Monitoring only) and separate monitor vs execution-eligible alert conditions. This is a signal label/filter only: a downstream execution router must enforce a single account-wide NASDAQ trade slot and reject duplicate or competing Futures/CFD entries. Pine chart instances cannot coordinate that account-wide lock by themselves.
 
 ## Unresolved implementation decisions
 1. Exact broker/data-provider symbols for XAUUSD, NQ/MNQ, and US100/NAS100.
 2. Broker-specific pip/tick conversion and pip/tick value for each exact symbol.
-3. Whether Futures and CFD are monitoring-only alternatives (execute one NASDAQ stream), or whether both may execute simultaneously. The latter could raise total planned risk to 6% including Gold.
+3. Which NASDAQ feed should be selected for execution (Futures or CFD); both remain monitored, but only one is execution-eligible at a time.
 4. Formal Pin Bar thresholds (wick/body ratio, wick direction, candle range).
 5. Formal Engulfing definition (body engulfing vs full-range engulfing).
 6. Deterministic internal swing/MSS detection rules.
