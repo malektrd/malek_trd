@@ -3,8 +3,10 @@
 Status: specification baseline only. This document does not enable live trading.
 
 ## Markets and operating mode
-- Monitor XAUUSD and NASDAQ independently and concurrently.
-- Keep symbol-specific settings configurable. The exact NASDAQ instrument (CFD or futures), broker symbol names, tick size, pip convention, and contract specifications must be supplied before execution integration.
+- Monitor XAUUSD, NASDAQ Futures (NQ/MNQ), and NASDAQ CFD (e.g. US100/NAS100) as separate chart/instrument feeds.
+- Use one TradingView chart/indicator instance per exact symbol. Futures and CFD signals must remain separately identified; do not treat their prices, ticks, pip values, or contract sizes as interchangeable.
+- Keep symbol-specific settings configurable. Exact broker/data-provider symbol names, tick size, pip convention, and contract specifications must be supplied before execution integration.
+- The Pine prototype includes selectable profiles: Gold uses 25-point level spacing; either NASDAQ profile uses 100-point spacing. These are initial grid defaults and still require visual validation.
 - TradingView signals are intended to be delivered through alerts/webhooks. Pine Script alone does not place broker orders.
 
 ## Setup sequence
@@ -44,16 +46,17 @@ Status: specification baseline only. This document does not enable live trading.
 - Do not move the stop to a structural point; the fixed 50-pip distance takes precedence.
 - IMPORTANT: a universal pip-to-price conversion cannot safely be assumed for XAUUSD and NASDAQ. Define this per exact broker symbol/instrument before calculating prices or placing orders. NASDAQ CFD and futures use different contract/tick conventions, and some providers may not define a conventional pip for the instrument.
 - Reject execution if the instrument's pip convention or pip/tick value is unknown or cannot be mapped reliably to price and monetary risk.
-- Concurrent exposure rule: both markets may open simultaneously, each with 2% risk; maximum planned combined open risk is 4% of equity.
+- Risk baseline previously confirmed: 2% per trade; Gold and one NASDAQ execution stream may be open together (4% combined).
+- Because both NASDAQ Futures and NASDAQ CFD are now requested for monitoring, execution policy for simultaneous NQ/MNQ and US100/NAS100 signals is still unconfirmed. If all three feeds were allowed to execute independently at 2% each, combined planned exposure could reach 6%. Do not enable that behavior without explicit approval.
 
 ## Unresolved implementation decisions
-1. Exact NASDAQ instrument and symbol (CFD vs futures).
-2. Broker-specific pip/tick conversion and pip/tick value for both markets.
+1. Exact broker/data-provider symbols for XAUUSD, NQ/MNQ, and US100/NAS100.
+2. Broker-specific pip/tick conversion and pip/tick value for each exact symbol.
+3. Whether Futures and CFD are monitoring-only alternatives (execute one NASDAQ stream), or whether both may execute simultaneously. The latter could raise total planned risk to 6% including Gold.
 4. Formal Pin Bar thresholds (wick/body ratio, wick direction, candle range).
 5. Formal Engulfing definition (body engulfing vs full-range engulfing).
 6. Deterministic internal swing/MSS detection rules.
 7. Time zone and trading-session filters.
-8. Whether a separate TradingView chart/alert instance will be used for each instrument, or a monitoring indicator will publish both symbols' signals.
 
 ## Safety and deployment
 - Build and validate alerts in TradingView first.
