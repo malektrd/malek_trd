@@ -10,6 +10,7 @@ marketProfile = input.string("Gold XAUUSD", "Instrument profile", options=["Gold
 customStep = input.bool(false, "Use custom level spacing", group=groupLevels)
 customLevelStep = input.float(25.0, "Custom level spacing", minval=0.00001, group=groupLevels)
 nasdaqExecFeed = input.string("Futures only", "NASDAQ execution feed (monitor both)", options=["Futures only", "CFD only", "Monitoring only"], group=groupLevels)
+webhookSecret = input.string("", "Webhook secret (private alert setting)", group="Webhook")
 profileStep = marketProfile == "Gold XAUUSD" ? 25.0 : 100.0
 levelStep = customStep ? customLevelStep : profileStep
 levelAnchor = input.float(0.0, "Level grid anchor", group=groupLevels)
@@ -116,6 +117,9 @@ if not na(pivotLow)
 var int mssDir = 0
 var float brokenLevel = na
 var int mssBar = na
+var bool signalSent = false
+if newShortM30 or newLongM30
+    signalSent := false
 if inZone and setupDir == -1 and not na(lastSwingLow) and close < lastSwingLow
     mssDir := -1
     brokenLevel := lastSwingLow
@@ -135,8 +139,8 @@ bullPin = lowerWick >= safeBody * pinWickRatio and close > open
 bearEngulf = close < open and close[1] > open[1] and open >= close[1] and close <= open[1]
 bullEngulf = close > open and close[1] < open[1] and open <= close[1] and close >= open[1]
 
-shortSignal = activeSetup and setupDir == -1 and retest and (bearPin or bearEngulf) and barstate.isconfirmed
-longSignal = activeSetup and setupDir == 1 and retest and (bullPin or bullEngulf) and barstate.isconfirmed
+shortSignal = activeSetup and not signalSent and setupDir == -1 and retest and (bearPin or bearEngulf) and barstate.isconfirmed
+longSignal = activeSetup and not signalSent and setupDir == 1 and retest and (bullPin or bullEngulf) and barstate.isconfirmed
 
 // Fixed stop/target price guides are shown only when the user supplies a verified pip size.
 shortSL = pipSize > 0 ? close + stopPips * pipSize : na
@@ -170,6 +174,16 @@ alertcondition(shortSignal, "MALEK TRD SELL — MONITOR", "MALEK TRD MONITOR SEL
 alertcondition(longSignal, "MALEK TRD BUY — MONITOR", "MALEK TRD MONITOR BUY | {{ticker}} | close={{close}} | timeframe={{interval}}")
 alertcondition(shortSignal and executionEligible, "MALEK TRD SELL — EXECUTION ELIGIBLE", "MALEK TRD EXECUTION-ELIGIBLE SELL | {{ticker}} | close={{close}} | timeframe={{interval}}")
 alertcondition(longSignal and executionEligible, "MALEK TRD BUY — EXECUTION ELIGIBLE", "MALEK TRD EXECUTION-ELIGIBLE BUY | {{ticker}} | close={{close}} | timeframe={{interval}}")
+
+// Dynamic JSON webhook for the central NASDAQ slot gate.
+// Configure the TradingView alert URL to /api/trading-router and keep the secret
+// only in this private chart/alert input plus the server environment variable.
+if (shortSignal or longSignal) and executionEligible and not isGold
+    signalDirection = shortSignal ? "sell" : "buy"
+    signalId = syminfo.tickerid + "-" + timeframe.period + "-" + str.tostring(time) + "-" + signalDirection
+    payload = "{\\"secret\\":\\"" + webhookSecret + "\\",\\"event\\":\\"entry\\",\\"source\\":\\"" + marketProfile + "\\",\\"signal_id\\":\\"" + signalId + "\\",\\"symbol\\":\\"" + syminfo.tickerid + "\\",\\"direction\\":\\"" + signalDirection + "\\",\\"price\\":" + str.tostring(close, format.mintick) + "}"
+    alert(payload, alert.freq_once_per_bar_close)
+    signalSent := true
 
 var table status = table.new(position.top_right, 1, 4, border_width=1)
 if barstate.islast
