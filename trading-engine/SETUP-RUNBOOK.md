@@ -31,7 +31,11 @@ Use one 1-minute chart per exact feed:
 - The exact NQ or MNQ futures symbol
 - The exact US100/NAS100 CFD symbol
 
-On each NASDAQ chart, set the corresponding Pine profile. Select the one feed that is allowed to execute; set the other feed to monitoring-only by choosing an execution mode that does not mark it execution-eligible. The active source must match exactly:
+On each NASDAQ chart, set the corresponding Pine profile. Apply the same execution-feed setting on both NASDAQ charts:
+- If Futures is selected for execution, choose `Futures only` on BOTH charts. The Futures chart is execution-eligible; the CFD chart remains monitoring-only.
+- If CFD is selected for execution, choose `CFD only` on BOTH charts. The CFD chart is execution-eligible; the Futures chart remains monitoring-only.
+- If neither should be execution-eligible during testing, choose `Monitoring only` on BOTH charts.
+The active source must match exactly:
 - `NASDAQ Futures (NQ/MNQ)`
 - `NASDAQ CFD (US100/NAS100)`
 
