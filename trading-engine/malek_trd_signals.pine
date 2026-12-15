@@ -9,6 +9,7 @@ groupLevels = "Market profile / price levels"
 marketProfile = input.string("Gold XAUUSD", "Instrument profile", options=["Gold XAUUSD", "NASDAQ Futures (NQ/MNQ)", "NASDAQ CFD (US100/NAS100)"], group=groupLevels)
 customStep = input.bool(false, "Use custom level spacing", group=groupLevels)
 customLevelStep = input.float(25.0, "Custom level spacing", minval=0.00001, group=groupLevels)
+nasdaqExecFeed = input.string("Futures only", "NASDAQ execution feed (monitor both)", options=["Futures only", "CFD only", "Monitoring only"], group=groupLevels)
 profileStep = marketProfile == "Gold XAUUSD" ? 25.0 : 100.0
 levelStep = customStep ? customLevelStep : profileStep
 levelAnchor = input.float(0.0, "Level grid anchor", group=groupLevels)
@@ -156,8 +157,19 @@ plotshape(newLongM30, title="M30 long confirmation", style=shape.labelup, text="
 plotshape(shortSignal, title="Short signal", style=shape.labeldown, text="SELL", color=color.red, textcolor=color.white, location=location.abovebar)
 plotshape(longSignal, title="Long signal", style=shape.labelup, text="BUY", color=color.green, textcolor=color.white, location=location.belowbar)
 
-alertcondition(shortSignal, "MALEK TRD SELL", "MALEK TRD SELL | {{ticker}} | close={{close}} | timeframe={{interval}}")
-alertcondition(longSignal, "MALEK TRD BUY", "MALEK TRD BUY | {{ticker}} | close={{close}} | timeframe={{interval}}")
+// Both NASDAQ profiles can generate monitoring signals, but only the selected feed
+// is marked execution-eligible. A downstream router must enforce one NASDAQ trade
+// slot across all charts; Pine instances cannot coordinate account-wide state.
+isGold = marketProfile == "Gold XAUUSD"
+isFutures = marketProfile == "NASDAQ Futures (NQ/MNQ)"
+isCFD = marketProfile == "NASDAQ CFD (US100/NAS100)"
+nasdaqExecEligible = (isFutures and nasdaqExecFeed == "Futures only") or (isCFD and nasdaqExecFeed == "CFD only")
+executionEligible = isGold or nasdaqExecEligible
+
+alertcondition(shortSignal, "MALEK TRD SELL — MONITOR", "MALEK TRD MONITOR SELL | {{ticker}} | close={{close}} | timeframe={{interval}}")
+alertcondition(longSignal, "MALEK TRD BUY — MONITOR", "MALEK TRD MONITOR BUY | {{ticker}} | close={{close}} | timeframe={{interval}}")
+alertcondition(shortSignal and executionEligible, "MALEK TRD SELL — EXECUTION ELIGIBLE", "MALEK TRD EXECUTION-ELIGIBLE SELL | {{ticker}} | close={{close}} | timeframe={{interval}}")
+alertcondition(longSignal and executionEligible, "MALEK TRD BUY — EXECUTION ELIGIBLE", "MALEK TRD EXECUTION-ELIGIBLE BUY | {{ticker}} | close={{close}} | timeframe={{interval}}")
 
 var table status = table.new(position.top_right, 1, 4, border_width=1)
 if barstate.islast
