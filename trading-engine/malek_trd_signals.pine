@@ -181,7 +181,7 @@ alertcondition(longSignal and executionEligible, "MALEK TRD BUY — EXECUTION EL
 if (shortSignal or longSignal) and executionEligible and not isGold
     signalDirection = shortSignal ? "sell" : "buy"
     signalId = syminfo.tickerid + "-" + timeframe.period + "-" + str.tostring(time) + "-" + signalDirection
-    payload = "{\\"secret\\":\\"" + webhookSecret + "\\",\\"event\\":\\"entry\\",\\"source\\":\\"" + marketProfile + "\\",\\"signal_id\\":\\"" + signalId + "\\",\\"symbol\\":\\"" + syminfo.tickerid + "\\",\\"direction\\":\\"" + signalDirection + "\\",\\"price\\":" + str.tostring(close, format.mintick) + "}"
+    payload = "{\"secret\":\"" + webhookSecret + "\",\"event\":\"entry\",\"source\":\"" + marketProfile + "\",\"signal_id\":\"" + signalId + "\",\"symbol\":\"" + syminfo.tickerid + "\",\"direction\":\"" + signalDirection + "\",\"price\":" + str.tostring(close, format.mintick) + "}"
     alert(payload, alert.freq_once_per_bar_close)
     signalSent := true
 
