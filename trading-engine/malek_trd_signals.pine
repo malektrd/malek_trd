@@ -1,0 +1,164 @@
+//@version=6
+indicator("MALEK TRD — Signal Prototype (Alert Only)", overlay=true, max_labels_count=300, max_lines_count=100)
+
+// PHASE 1 PROTOTYPE — run on a 1-minute chart, one instrument per chart.
+// This script does NOT place orders or calculate broker-safe position size.
+// Confirm symbol-specific pip/tick conventions and validate all signals before use.
+
+groupLevels = "Price levels"
+levelStep = input.float(25.0, "Level spacing (Gold 25 / NASDAQ 100)", minval=0.00001, group=groupLevels)
+levelAnchor = input.float(0.0, "Level grid anchor", group=groupLevels)
+groupRisk = "Risk display (not execution)"
+riskPct = input.float(2.0, "Risk per trade (%)", minval=0.1, maxval=2.0, step=0.1, group=groupRisk)
+stopPips = input.float(50.0, "Fixed stop (pips)", minval=0.1, group=groupRisk)
+targetRR = input.float(1.5, "Reward / risk", minval=0.1, group=groupRisk)
+pipSize = input.float(na, "Pip size in price units (set for exact broker symbol)", minval=0.0000001, group=groupRisk)
+groupStructure = "M1 structure / rejection"
+pivotLen = input.int(3, "Internal swing pivot length", minval=1, maxval=20, group=groupStructure)
+pinWickRatio = input.float(2.0, "Pin-bar wick / body minimum", minval=1.0, step=0.25, group=groupStructure)
+groupVisual = "Display"
+showGrid = input.bool(true, "Show nearest grid levels", group=groupVisual)
+showZone = input.bool(true, "Show latest M5 FVG zone", group=groupVisual)
+
+if not timeframe.isminutes or timeframe.multiplier != 1
+    runtime.error("Use this prototype on a 1-minute chart.")
+
+fvgData() =>
+    bull = low > high[2]
+    bear = high < low[2]
+    bullTop = low
+    bullBottom = high[2]
+    bearTop = low[2]
+    bearBottom = high
+    [ta.valuewhen(bull, bullTop, 0), ta.valuewhen(bull, bullBottom, 0),
+     ta.valuewhen(bear, bearTop, 0), ta.valuewhen(bear, bearBottom, 0),
+     ta.valuewhen(bull, time, 0), ta.valuewhen(bear, time, 0)]
+
+[m5BullTop, m5BullBottom, m5BearTop, m5BearBottom, m5BullTime, m5BearTime] =
+    request.security(syminfo.tickerid, "5", fvgData(), barmerge.gaps_off, barmerge.lookahead_off)
+
+// M30 candle that starts at minute :30 and closes at :00.
+// The level is the nearest grid line at the M30 candle's close.
+fM30() =>
+    step = levelStep
+    anchor = levelAnchor
+    lvl = anchor + math.round((close - anchor) / step) * step
+    isSecondHalf = minute(time) == 30
+    shortOK = isSecondHalf and high >= lvl and math.max(open, close) < lvl and close < open
+    longOK  = isSecondHalf and low <= lvl and math.min(open, close) > lvl and close > open
+    [shortOK, longOK, lvl, time_close]
+
+[m30Short, m30Long, m30Level, m30CloseTime] =
+    request.security(syminfo.tickerid, "30", fM30(), barmerge.gaps_off, barmerge.lookahead_off)
+
+newShortM30 = m30Short and not m30Short[1]
+newLongM30 = m30Long and not m30Long[1]
+
+// Keep the last qualifying M30 setup alive for two hours.
+// Zone selection in this prototype is FVG-only; OB ranking is not yet implemented.
+var int setupDir = 0
+var int setupExpiry = na
+var float setupLevel = na
+var float zoneTop = na
+var float zoneBottom = na
+var int zoneTime = na
+var bool zoneCaptured = false
+
+if newShortM30
+    setupDir := -1
+    setupExpiry := int(m30CloseTime + 2 * 60 * 60 * 1000)
+    setupLevel := m30Level
+    zoneCaptured := false
+if newLongM30
+    setupDir := 1
+    setupExpiry := int(m30CloseTime + 2 * 60 * 60 * 1000)
+    setupLevel := m30Level
+    zoneCaptured := false
+
+activeSetup = setupDir != 0 and not na(setupExpiry) and time <= setupExpiry
+if not activeSetup
+    setupDir := 0
+    zoneCaptured := false
+
+// Capture the first available directional M5 FVG after M30 confirmation.
+// Zone is deliberately retained even if price later trades through it.
+newBullFVG = not na(m5BullTime) and m5BullTime != m5BullTime[1]
+newBearFVG = not na(m5BearTime) and m5BearTime != m5BearTime[1]
+if activeSetup and not zoneCaptured
+    if setupDir == 1 and newBullFVG
+        zoneTop := m5BullTop
+        zoneBottom := m5BullBottom
+        zoneTime := int(m5BullTime)
+        zoneCaptured := true
+    if setupDir == -1 and newBearFVG
+        zoneTop := m5BearTop
+        zoneBottom := m5BearBottom
+        zoneTime := int(m5BearTime)
+        zoneCaptured := true
+
+inZone = activeSetup and zoneCaptured and low <= zoneTop and high >= zoneBottom
+
+// Close-confirmed internal MSS: close beyond the most recently confirmed pivot.
+pivotHigh = ta.pivothigh(high, pivotLen, pivotLen)
+pivotLow = ta.pivotlow(low, pivotLen, pivotLen)
+var float lastSwingHigh = na
+var float lastSwingLow = na
+if not na(pivotHigh)
+    lastSwingHigh := pivotHigh
+if not na(pivotLow)
+    lastSwingLow := pivotLow
+
+var int mssDir = 0
+var float brokenLevel = na
+var int mssBar = na
+if inZone and setupDir == -1 and not na(lastSwingLow) and close < lastSwingLow
+    mssDir := -1
+    brokenLevel := lastSwingLow
+    mssBar := bar_index
+if inZone and setupDir == 1 and not na(lastSwingHigh) and close > lastSwingHigh
+    mssDir := 1
+    brokenLevel := lastSwingHigh
+    mssBar := bar_index
+
+retest = mssDir != 0 and bar_index > mssBar and low <= brokenLevel and high >= brokenLevel
+body = math.abs(close - open)
+upperWick = high - math.max(open, close)
+lowerWick = math.min(open, close) - low
+safeBody = math.max(body, syminfo.mintick)
+bearPin = upperWick >= safeBody * pinWickRatio and close < open
+bullPin = lowerWick >= safeBody * pinWickRatio and close > open
+bearEngulf = close < open and close[1] > open[1] and open >= close[1] and close <= open[1]
+bullEngulf = close > open and close[1] < open[1] and open <= close[1] and close >= open[1]
+
+shortSignal = activeSetup and setupDir == -1 and retest and (bearPin or bearEngulf) and barstate.isconfirmed
+longSignal = activeSetup and setupDir == 1 and retest and (bullPin or bullEngulf) and barstate.isconfirmed
+
+// Fixed stop/target price guides are shown only when the user supplies a verified pip size.
+shortSL = not na(pipSize) ? close + stopPips * pipSize : na
+shortTP = not na(pipSize) ? close - stopPips * targetRR * pipSize : na
+longSL = not na(pipSize) ? close - stopPips * pipSize : na
+longTP = not na(pipSize) ? close + stopPips * targetRR * pipSize : na
+
+plot(showGrid ? levelAnchor + math.floor((close - levelAnchor) / levelStep) * levelStep : na,
+     "Lower grid", color=color.new(color.gray, 55), style=plot.style_linebr)
+plot(showGrid ? levelAnchor + math.ceil((close - levelAnchor) / levelStep) * levelStep : na,
+     "Upper grid", color=color.new(color.gray, 55), style=plot.style_linebr)
+pTop = plot(showZone and activeSetup and zoneCaptured ? zoneTop : na, "M5 FVG top", color=color.orange, style=plot.style_linebr)
+pBot = plot(showZone and activeSetup and zoneCaptured ? zoneBottom : na, "M5 FVG bottom", color=color.orange, style=plot.style_linebr)
+fill(pTop, pBot, color=color.new(color.orange, 88), title="M5 FVG zone")
+
+plotshape(newShortM30, title="M30 short confirmation", style=shape.labeldown, text="M30 SELL", color=color.red, textcolor=color.white, location=location.abovebar, size=size.tiny)
+plotshape(newLongM30, title="M30 long confirmation", style=shape.labelup, text="M30 BUY", color=color.green, textcolor=color.white, location=location.belowbar, size=size.tiny)
+plotshape(shortSignal, title="Short signal", style=shape.labeldown, text="SELL", color=color.red, textcolor=color.white, location=location.abovebar)
+plotshape(longSignal, title="Long signal", style=shape.labelup, text="BUY", color=color.green, textcolor=color.white, location=location.belowbar)
+
+alertcondition(shortSignal, "MALEK TRD SELL", "MALEK TRD SELL | {{ticker}} | close={{close}} | timeframe={{interval}}")
+alertcondition(longSignal, "MALEK TRD BUY", "MALEK TRD BUY | {{ticker}} | close={{close}} | timeframe={{interval}}")
+
+var table status = table.new(position.top_right, 1, 4, border_width=1)
+if barstate.islast
+    table.cell(status, 0, 0, "MALEK TRD — PROTOTYPE", text_color=color.white, bgcolor=color.rgb(35, 45, 65))
+    table.cell(status, 0, 1, "Setup: " + (setupDir == 1 ? "BUY" : setupDir == -1 ? "SELL" : "NONE"))
+    table.cell(status, 0, 2, "Zone: " + (zoneCaptured ? "M5 FVG" : "WAITING"))
+    table.cell(status, 0, 3, "Risk/trade: " + str.tostring(riskPct) + "% | combined cap: 4%")
+
