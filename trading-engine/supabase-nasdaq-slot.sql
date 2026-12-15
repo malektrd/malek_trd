@@ -2,6 +2,16 @@
 -- Run this migration in the Supabase SQL Editor before deploying api/trading-router.js.
 -- The table stores a single slot per configured account key. Futures and CFD share it.
 
+create table if not exists public.malek_nasdaq_processed_signals (
+  account_key text not null,
+  signal_id text not null,
+  source text not null,
+  processed_at timestamptz not null default now(),
+  primary key (account_key, signal_id),
+  constraint malek_nasdaq_processed_source_check
+    check (source in ('NASDAQ Futures (NQ/MNQ)', 'NASDAQ CFD (US100/NAS100)'))
+);
+
 create table if not exists public.malek_nasdaq_execution_slots (
   account_key text primary key,
   is_active boolean not null default false,
@@ -18,9 +28,12 @@ create table if not exists public.malek_nasdaq_execution_slots (
 );
 
 alter table public.malek_nasdaq_execution_slots enable row level security;
+alter table public.malek_nasdaq_processed_signals enable row level security;
 
 revoke all on public.malek_nasdaq_execution_slots from anon, authenticated;
+revoke all on public.malek_nasdaq_processed_signals from anon, authenticated;
 grant select, insert, update on public.malek_nasdaq_execution_slots to service_role;
+grant select, insert on public.malek_nasdaq_processed_signals to service_role;
 
 create or replace function public.claim_nasdaq_slot(
   p_account_key text,
@@ -53,9 +66,17 @@ begin
   where account_key = p_account_key
   for update;
 
-  if slot.last_signal_id = p_signal_id then
+  if exists (
+    select 1 from public.malek_nasdaq_processed_signals
+    where account_key = p_account_key and signal_id = p_signal_id
+  ) then
     return jsonb_build_object('accepted', false, 'reason', 'duplicate_signal');
   end if;
+
+  -- Consume every first-seen signal, including a rejected competing signal,
+  -- so an old alert cannot become executable later when the slot is freed.
+  insert into public.malek_nasdaq_processed_signals(account_key, signal_id, source)
+  values (p_account_key, p_signal_id, p_source);
 
   if slot.is_active then
     return jsonb_build_object(
