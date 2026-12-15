@@ -5,14 +5,18 @@ indicator("MALEK TRD — Signal Prototype (Alert Only)", overlay=true, max_label
 // This script does NOT place orders or calculate broker-safe position size.
 // Confirm symbol-specific pip/tick conventions and validate all signals before use.
 
-groupLevels = "Price levels"
-levelStep = input.float(25.0, "Level spacing (Gold 25 / NASDAQ 100)", minval=0.00001, group=groupLevels)
+groupLevels = "Market profile / price levels"
+marketProfile = input.string("Gold XAUUSD", "Instrument profile", options=["Gold XAUUSD", "NASDAQ Futures (NQ/MNQ)", "NASDAQ CFD (US100/NAS100)"], group=groupLevels)
+customStep = input.bool(false, "Use custom level spacing", group=groupLevels)
+customLevelStep = input.float(25.0, "Custom level spacing", minval=0.00001, group=groupLevels)
+profileStep = marketProfile == "Gold XAUUSD" ? 25.0 : 100.0
+levelStep = customStep ? customLevelStep : profileStep
 levelAnchor = input.float(0.0, "Level grid anchor", group=groupLevels)
 groupRisk = "Risk display (not execution)"
 riskPct = input.float(2.0, "Risk per trade (%)", minval=0.1, maxval=2.0, step=0.1, group=groupRisk)
 stopPips = input.float(50.0, "Fixed stop (pips)", minval=0.1, group=groupRisk)
 targetRR = input.float(1.5, "Reward / risk", minval=0.1, group=groupRisk)
-pipSize = input.float(na, "Pip size in price units (set for exact broker symbol)", minval=0.0000001, group=groupRisk)
+pipSize = input.float(0.0, "Pip size in price units (0 = unset; set for exact broker symbol)", minval=0.0, group=groupRisk)
 groupStructure = "M1 structure / rejection"
 pivotLen = input.int(3, "Internal swing pivot length", minval=1, maxval=20, group=groupStructure)
 pinWickRatio = input.float(2.0, "Pin-bar wick / body minimum", minval=1.0, step=0.25, group=groupStructure)
@@ -134,10 +138,10 @@ shortSignal = activeSetup and setupDir == -1 and retest and (bearPin or bearEngu
 longSignal = activeSetup and setupDir == 1 and retest and (bullPin or bullEngulf) and barstate.isconfirmed
 
 // Fixed stop/target price guides are shown only when the user supplies a verified pip size.
-shortSL = not na(pipSize) ? close + stopPips * pipSize : na
-shortTP = not na(pipSize) ? close - stopPips * targetRR * pipSize : na
-longSL = not na(pipSize) ? close - stopPips * pipSize : na
-longTP = not na(pipSize) ? close + stopPips * targetRR * pipSize : na
+shortSL = pipSize > 0 ? close + stopPips * pipSize : na
+shortTP = pipSize > 0 ? close - stopPips * targetRR * pipSize : na
+longSL = pipSize > 0 ? close - stopPips * pipSize : na
+longTP = pipSize > 0 ? close + stopPips * targetRR * pipSize : na
 
 plot(showGrid ? levelAnchor + math.floor((close - levelAnchor) / levelStep) * levelStep : na,
      "Lower grid", color=color.new(color.gray, 55), style=plot.style_linebr)
@@ -160,5 +164,5 @@ if barstate.islast
     table.cell(status, 0, 0, "MALEK TRD — PROTOTYPE", text_color=color.white, bgcolor=color.rgb(35, 45, 65))
     table.cell(status, 0, 1, "Setup: " + (setupDir == 1 ? "BUY" : setupDir == -1 ? "SELL" : "NONE"))
     table.cell(status, 0, 2, "Zone: " + (zoneCaptured ? "M5 FVG" : "WAITING"))
-    table.cell(status, 0, 3, "Risk/trade: " + str.tostring(riskPct) + "% | combined cap: 4%")
+    table.cell(status, 0, 3, "Profile: " + marketProfile + " | Risk/trade: " + str.tostring(riskPct) + "%")
 
