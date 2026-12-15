@@ -38,20 +38,22 @@ Status: specification baseline only. This document does not enable live trading.
 - Entry is considered only after the qualifying rejection candle closes.
 
 ## Risk and target
+- Risk per trade: 2% of account equity, as specified by the user. Position size must be calculated from the monetary risk budget and the instrument's verified pip/tick value.
 - Fixed stop-loss distance: exactly 50 pips from the actual entry price, regardless of the rejection candle, swing, or M5 zone location.
 - Reward-to-risk target: 1:1.5, therefore 75 pips from entry when the stop is 50 pips.
 - Do not move the stop to a structural point; the fixed 50-pip distance takes precedence.
 - IMPORTANT: a universal pip-to-price conversion cannot safely be assumed for XAUUSD and NASDAQ. Define this per exact broker symbol/instrument before calculating prices or placing orders. NASDAQ CFD and futures use different contract/tick conventions, and some providers may not define a conventional pip for the instrument.
-- Reject execution if the instrument's pip convention is unknown or cannot be mapped reliably to a price increment.
+- Reject execution if the instrument's pip convention or pip/tick value is unknown or cannot be mapped reliably to price and monetary risk.
+- Concurrent exposure rule is not yet specified: if both markets trigger at once, 2% risk per trade could mean 4% combined open risk.
 
 ## Unresolved implementation decisions
 1. Exact NASDAQ instrument and symbol (CFD vs futures).
-2. Broker-specific pip/tick conversion for both markets.
-3. Formal Pin Bar thresholds (wick/body ratio, wick direction, candle range).
-4. Formal Engulfing definition (body engulfing vs full-range engulfing).
-5. Deterministic internal swing/MSS detection rules.
-6. Time zone and trading-session filters.
-7. Risk per trade / position sizing and maximum concurrent exposure.
+2. Broker-specific pip/tick conversion and pip/tick value for both markets.
+3. Whether simultaneous XAUUSD and NASDAQ trades may each risk 2% (up to 4% combined), or whether 2% is a combined exposure cap.
+4. Formal Pin Bar thresholds (wick/body ratio, wick direction, candle range).
+5. Formal Engulfing definition (body engulfing vs full-range engulfing).
+6. Deterministic internal swing/MSS detection rules.
+7. Time zone and trading-session filters.
 8. Whether a separate TradingView chart/alert instance will be used for each instrument, or a monitoring indicator will publish both symbols' signals.
 
 ## Safety and deployment
