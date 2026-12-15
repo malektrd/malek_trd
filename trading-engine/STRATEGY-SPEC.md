@@ -64,3 +64,14 @@ Status: specification baseline only. This document does not enable live trading.
 - Backtest where the data model permits, then forward-test on demo.
 - Do not enable live execution until broker mapping, pip/tick conversion, position sizing, duplicate-alert protection, and failure handling have been tested.
 - Never commit broker credentials, API keys, or Telegram bot tokens. Store secrets in deployment environment variables.
+
+
+## Central NASDAQ signal gate (implemented as a first server-side layer)
+- `api/trading-router.js` accepts authenticated TradingView webhook events and calls Supabase RPC functions.
+- `trading-engine/supabase-nasdaq-slot.sql` creates an atomic, per-account NASDAQ slot shared by Futures and CFD. Concurrent entry requests are serialized by a row lock; only one source can claim the slot.
+- Duplicate signal IDs are rejected. A close event releases the slot only when both source and signal ID match the active owner.
+- Required Vercel/server environment variables: `MALEK_TRD_WEBHOOK_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY`. Optional `MALEK_TRD_ACCOUNT_KEY` defaults to `primary`. The service-role key and webhook secret must never be committed to Git or exposed as public client variables.
+- TradingView's private alert setting must contain the same webhook secret; the Pine source contains only an empty input field, not the secret itself.
+- Deployment requires manually running the SQL migration in Supabase and setting server environment variables. These steps have not been performed from this repository.
+- This gate reserves a signal slot only. It does not send broker orders, verify fills, calculate lots, or automatically know when a broker position closes. Until a broker adapter is implemented, a matching authenticated close event must be sent to release the slot. Do not treat an accepted gate response as a filled trade.
+- A downstream execution adapter must only submit an order after an `accepted: true` decision, and must handle broker rejection, partial fills, reconnects, and close events safely.
