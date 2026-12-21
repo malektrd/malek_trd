@@ -122,9 +122,7 @@ Your role:
           },
           contents: [{
             role: "user",
-            parts: [{
-              text: message
-            }]
+            parts
           }],
           generationConfig: {
             temperature: 0.7,
