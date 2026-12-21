@@ -386,6 +386,26 @@ body{padding-bottom:58px}
  #malekAIMessages{padding:6px 12px 12px;font-size:13px}
 }
 
+
+/* MALEK AI — give assistant replies the full conversation width */
+#malekAIMessages{width:100%;box-sizing:border-box;padding-inline:20px}
+#malekAIMessages .ai-assistant-message{
+  display:block;
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  margin:12px 0;
+  padding:16px 18px;
+  text-align:right;
+  line-height:2;
+  font-size:14px;
+}
+#malekAIMessages .ai-user-message{
+  width:fit-content;
+  max-width:88%;
+  margin:10px 0 10px auto;
+}
+
 </style>
 
 </head>
