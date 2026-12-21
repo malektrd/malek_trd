@@ -272,7 +272,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 #malekAIBox .ai-compose{position:relative;flex:0 0 auto;bottom:auto;right:auto;left:auto;display:flex;gap:8px;align-items:center;padding:12px;background:#06151e;border-top:1px solid #17434a}
 #malekAIInput{flex:1;min-width:0;margin:0!important;padding:12px 13px!important;border:1px solid #28515b!important;border-radius:24px!important;background:#071923!important;color:white!important;font-size:13px}
 #malekAISend{width:44px;height:44px;padding:0!important;border-radius:50%!important;background:linear-gradient(135deg,#00d6a0,#00a98a)!important;color:#00251e!important;font-size:19px!important;box-shadow:0 0 18px #00d6a044!important}
-#malekAIToggle{position:fixed;left:22px;right:auto;bottom:22px;z-index:100001;display:flex;align-items:center;gap:10px;padding:9px 16px 9px 10px!important;border:1px solid #00d6a0!important;border-radius:40px!important;background:linear-gradient(120deg,#063b39,#071923)!important;color:#eafff8!important;box-shadow:0 8px 28px #0008,0 0 22px #00d6a044!important}
+#malekAIToggle{position:fixed;left:22px;right:auto;bottom:78px;z-index:100001;display:flex;align-items:center;gap:10px;padding:9px 16px 9px 10px!important;border:1px solid #00d6a0!important;border-radius:40px!important;background:linear-gradient(120deg,#063b39,#071923)!important;color:#eafff8!important;box-shadow:0 8px 28px #0008,0 0 22px #00d6a044!important}
 #malekAIToggle .ai-toggle-avatar{width:42px;height:42px;object-fit:cover;object-position:50% 15%;border-radius:50%;border:2px solid #00d6a0}
 #malekAIToggle .ai-toggle-label{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 #malekAIToggle .ai-toggle-label strong{font-size:13px}
@@ -280,7 +280,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 @keyframes malekPulse{50%{transform:scale(1.06);opacity:.55}}
 @keyframes malekThinking{50%{transform:translateY(-4px) scale(1.015)}}
 @keyframes malekSpeaking{to{transform:translateY(-2px) scale(1.025)}}
-@media(max-width:520px){#malekAIBox{right:10px;bottom:88px;width:calc(100vw - 20px);height:min(680px,calc(100dvh - 105px))}#malekAIToggle{right:12px;bottom:12px}}
+@media(max-width:520px){#malekAIBox{right:10px;bottom:138px;width:calc(100vw - 20px);height:min(680px,calc(100dvh - 105px))}#malekAIToggle{right:12px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){#malekAIBox .ai-profile:before,#malekAIBox.is-thinking .ai-avatar,#malekAIBox.is-speaking .ai-avatar{animation:none}}
 
 .field-hint{display:block;color:#9db3bf;font-size:12px;line-height:1.6;margin-top:-4px}
@@ -288,6 +288,13 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 #dashboard input:focus,#dashboard select:focus,#dashboard textarea:focus{outline:2px solid #00e6a0;outline-offset:1px}
 #dashboard button:focus-visible,#malekAIToggle:focus-visible,#malekAIBox button:focus-visible{outline:2px solid #00e6a0;outline-offset:3px}
 @media(max-width:700px){#dashboard .layout{grid-template-columns:1fr}#dashboard aside{position:relative;height:auto;display:flex;gap:6px;overflow-x:auto;padding:10px;border-left:0;border-bottom:1px solid var(--dash-line)}#dashboard aside:before{display:none}#dashboard aside button{flex:0 0 auto;width:auto;min-height:42px;margin:0;white-space:nowrap}#dashboard aside #logoutBtn{margin:0}#dashboard main{padding:16px 12px 32px}}
+/* Fixed market ticker */
+#marketTicker{position:fixed;inset:auto 0 0;z-index:99990;height:58px;background:rgba(3,11,18,.97);border-top:1px solid #174653;box-shadow:0 -8px 28px #0005;backdrop-filter:blur(12px);direction:ltr}
+#marketTicker .ticker-heading{position:absolute;right:12px;top:0;z-index:2;height:100%;display:flex;align-items:center;padding:0 12px;background:linear-gradient(90deg,#06151d,#09232a);border-left:1px solid #174653;color:#00e6a0;font:700 11px Arial,sans-serif;direction:rtl;white-space:nowrap}
+#marketTicker .tradingview-widget-container{height:58px;width:100%;padding-right:112px}
+#marketTicker .tradingview-widget-container__widget{height:58px;width:100%}
+body{padding-bottom:58px}
+@media(max-width:520px){#marketTicker,#marketTicker .tradingview-widget-container,#marketTicker .tradingview-widget-container__widget{height:54px}#marketTicker .ticker-heading{right:0;padding:0 7px;font-size:10px}#marketTicker .tradingview-widget-container{padding-right:91px}body{padding-bottom:54px}#malekAIToggle{bottom:68px;left:10px;padding:7px 11px 7px 7px!important}#malekAIToggle .ai-toggle-avatar{width:36px;height:36px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
@@ -1880,6 +1887,40 @@ document.querySelectorAll("#malekAIBox [data-ai-prompt]").forEach(button => {
     sendMalekAIMessage(button.dataset.aiPrompt);
   });
 });
+</script>
+
+<!-- Live market prices ticker -->
+<div id="marketTicker" role="region" aria-label="شريط أسعار الأسواق">
+  <div class="ticker-heading">أسعار الأسواق</div>
+  <div class="tradingview-widget-container">
+    <div class="tradingview-widget-container__widget"></div>
+  </div>
+</div>
+<script>
+(function initMarketTicker(){
+  const container=document.querySelector("#marketTicker .tradingview-widget-container__widget");
+  if(!container || container.dataset.loaded==="true") return;
+  container.dataset.loaded="true";
+  const script=document.createElement("script");
+  script.src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js";
+  script.async=true;
+  script.innerHTML=JSON.stringify({
+    symbols:[
+      {proName:"OANDA:XAUUSD",title:"الذهب"},
+      {proName:"NASDAQ:NDX",title:"NASDAQ 100"},
+      {proName:"TVC:DXY",title:"مؤشر الدولار"},
+      {proName:"OANDA:XAGUSD",title:"الفضة"},
+      {proName:"FX:EURUSD",title:"EUR/USD"},
+      {proName:"NYMEX:CL1!",title:"النفط WTI"}
+    ],
+    showSymbolLogo:true,
+    colorTheme:"dark",
+    isTransparent:true,
+    displayMode:"adaptive",
+    locale:"ar"
+  });
+  container.appendChild(script);
+})();
 </script>
 </body>
 </html>
