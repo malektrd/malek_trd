@@ -406,6 +406,39 @@ body{padding-bottom:58px}
   margin:10px 0 10px auto;
 }
 
+
+/* MALEK AI — prioritize the answer/response reading area */
+#malekAIBox .ai-profile{flex:0 0 92px;height:92px}
+#malekAIBox .ai-profile:before{width:96px;height:96px}
+#malekAIBox .ai-avatar{width:84px;height:96px}
+#malekAIBox .ai-welcome{margin-bottom:7px;padding:8px 12px;font-size:12px;line-height:1.55}
+#malekAIBox .ai-quick-actions{gap:6px;padding-bottom:7px}
+#malekAIBox .ai-quick-actions button{padding:7px 8px!important;font-size:11px!important}
+#malekAIMessages{
+  flex:1 1 auto;
+  min-height:300px;
+  height:auto;
+  overflow-y:auto;
+  padding:10px 18px 16px;
+}
+#malekAIMessages .ai-assistant-message{
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  margin:10px 0;
+  padding:16px 18px;
+  line-height:2;
+}
+@media(max-width:700px){
+ #malekAIBox .ai-profile{flex-basis:78px;height:78px}
+ #malekAIBox .ai-profile:before{width:78px;height:78px}
+ #malekAIBox .ai-avatar{width:70px;height:78px}
+ #malekAIBox .ai-welcome{padding:7px 9px;margin-bottom:5px;font-size:11px}
+ #malekAIBox .ai-quick-actions{gap:5px;padding-bottom:5px}
+ #malekAIBox .ai-quick-actions button{padding:6px!important;font-size:10px!important}
+ #malekAIMessages{min-height:220px;padding:8px 12px 12px}
+}
+
 </style>
 
 </head>
