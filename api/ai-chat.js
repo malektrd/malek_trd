@@ -1,9 +1,13 @@
-
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
-    });
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  // Reject unusually large JSON bodies before doing any paid work.
+  const contentLength = Number(req.headers["content-length"] || 0);
+  if (contentLength > 4_500_000) {
+    return res.status(413).json({ error: "Request is too large" });
   }
 
   try {
@@ -12,56 +16,39 @@ module.exports = async function handler(req, res) {
     const geminiKey = process.env.GEMINI_API_KEY;
 
     if (!supabaseUrl || !supabaseKey || !geminiKey) {
-      console.error("Missing environment variables");
-      return res.status(500).json({
-        error: "Server configuration is incomplete"
-      });
+      console.error("MALEK AI configuration missing");
+      return res.status(500).json({ error: "Server configuration is incomplete" });
     }
 
-    // Verify Supabase session
+    // Verify the caller's Supabase access token.
     const authHeader = req.headers.authorization || "";
-    const accessToken = authHeader.startsWith("Bearer ")
-      ? authHeader.slice(7)
-      : "";
-
+    const accessToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
     if (!accessToken) {
-      return res.status(401).json({
-        error: "Please sign in first"
-      });
+      return res.status(401).json({ error: "Please sign in first" });
     }
 
-    const authResponse = await fetch(
-      `${supabaseUrl}/auth/v1/user`,
-      {
-        method: "GET",
-        headers: {
-          apikey: supabaseKey,
-          Authorization: `Bearer ${accessToken}`
-        }
-      }
-    );
+    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      method: "GET",
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${accessToken}`
+      },
+      signal: AbortSignal.timeout(8000)
+    });
 
     if (!authResponse.ok) {
-      return res.status(401).json({
-        error: "Invalid or expired session"
-      });
+      return res.status(401).json({ error: "Invalid or expired session" });
     }
 
     const user = await authResponse.json();
-
     if (!user || !user.id) {
-      return res.status(401).json({
-        error: "User verification failed"
-      });
+      return res.status(401).json({ error: "User verification failed" });
     }
 
-    // Validate message and optional attachment
     const attachment = req.body?.attachment && typeof req.body.attachment === "object"
       ? req.body.attachment
       : null;
-    const message = typeof req.body?.message === "string"
-      ? req.body.message.trim()
-      : "";
+    const message = typeof req.body?.message === "string" ? req.body.message.trim() : "";
 
     if (!message && !attachment) {
       return res.status(400).json({ error: "Please enter a message or attach a file" });
@@ -72,24 +59,71 @@ module.exports = async function handler(req, res) {
 
     const parts = [];
     if (message) parts.push({ text: message });
+
     if (attachment) {
-      const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf", "text/plain", "text/csv"];
-      if (!allowedTypes.includes(attachment.mimeType) ||
-          typeof attachment.data !== "string" ||
-          attachment.data.length > 4_200_000 ||
-          !/^[A-Za-z0-9+/]+={0,2}$/.test(attachment.data)) {
-        return res.status(400).json({ error: "Unsupported or oversized attachment. Use an image, PDF, TXT or CSV up to 3 MB." });
+      const allowedTypes = [
+        "image/jpeg", "image/png", "image/webp", "image/gif",
+        "application/pdf", "text/plain", "text/csv"
+      ];
+      if (
+        !allowedTypes.includes(attachment.mimeType) ||
+        typeof attachment.data !== "string" ||
+        attachment.data.length > 4_200_000 ||
+        !/^[A-Za-z0-9+/]+={0,2}$/.test(attachment.data)
+      ) {
+        return res.status(400).json({
+          error: "Unsupported or oversized attachment. Use an image, PDF, TXT or CSV up to 3 MB."
+        });
       }
+
+      const decodedSize = Buffer.from(attachment.data, "base64").length;
+      if (decodedSize > 3 * 1024 * 1024) {
+        return res.status(400).json({
+          error: "Attachment must be 3 MB or smaller."
+        });
+      }
+
       parts.push({
         inline_data: {
           mime_type: attachment.mimeType,
           data: attachment.data
         }
       });
-      if (!message) parts.unshift({ text: "Please inspect the attached file and explain its relevant contents." });
+      if (!message) {
+        parts.unshift({ text: "Please inspect the attached file and explain its relevant contents." });
+      }
     }
 
-    // Google Gemini API
+    // Atomic, server-side quota. The RPC derives the user from auth.uid(),
+    // so clients cannot spend another user's quota or choose a user id.
+    const quotaResponse = await fetch(
+      `${supabaseUrl}/rest/v1/rpc/consume_ai_chat_quota`,
+      {
+        method: "POST",
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: "{}",
+        signal: AbortSignal.timeout(8000)
+      }
+    );
+
+    if (!quotaResponse.ok) {
+      console.error("MALEK AI quota check failed:", quotaResponse.status);
+      return res.status(503).json({ error: "AI service is temporarily unavailable. Please try again shortly." });
+    }
+
+    const quota = await quotaResponse.json();
+    if (!quota || quota.allowed !== true) {
+      const retryAfter = Math.max(1, Math.min(86400, Number(quota?.retry_after_seconds) || 60));
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({
+        error: "You have reached the MALEK AI usage limit. Please try again later."
+      });
+    }
+
     const geminiResponse = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
@@ -120,50 +154,41 @@ Your role:
               `
             }]
           },
-          contents: [{
-            role: "user",
-            parts
-          }],
+          contents: [{ role: "user", parts }],
           generationConfig: {
             temperature: 0.7,
             maxOutputTokens: 1000
           }
-        })
+        }),
+        signal: AbortSignal.timeout(25000)
       }
     );
 
-    const geminiData = await geminiResponse.json();
-
     if (!geminiResponse.ok) {
-      console.error("Gemini API error:", geminiData);
-      return res.status(502).json({
-        error: "Gemini service error. Please try again."
-      });
+      // Do not log provider response bodies: they may contain user content.
+      console.error("Gemini API returned status:", geminiResponse.status);
+      return res.status(502).json({ error: "Gemini service error. Please try again." });
     }
 
-    const answer = (
-      geminiData.candidates?.[0]?.content?.parts || []
-    )
+    const geminiData = await geminiResponse.json();
+    const answer = (geminiData.candidates?.[0]?.content?.parts || [])
       .map(part => part.text || "")
-      .join("\n")
+      .join("\\n")
       .trim();
 
     if (!answer) {
-      console.error("Gemini returned no text:", geminiData);
-      return res.status(502).json({
-        error: "The AI returned an empty response"
-      });
+      console.error("Gemini returned an empty response");
+      return res.status(502).json({ error: "The AI returned an empty response" });
     }
 
-    return res.status(200).json({
-      answer
-    });
-
+    return res.status(200).json({ answer });
   } catch (error) {
-    console.error("MALEK AI error:", error);
-
-    return res.status(500).json({
-      error: "An unexpected server error occurred"
+    const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+    console.error("MALEK AI request failed:", error?.name || "UnknownError");
+    return res.status(timedOut ? 504 : 500).json({
+      error: timedOut
+        ? "The AI request timed out. Please try again."
+        : "An unexpected server error occurred"
     });
   }
 };
