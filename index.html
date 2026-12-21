@@ -1999,24 +1999,7 @@ function renderAnalyticsCharts() {
   });
 }
 
-function renderDetailedAnaly<script>
-(function(){
- const placeAvatar=()=>{
-  const box=document.getElementById("malekAIBox");
-  const source=box?.querySelector(".ai-profile .ai-avatar");
-  const brand=box?.querySelector(".ai-brand");
-  if(!source||!brand||brand.querySelector(".ai-head-avatar"))return;
-  const avatar=document.createElement("img");
-  avatar.className="ai-head-avatar";
-  avatar.src=source.currentSrc||source.src;
-  avatar.alt="صورة مالك";
-  brand.insertBefore(avatar,brand.firstChild);
- };
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",placeAvatar,{once:true});
- else placeAvatar();
-})();
-</script>
-tics() {
+function renderDetailedAnalytics() {
   requestAnimationFrame(() => {
     const res = buildChartsForPair(
       "analyticsEquityChart",
@@ -2073,6 +2056,23 @@ db.auth.onAuthStateChange((event)=>{
 });
 </script>
 
+<script>
+(function(){
+ const placeAvatar=()=>{
+  const box=document.getElementById("malekAIBox");
+  const source=box?.querySelector(".ai-profile .ai-avatar");
+  const brand=box?.querySelector(".ai-brand");
+  if(!source||!brand||brand.querySelector(".ai-head-avatar"))return;
+  const avatar=document.createElement("img");
+  avatar.className="ai-head-avatar";
+  avatar.src=source.currentSrc||source.src;
+  avatar.alt="صورة مالك";
+  brand.insertBefore(avatar,brand.firstChild);
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",placeAvatar,{once:true});
+ else placeAvatar();
+})();
+</script>
 
 <!-- MALEK AI — Avatar Assistant -->
 <div id="malekAIBox" aria-label="مساعد مالك الذكي" role="dialog" aria-modal="false">
