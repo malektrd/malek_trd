@@ -70,6 +70,11 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 .section-heading{text-align:center;margin:52px 0 24px}.services{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.service-card{padding:24px 18px;text-align:center;border:1px solid #173b45;border-radius:17px;background:linear-gradient(145deg,#0b1c26,#06111a);transition:.25s}.service-card:hover{transform:translateY(-5px);border-color:#00bd86;box-shadow:0 12px 35px #00d99a14}.service-icon{font-size:30px;color:var(--green)}.service-card p{font-size:13px;color:var(--muted);line-height:1.8;min-height:45px}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0;padding:18px 8px}.stat{text-align:center;border-left:1px solid #183541}.stat:last-child{border:0}.stat strong{display:block;font-size:25px;color:#f5fbfc}.stat small{color:var(--muted)}.join-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 35px;margin:25px 0;background:linear-gradient(100deg,#063d32,#09232a 70%,#07141c);border:1px solid #14614b;border-radius:18px}.join-banner p{color:#c4d5d9;margin-bottom:0}.join-banner button{padding:14px 26px;border-radius:30px;white-space:nowrap}
 .site-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid #18313b;padding:24px 4%;color:#9eb0b9;font-size:13px}.footer-links{display:flex;gap:20px;flex-wrap:wrap}
 #authBox{display:none;max-width:520px;margin:55px auto;padding:30px;background:linear-gradient(145deg,#0b1e29,#08121d);border:1px solid #1c4b4b;border-radius:20px;box-shadow:0 20px 60px #0008}#authBox button{width:100%;margin-top:10px}.auth-back{background:transparent;color:var(--green);padding:0;margin-bottom:14px}
+/* Login controls: green hover, pressed and focused states */
+.header-actions button[onclick="showAuth('login')"],#authBox #loginBtn{transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.header-actions button[onclick="showAuth('login')"]:hover,.header-actions button[onclick="showAuth('login')"]:focus,.header-actions button[onclick="showAuth('login')"]:active,#authBox #loginBtn:hover,#authBox #loginBtn:focus,#authBox #loginBtn:active{background:#00c98f!important;color:#031b14!important;border-color:#00f0b0!important;box-shadow:0 0 0 3px rgba(0,230,160,.18),0 8px 22px rgba(0,217,154,.2)!important}
+.header-actions button[onclick="showAuth('login')"]:focus-visible,#authBox #loginBtn:focus-visible{outline:2px solid #00e6a0;outline-offset:3px}
+
 /* Login button interaction states */
 #authBox #loginBtn{
   background:#26334b;
@@ -1936,11 +1941,11 @@ document.querySelectorAll("#malekAIBox [data-ai-prompt]").forEach(button => {
   script.innerHTML=JSON.stringify({
     symbols:[
       {proName:"OANDA:XAUUSD",title:"الذهب"},
-      {proName:"NASDAQ:NDX",title:"NASDAQ 100"},
+      {proName:"CAPITALCOM:NAS100",title:"NASDAQ 100"},
       {proName:"TVC:DXY",title:"مؤشر الدولار"},
       {proName:"OANDA:XAGUSD",title:"الفضة"},
       {proName:"FX:EURUSD",title:"EUR/USD"},
-      {proName:"NYMEX:CL1!",title:"النفط WTI"}
+      {proName:"TVC:USOIL",title:"النفط WTI"}
     ],
     showSymbolLogo:true,
     colorTheme:"dark",
