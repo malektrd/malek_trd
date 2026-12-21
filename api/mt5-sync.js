@@ -7,6 +7,11 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const contentLength = Number(req.headers["content-length"] || 0);
+  if (contentLength > 100_000) {
+    return res.status(413).json({ error: "Request is too large" });
+  }
+
   const SUPABASE_URL =
     process.env.NEXT_PUBLIC_SUPABASE_URL;
 
@@ -37,7 +42,8 @@ module.exports = async function handler(req, res) {
         headers: {
           apikey: SUPABASE_KEY,
           Authorization: `Bearer ${accessToken}`
-        }
+        },
+        signal: AbortSignal.timeout(8000)
       }
     );
 
@@ -75,6 +81,7 @@ module.exports = async function handler(req, res) {
       !validUUID.test(account_id) ||
       typeof symbol !== "string" ||
       !symbol.trim() ||
+      symbol.trim().length > 32 ||
       !["buy", "sell"].includes(
         String(direction).toLowerCase()
       ) ||
@@ -123,14 +130,13 @@ module.exports = async function handler(req, res) {
           "Content-Type": "application/json",
           Prefer: "return=representation"
         },
-        body: JSON.stringify(trade)
+        body: JSON.stringify(trade),
+        signal: AbortSignal.timeout(8000)
       }
     );
 
     if (!insertResponse.ok) {
-      const details = await insertResponse.text();
-
-      console.error("MT5 trade insert failed:", details);
+      console.error("MT5 trade insert failed:", insertResponse.status);
       return res.status(400).json({
         error: "تعذر حفظ الصفقة. تحقق من ملكية الحساب والبيانات ثم حاول مجدداً."
       });
@@ -144,8 +150,10 @@ module.exports = async function handler(req, res) {
     });
 
   } catch (error) {
-    return res.status(500).json({
-      error: "Internal server error"
+    const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+    console.error("MT5 sync request failed:", error?.name || "UnknownError");
+    return res.status(timedOut ? 504 : 500).json({
+      error: timedOut ? "The request timed out. Please try again." : "Internal server error"
     });
   }
 };
