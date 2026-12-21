@@ -439,6 +439,7 @@ body{padding-bottom:58px}
  #malekAIMessages{min-height:220px;padding:8px 12px 12px}
 }
 
+#malekAIBox .ai-profile{flex:0 0 150px;height:150px;min-height:150px}#malekAIBox .ai-profile:before{width:138px;height:138px}#malekAIBox .ai-avatar{width:128px;height:138px;object-fit:contain;object-position:center;border-radius:22px;background:rgba(3,18,25,.35)}#malekAIBox .ai-compose{gap:9px}#malekAIBox .ai-attach-btn{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:1px solid #087e70;border-radius:50%;color:#00e6b0;background:#073a39;font-size:25px;cursor:pointer}#malekAIBox .ai-attach-btn:hover{background:#07564c;border-color:#00e6a0}#malekAIBox .ai-file-name{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9ed9cb;font-size:11px}.password-field{position:relative;width:100%;display:flex;align-items:center}.password-field #password{width:100%;padding-left:52px!important}#togglePassword{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:36px;height:34px;padding:0!important;border:1px solid #28515b!important;border-radius:9px!important;background:#0b2029!important;color:#00d6a0!important;box-shadow:none!important}@media(max-width:700px){#malekAIBox .ai-profile{flex-basis:125px;height:125px;min-height:125px}#malekAIBox .ai-profile:before{width:116px;height:116px}#malekAIBox .ai-avatar{width:108px;height:116px}}
 </style>
 
 </head>
@@ -468,7 +469,7 @@ body{padding-bottom:58px}
  <h2 id="loginTitle">مرحباً بك في MALEK TRD</h2>
  <p style="color:#aab5ca">منصة ذكاء وتحليل التداول — إحدى منتجات JAMACO</p>
  <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
- <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+ <div class="password-field"><input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button id="togglePassword" type="button" aria-label="إظهار كلمة المرور" aria-pressed="false">◎</button></div>
  <button id="loginBtn" class="secondary">تسجيل الدخول</button>
  <button id="signupBtn">إنشاء حساب</button>
  <div id="message" class="message"></div>
@@ -1934,6 +1935,9 @@ db.auth.onAuthStateChange((event)=>{
   </div>
 
   <div class="ai-compose">
+    <label class="ai-attach-btn" for="malekAIFile" title="إرفاق ملف" aria-label="إرفاق ملف">＋</label>
+    <input id="malekAIFile" type="file" accept="image/*,.pdf,.txt,.csv" hidden>
+    <span id="malekAIFileName" class="ai-file-name"></span>
     <input id="malekAIInput" type="text" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك">
     <button id="malekAISend" type="button" aria-label="إرسال">➤</button>
   </div>
@@ -1974,6 +1978,9 @@ malekAIToggle.addEventListener("click", () => {
 });
 document.getElementById("malekAIClose").addEventListener("click", closeMalekAI);
 
+const malekAIFile=document.getElementById("malekAIFile");let malekAIAttachment=null;
+malekAIFile.addEventListener("change",()=>{const file=malekAIFile.files?.[0]||null;if(!file){malekAIAttachment=null;document.getElementById("malekAIFileName").textContent="";return;}const allowed=["image/jpeg","image/png","image/webp","image/gif","application/pdf","text/plain","text/csv"];if(!allowed.includes(file.type)){malekAIFile.value="";malekAIAttachment=null;alert("نوع الملف غير مدعوم. أرفق صورة أو PDF أو TXT أو CSV.");return;}if(file.size>3*1024*1024){malekAIFile.value="";malekAIAttachment=null;alert("الحد الأقصى لحجم الملف 3 ميغابايت.");return;}malekAIAttachment=file;document.getElementById("malekAIFileName").textContent=file.name;});
+document.getElementById("togglePassword").addEventListener("click",()=>{const field=document.getElementById("password"),button=document.getElementById("togglePassword");const visible=field.type==="password";field.type=visible?"text":"password";button.setAttribute("aria-pressed",String(visible));button.setAttribute("aria-label",visible?"إخفاء كلمة المرور":"إظهار كلمة المرور");button.textContent=visible?"◉":"◎";});
 function appendAIMessage(text, className) {
   const node = document.createElement("div");
   node.className = className;
@@ -1985,7 +1992,7 @@ function appendAIMessage(text, className) {
 
 async function sendMalekAIMessage(prefilledMessage) {
   const message = String(prefilledMessage || malekAIInput.value).trim();
-  if (!message || malekAISend.disabled) return;
+  if ((!message && !malekAIAttachment) || malekAISend.disabled) return;
   if (message.length > 4000) {
     appendAIMessage("الرسالة طويلة جداً. اختصرها إلى 4000 حرف أو أقل.", "ai-assistant-message");
     return;
@@ -1995,7 +2002,7 @@ async function sendMalekAIMessage(prefilledMessage) {
   malekAISend.disabled = true;
   document.querySelectorAll("#malekAIBox [data-ai-prompt]").forEach(button => button.disabled = true);
 
-  appendAIMessage(message, "ai-user-message");
+  appendAIMessage(message + (malekAIAttachment ? "\\n📎 " + malekAIAttachment.name : ""), "ai-user-message");
   const loading = appendAIMessage("أراجع سؤالك وأجهّز الرد...", "ai-assistant-message ai-loading");
   setMalekAIState("is-thinking", "أفكر في سؤالك...");
 
@@ -2009,7 +2016,7 @@ async function sendMalekAIMessage(prefilledMessage) {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + data.session.access_token
       },
-      body: JSON.stringify({ message })
+      body: JSON.stringify({ message, attachment: malekAIAttachment ? await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:malekAIAttachment.name,mimeType:malekAIAttachment.type,data:String(reader.result).split(",")[1]});reader.onerror=()=>reject(new Error("تعذرت قراءة الملف المرفق."));reader.readAsDataURL(malekAIAttachment);}) : null })
     });
 
     let result = {};
@@ -2017,7 +2024,7 @@ async function sendMalekAIMessage(prefilledMessage) {
     if (!response.ok) throw new Error(result.error || "تعذر الاتصال بالخدمة.");
     if (!result.answer) throw new Error("وصل رد غير مكتمل من المساعد. حاول مرة أخرى.");
 
-    loading.textContent = result.answer;
+    malekAIAttachment=null;malekAIFile.value="";document.getElementById("malekAIFileName").textContent="";\n    loading.textContent = result.answer;
     loading.classList.remove("ai-loading");
     setMalekAIState("is-speaking", "اكتمل الرد • جاهز لسؤالك التالي");
     window.setTimeout(() => malekAIBox.classList.remove("is-speaking"), 1200);
