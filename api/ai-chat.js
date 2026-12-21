@@ -55,22 +55,38 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Validate message
-    const message =
-      typeof req.body?.message === "string"
-        ? req.body.message.trim()
-        : "";
+    // Validate message and optional attachment
+    const attachment = req.body?.attachment && typeof req.body.attachment === "object"
+      ? req.body.attachment
+      : null;
+    const message = typeof req.body?.message === "string"
+      ? req.body.message.trim()
+      : "";
 
-    if (!message) {
-      return res.status(400).json({
-        error: "Please enter a message"
-      });
+    if (!message && !attachment) {
+      return res.status(400).json({ error: "Please enter a message or attach a file" });
+    }
+    if (message.length > 4000) {
+      return res.status(400).json({ error: "Message is too long" });
     }
 
-    if (message.length > 4000) {
-      return res.status(400).json({
-        error: "Message is too long"
+    const parts = [];
+    if (message) parts.push({ text: message });
+    if (attachment) {
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf", "text/plain", "text/csv"];
+      if (!allowedTypes.includes(attachment.mimeType) ||
+          typeof attachment.data !== "string" ||
+          attachment.data.length > 4_200_000 ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(attachment.data)) {
+        return res.status(400).json({ error: "Unsupported or oversized attachment. Use an image, PDF, TXT or CSV up to 3 MB." });
+      }
+      parts.push({
+        inline_data: {
+          mime_type: attachment.mimeType,
+          data: attachment.data
+        }
       });
+      if (!message) parts.unshift({ text: "Please inspect the attached file and explain its relevant contents." });
     }
 
     // Google Gemini API
