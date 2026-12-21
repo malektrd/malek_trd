@@ -1,11 +1,16 @@
 // Performance calculations
+function getClosedTrades(){
+ return trades.filter(trade=>Boolean(trade.closed_at || trade.exit_price != null));
+}
+
 function updateDashboard(){
- const total=trades.reduce(
+ const closedTrades=getClosedTrades();
+ const total=closedTrades.reduce(
   (sum,t)=>sum+Number(t.profit_loss||0),0
  );
 
- const winners=trades.filter(t=>Number(t.profit_loss)>0);
- const losers=trades.filter(t=>Number(t.profit_loss)<0);
+ const winners=closedTrades.filter(t=>Number(t.profit_loss)>0);
+ const losers=closedTrades.filter(t=>Number(t.profit_loss)<0);
 
  const losses=Math.abs(losers.reduce(
   (sum,t)=>sum+Number(t.profit_loss),0
@@ -15,15 +20,15 @@ function updateDashboard(){
   (sum,t)=>sum+Number(t.profit_loss),0
  );
 
- const rate=trades.length?
-  winners.length/trades.length*100:0;
+ const rate=closedTrades.length?
+  winners.length/closedTrades.length*100:0;
 
  const factor=losses===0?
   (gains>0?"∞":"0"):(gains/losses).toFixed(2);
 
  $("totalProfit").textContent=total.toFixed(2);
  $("winRate").textContent=rate.toFixed(1)+"%";
- $("totalTrades").textContent=trades.length;
+ $("totalTrades").textContent=closedTrades.length;
  $("profitFactor").textContent=factor;
 
  renderAnalyticsCharts();
@@ -49,7 +54,8 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
     prevOutcome.destroy();
   }
 
-  const sortedTrades = [...trades].sort((a, b) => {
+  const closedTrades = getClosedTrades();
+  const sortedTrades = [...closedTrades].sort((a, b) => {
     const da = new Date(a.closed_at || a.created_at || 0).getTime();
     const dbTime = new Date(b.closed_at || b.created_at || 0).getTime();
     return da - dbTime;
@@ -79,9 +85,9 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
       })
     : ["البداية"];
 
-  const winners = trades.filter(t => Number(t.profit_loss) > 0).length;
-  const losers = trades.filter(t => Number(t.profit_loss) < 0).length;
-  const breakeven = trades.filter(t => Number(t.profit_loss) === 0).length;
+  const winners = closedTrades.filter(t => Number(t.profit_loss) > 0).length;
+  const losers = closedTrades.filter(t => Number(t.profit_loss) < 0).length;
+  const breakeven = closedTrades.filter(t => Number(t.profit_loss) === 0).length;
   const hasAnyOutcome = (winners + losers + breakeven) > 0;
 
   const ctx = equityCanvas.getContext("2d");
@@ -206,8 +212,9 @@ function renderDetailedAnalytics() {
 }
 
 function calculateAnalytics(){
- const winners=trades.filter(t=>Number(t.profit_loss)>0);
- const losers=trades.filter(t=>Number(t.profit_loss)<0);
+ const closedTrades=getClosedTrades();
+ const winners=closedTrades.filter(t=>Number(t.profit_loss)>0);
+ const losers=closedTrades.filter(t=>Number(t.profit_loss)<0);
 
  const averageWin=winners.length?
   winners.reduce((s,t)=>s+Number(t.profit_loss),0)/winners.length:0;
@@ -222,9 +229,9 @@ function calculateAnalytics(){
 
  renderDetailedAnalytics();
  $("analyticsSummary").textContent=
-  "إجمالي الصفقات: "+trades.length+
+  "إجمالي الصفقات المغلقة: "+closedTrades.length+
   " | الرابحة: "+winners.length+
   " | الخاسرة: "+losers.length+
   " | صافي النتيجة: "+
-  trades.reduce((s,t)=>s+Number(t.profit_loss||0),0).toFixed(2);
+  closedTrades.reduce((s,t)=>s+Number(t.profit_loss||0),0).toFixed(2);
 }
