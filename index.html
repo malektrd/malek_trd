@@ -485,6 +485,72 @@ body{padding-bottom:58px}
   outline-offset:2px;
 }
 
+
+/* Compact MALEK AI launcher and reliably visible portrait */
+#malekAIToggle{
+  width:158px!important;
+  min-width:158px!important;
+  max-width:158px!important;
+  min-height:58px!important;
+  height:58px!important;
+  box-sizing:border-box!important;
+  gap:8px!important;
+  padding:6px 9px!important;
+  border-radius:32px!important;
+}
+#malekAIToggle .ai-toggle-avatar{
+  display:block!important;
+  flex:0 0 34px!important;
+  width:34px!important;
+  min-width:34px!important;
+  height:34px!important;
+  object-fit:cover!important;
+  object-position:center 18%!important;
+}
+#malekAIToggle .ai-toggle-label strong{font-size:12px!important}
+#malekAIToggle .ai-toggle-label small{font-size:9px!important}
+#malekAIBox .ai-profile{
+  display:flex!important;
+  flex:0 0 132px!important;
+  height:132px!important;
+  min-height:132px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+}
+#malekAIBox .ai-profile:before{
+  width:116px!important;
+  height:116px!important;
+}
+#malekAIBox .ai-avatar{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  flex:none!important;
+  width:108px!important;
+  height:118px!important;
+  max-width:none!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  border-radius:22px!important;
+}
+@media(max-width:520px){
+  #malekAIToggle{
+    width:148px!important;
+    min-width:148px!important;
+    max-width:148px!important;
+    height:54px!important;
+    min-height:54px!important;
+    padding:5px 8px!important;
+  }
+  #malekAIToggle .ai-toggle-avatar{
+    width:32px!important;height:32px!important;flex-basis:32px!important;min-width:32px!important;
+  }
+  #malekAIBox .ai-profile{flex-basis:116px!important;height:116px!important;min-height:116px!important}
+  #malekAIBox .ai-profile:before{width:102px!important;height:102px!important}
+  #malekAIBox .ai-avatar{width:94px!important;height:104px!important}
+}
+
 </style>
 
 </head>
