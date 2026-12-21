@@ -130,9 +130,9 @@ module.exports = async function handler(req, res) {
     if (!insertResponse.ok) {
       const details = await insertResponse.text();
 
+      console.error("MT5 trade insert failed:", details);
       return res.status(400).json({
-        error: "Trade could not be saved",
-        details
+        error: "تعذر حفظ الصفقة. تحقق من ملكية الحساب والبيانات ثم حاول مجدداً."
       });
     }
 
