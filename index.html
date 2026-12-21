@@ -1831,8 +1831,8 @@ function appendAIMessage(text, className) {
 async function sendMalekAIMessage(prefilledMessage) {
   const message = String(prefilledMessage || malekAIInput.value).trim();
   if (!message || malekAISend.disabled) return;
-  if (message.length > 6000) {
-    appendAIMessage("الرسالة طويلة جداً. اختصرها إلى 6000 حرف أو أقل.", "ai-assistant-message");
+  if (message.length > 4000) {
+    appendAIMessage("الرسالة طويلة جداً. اختصرها إلى 4000 حرف أو أقل.", "ai-assistant-message");
     return;
   }
 
