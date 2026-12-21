@@ -359,6 +359,7 @@ async function openTradeForm(existingTrade=null){
   syncTradeStatusFields();
 
   if(existingTrade){
+    form.elements.direction.value=existingTrade.direction==="sell" ? "Sell" : "Buy";
     const opened=existingTrade.opened_at ? new Date(existingTrade.opened_at) : null;
     form.elements.opened_at.value=opened && !Number.isNaN(opened.getTime())
       ? formatRiyadhDateTime(opened)
