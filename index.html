@@ -440,6 +440,51 @@ body{padding-bottom:58px}
 }
 
 #malekAIBox .ai-profile{flex:0 0 150px;height:150px;min-height:150px}#malekAIBox .ai-profile:before{width:138px;height:138px}#malekAIBox .ai-avatar{width:128px;height:138px;object-fit:contain;object-position:center;border-radius:22px;background:rgba(3,18,25,.35)}#malekAIBox .ai-compose{gap:9px}#malekAIBox .ai-attach-btn{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border:1px solid #087e70;border-radius:50%;color:#00e6b0;background:#073a39;font-size:25px;cursor:pointer}#malekAIBox .ai-attach-btn:hover{background:#07564c;border-color:#00e6a0}#malekAIBox .ai-file-name{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9ed9cb;font-size:11px}.password-field{position:relative;width:100%;display:flex;align-items:center}.password-field #password{width:100%;padding-left:52px!important}#togglePassword{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:36px;height:34px;padding:0!important;border:1px solid #28515b!important;border-radius:9px!important;background:#0b2029!important;color:#00d6a0!important;box-shadow:none!important}@media(max-width:700px){#malekAIBox .ai-profile{flex-basis:125px;height:125px;min-height:125px}#malekAIBox .ai-profile:before{width:116px;height:116px}#malekAIBox .ai-avatar{width:108px;height:116px}}
+
+/* Fix password visibility control: override global auth button width */
+#authBox .password-field{
+  position:relative;
+  display:block;
+  width:100%;
+  margin:0;
+}
+#authBox .password-field #password{
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  padding-left:58px!important;
+}
+#authBox #togglePassword{
+  position:absolute!important;
+  left:9px!important;
+  right:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  display:grid!important;
+  place-items:center!important;
+  width:38px!important;
+  min-width:38px!important;
+  max-width:38px!important;
+  height:36px!important;
+  min-height:36px!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1!important;
+  z-index:2;
+  border:1px solid #28515b!important;
+  border-radius:9px!important;
+  background:#0b2029!important;
+  color:#00d6a0!important;
+  box-shadow:none!important;
+}
+#authBox #togglePassword:hover,
+#authBox #togglePassword:focus-visible{
+  background:#103a3b!important;
+  border-color:#00d6a0!important;
+  outline:2px solid rgba(0,214,160,.2);
+  outline-offset:2px;
+}
+
 </style>
 
 </head>
