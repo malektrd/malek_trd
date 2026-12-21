@@ -562,6 +562,35 @@ body{padding-bottom:58px}
 #malekAIBox .ai-profile .ai-avatar{display:block!important;visibility:visible!important;opacity:1!important;width:104px!important;height:116px!important;max-width:none!important;object-fit:contain!important;object-position:center!important;border-radius:22px!important}
 @media(max-width:700px){#malekAIToggle{padding:5px 9px 5px 6px!important}#malekAIToggle .ai-toggle-avatar{width:30px!important;height:30px!important;flex-basis:30px!important}#malekAIBox .ai-profile{flex-basis:112px!important;height:112px!important;min-height:112px!important}#malekAIBox .ai-profile:before{width:104px!important;height:104px!important}#malekAIBox .ai-profile .ai-avatar{width:94px!important;height:104px!important}}
 
+
+/* Definitive assistant layout: portrait in header, compact launcher */
+#malekAIToggle{
+ width:148px!important;min-width:148px!important;max-width:148px!important;
+ height:50px!important;min-height:50px!important;max-height:50px!important;
+ box-sizing:border-box!important;padding:5px 9px!important;gap:8px!important;
+ border-radius:28px!important;overflow:hidden!important;
+}
+#malekAIToggle .ai-toggle-avatar{
+ width:32px!important;height:32px!important;min-width:32px!important;
+ flex:0 0 32px!important;object-fit:cover!important;
+}
+#malekAIToggle .ai-toggle-label strong{font-size:11px!important}
+#malekAIToggle .ai-toggle-label small{font-size:9px!important}
+#malekAIBox .ai-head{flex:0 0 68px!important;height:68px!important;min-height:68px!important}
+#malekAIBox .ai-brand{display:flex!important;align-items:center!important;gap:10px!important}
+#malekAIBox .ai-head-avatar{
+ display:block!important;width:48px!important;height:48px!important;
+ flex:0 0 48px!important;object-fit:cover!important;object-position:center 20%!important;
+ border-radius:50%!important;border:2px solid #00d6a0!important;
+ box-shadow:0 0 14px rgba(0,214,160,.25)!important;
+}
+#malekAIBox .ai-profile{display:none!important}
+@media(max-width:520px){
+ #malekAIToggle{width:138px!important;min-width:138px!important;max-width:138px!important;height:46px!important;min-height:46px!important}
+ #malekAIToggle .ai-toggle-avatar{width:30px!important;height:30px!important;min-width:30px!important;flex-basis:30px!important}
+ #malekAIBox .ai-head-avatar{width:42px!important;height:42px!important;flex-basis:42px!important}
+}
+
 </style>
 
 </head>
@@ -1970,7 +1999,24 @@ function renderAnalyticsCharts() {
   });
 }
 
-function renderDetailedAnalytics() {
+function renderDetailedAnaly<script>
+(function(){
+ const placeAvatar=()=>{
+  const box=document.getElementById("malekAIBox");
+  const source=box?.querySelector(".ai-profile .ai-avatar");
+  const brand=box?.querySelector(".ai-brand");
+  if(!source||!brand||brand.querySelector(".ai-head-avatar"))return;
+  const avatar=document.createElement("img");
+  avatar.className="ai-head-avatar";
+  avatar.src=source.currentSrc||source.src;
+  avatar.alt="صورة مالك";
+  brand.insertBefore(avatar,brand.firstChild);
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",placeAvatar,{once:true});
+ else placeAvatar();
+})();
+</script>
+tics() {
   requestAnimationFrame(() => {
     const res = buildChartsForPair(
       "analyticsEquityChart",
