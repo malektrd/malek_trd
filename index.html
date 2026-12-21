@@ -2024,7 +2024,8 @@ async function sendMalekAIMessage(prefilledMessage) {
     if (!response.ok) throw new Error(result.error || "تعذر الاتصال بالخدمة.");
     if (!result.answer) throw new Error("وصل رد غير مكتمل من المساعد. حاول مرة أخرى.");
 
-    malekAIAttachment=null;malekAIFile.value="";document.getElementById("malekAIFileName").textContent="";\n    loading.textContent = result.answer;
+    malekAIAttachment=null;malekAIFile.value="";document.getElementById("malekAIFileName").textContent="";
+    loading.textContent = result.answer;
     loading.classList.remove("ai-loading");
     setMalekAIState("is-speaking", "اكتمل الرد • جاهز لسؤالك التالي");
     window.setTimeout(() => malekAIBox.classList.remove("is-speaking"), 1200);
