@@ -173,7 +173,7 @@ Your role:
     const geminiData = await geminiResponse.json();
     const answer = (geminiData.candidates?.[0]?.content?.parts || [])
       .map(part => part.text || "")
-      .join("\\n")
+      .join("\n")
       .trim();
 
     if (!answer) {
