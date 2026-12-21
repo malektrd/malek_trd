@@ -1152,8 +1152,13 @@ async function openTradeForm(existingTrade=null){
         </div>
 
         <div>
-          <label>تاريخ ووقت الدخول</label>
-          <input name="opened_at" type="datetime-local">
+          <label>تاريخ ووقت الدخول (توقيت الرياض)</label>
+          <input name="opened_at" type="datetime-local" required>
+        </div>
+
+        <div>
+          <label>يوم الأسبوع</label>
+          <input id="tradeWeekday" type="text" readonly aria-readonly="true" placeholder="يُحدد تلقائياً">
         </div>
 
         <div>
@@ -1311,14 +1316,42 @@ async function openTradeForm(existingTrade=null){
   if(existingTrade?.account_id) selector.value=existingTrade.account_id;
   const setSelect=(name,value)=>{ if(value) form.elements[name].value=value; };
   const form=$("tradeEntry");
+  const formatRiyadhDateTime=(date)=>{
+    const parts=new Intl.DateTimeFormat("en-GB",{
+      timeZone:"Asia/Riyadh",
+      year:"numeric",month:"2-digit",day:"2-digit",
+      hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+    }).formatToParts(date);
+    const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+    return `${values.year}-${values.month}-${values.day}T${values.hour}:${values.minute}`;
+  };
+
+  const updateTradeWeekday=()=>{
+    const dateValue=String(form.elements.opened_at.value||"").split("T")[0];
+    if(!dateValue){
+      $("tradeWeekday").value="";
+      return;
+    }
+    const [year,month,day]=dateValue.split("-").map(Number);
+    const date=new Date(Date.UTC(year,month-1,day,12));
+    $("tradeWeekday").value=new Intl.DateTimeFormat("ar-SA",{
+      weekday:"long",timeZone:"UTC"
+    }).format(date);
+  };
+
   if(existingTrade){
     const opened=existingTrade.opened_at ? new Date(existingTrade.opened_at) : null;
-    if(opened && !Number.isNaN(opened.getTime())){
-      const local=new Date(opened.getTime()-opened.getTimezoneOffset()*60000);
-      form.elements.opened_at.value=local.toISOString().slice(0,16);
-    }
+    form.elements.opened_at.value=opened && !Number.isNaN(opened.getTime())
+      ? formatRiyadhDateTime(opened)
+      : formatRiyadhDateTime(new Date());
     ["setup_type","liquidity_type","trading_session","plan_adherence","emotional_state"].forEach(name=>setSelect(name,existingTrade[name]));
+  } else {
+    form.elements.opened_at.value=formatRiyadhDateTime(new Date());
   }
+
+  updateTradeWeekday();
+  form.elements.opened_at.addEventListener("input",updateTradeWeekday);
+  form.elements.opened_at.addEventListener("change",updateTradeWeekday);
 
   $("cancelTrade").onclick=()=>panel.remove();
 
@@ -1337,7 +1370,9 @@ async function openTradeForm(existingTrade=null){
 
     let openedAt;
     try {
-      openedAt=openedValue ? new Date(openedValue).toISOString() : (existingTrade?.opened_at||new Date().toISOString());
+      // datetime-local has no timezone; interpret it explicitly as Riyadh time (+03:00).
+      openedAt=openedValue ? new Date(`${openedValue}:00+03:00`).toISOString() : (existingTrade?.opened_at||new Date().toISOString());
+      if(!openedAt || Number.isNaN(new Date(openedAt).getTime())) throw new Error("invalid date");
     } catch (_) {
       $("tradeMessage").textContent="تاريخ الدخول غير صالح.";
       return;
