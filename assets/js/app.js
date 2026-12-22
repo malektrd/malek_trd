@@ -176,7 +176,7 @@ function translate(){
  applyPublicLanguage(currentLanguage);
  document.documentElement.dir=currentLanguage==="ar"?"rtl":"ltr";
 
- $("loginTitle").textContent=t.title;
+ $("loginTitle").textContent=authMode==="signup"?(currentLanguage==="en"?"Create your MALEK TRD account":"إنشاء حساب جديد في MALEK TRD"):t.title;
  $("email").placeholder=t.email;
  $("password").placeholder=t.password;
  $("signupBtn").textContent=t.signup;
