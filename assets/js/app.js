@@ -124,7 +124,7 @@ function translate(){
  const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,notes:t.notes,journal:t.journal,profile:t.profile};
  document.querySelectorAll("aside button[data-page]").forEach(btn=>{
   const label=pageLabels[btn.dataset.page];
-  if(label) btn.querySelector(".notes-nav-label") ? btn.querySelector(".notes-nav-label").textContent=label : btn.textContent=label;
+  if(label) btn.querySelector("span") ? btn.querySelector("span").textContent=label : btn.textContent=label;
  });
 
  $("logoutBtn").textContent=t.logout;
