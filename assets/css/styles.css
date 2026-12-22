@@ -510,3 +510,43 @@ body{padding-bottom:58px}
  #malekAIBox .ai-profile:before{width:80px!important;height:80px!important}
  #malekAIBox .ai-profile .ai-avatar{width:74px!important;height:82px!important}
 }
+
+
+/* MALEK AI BOT dashboard */
+#dashboard .bot-nav-icon{display:inline-grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border:1px solid #167b60;border-radius:8px;color:#00e6a0;font-size:19px;background:#07352d}
+#dashboard aside button.bot-nav.active .bot-nav-icon{background:#00d99a;color:#042019}
+#dashboard .bot-page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px;padding:24px;border:1px solid #17434a;border-radius:18px;background:linear-gradient(120deg,#0b252e,#06151e)}
+#dashboard .bot-eyebrow{color:#00e6a0;font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:8px}
+#dashboard .bot-page-heading h2{margin:0 0 8px;font-size:26px}
+#dashboard .bot-page-heading p,#dashboard .bot-section-title p{margin:0;color:#a9bdc8;font-size:13px;line-height:1.7}
+#dashboard .bot-connection-pill{display:inline-flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #725d2b;border-radius:30px;background:#352b12;color:#f4d27b;font-size:12px;white-space:nowrap}
+#dashboard .bot-connection-pill i{width:8px;height:8px;border-radius:50%;background:#e5b84b;box-shadow:0 0 12px #e5b84b88}
+#dashboard .bot-notice{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;margin-bottom:18px;border:1px solid #725d2b;border-radius:14px;background:#211d12;color:#f4d27b;line-height:1.8}
+#dashboard .bot-notice strong{white-space:nowrap}
+#dashboard .bot-notice span{color:#d8c99d;font-size:13px}
+#dashboard .bot-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+#dashboard .bot-status-card{position:relative;display:flex;flex-direction:column;gap:9px;min-height:145px;padding:19px;border:1px solid #19404a;border-radius:16px;background:linear-gradient(145deg,#0a202a,#06141d)}
+#dashboard .bot-status-icon{color:#00e6a0;font-size:22px}
+#dashboard .bot-status-card small{color:#a9bdc8}
+#dashboard .bot-status-card strong{font-size:14px;color:#f3f8f8}
+#dashboard .bot-status-card em{font-style:normal;font-size:11px;color:#7e9ba5}
+#dashboard .bot-main-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+#dashboard .bot-section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+#dashboard .bot-section-title h3{margin:0 0 6px;font-size:17px}
+#dashboard .bot-lock,#dashboard .bot-empty-tag{padding:6px 10px;border:1px solid #31505a;border-radius:30px;color:#a9bdc8;font-size:11px;white-space:nowrap}
+#dashboard .bot-actions{display:flex;gap:10px;flex-wrap:wrap}
+#dashboard .bot-actions button{min-width:135px}
+#dashboard .bot-actions .bot-stop{background:#342027!important;color:#e9a4a4!important;border:1px solid #70414a;box-shadow:none!important}
+#dashboard .bot-actions button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6);transform:none!important}
+#dashboard .bot-safe-note{margin:16px 0 0;color:#d9c58b;font-size:12px;line-height:1.8}
+#dashboard .bot-config-list{display:grid;gap:0}
+#dashboard .bot-config-list div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #183640;font-size:13px}
+#dashboard .bot-config-list div:last-child{border:0}
+#dashboard .bot-config-list span{color:#a9bdc8}
+#dashboard .bot-config-list b{color:#eaf8f4;text-align:left}
+#dashboard .bot-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:150px;color:#00e6a0;text-align:center}
+#dashboard .bot-empty-state strong{color:#eaf8f4;font-size:15px}
+#dashboard .bot-empty-state span{max-width:430px;color:#8fa8b2;font-size:12px;line-height:1.8}
+@media(max-width:950px){#dashboard .bot-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#dashboard .bot-main-grid{grid-template-columns:1fr}#dashboard .bot-page-heading{padding:18px}#dashboard .bot-notice{display:block}#dashboard .bot-notice strong{display:block;margin-bottom:5px}}
+@media(max-width:450px){#dashboard .bot-status-grid{grid-template-columns:1fr 1fr}#dashboard .bot-status-card{padding:14px;min-height:135px}#dashboard .bot-status-card strong{font-size:12px}#dashboard .bot-config-list div{font-size:12px}}
