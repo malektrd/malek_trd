@@ -12,6 +12,26 @@ const db=window.supabase.createClient(
 const $=id=>document.getElementById(id);
 
 let currentLanguage=(function(){try{return localStorage.getItem("malektrd-language")==="en"?"en":"ar"}catch(_){return "ar"}})();
+let currentTheme=(function(){try{return localStorage.getItem("malektrd-theme")==="light"?"light":"dark"}catch(_){return "dark"}})();
+function applyTheme(theme){
+ currentTheme=theme==="light"?"light":"dark";
+ document.documentElement.dataset.theme=currentTheme;
+ try{localStorage.setItem("malektrd-theme",currentTheme)}catch(_){}
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute("content",currentTheme==="light"?"#edf4f5":"#07131a");
+ const button=$("themeToggle");
+ if(button){
+  const light=currentTheme==="light";
+  const label=currentLanguage==="en"?(light?"Dark theme":"Light theme"):(light?"المظهر الداكن":"المظهر الفاتح");
+  const icon=button.querySelector(".theme-toggle-icon");
+  const text=button.querySelector(".theme-toggle-label");
+  if(icon)icon.textContent=light?"☾":"☼";
+  if(text)text.textContent=label;
+  button.setAttribute("aria-label",label);
+  button.setAttribute("aria-pressed",String(light));
+ }
+}
+
 let trades=[];
 let accounts=[];
 let currentPage="home";
@@ -198,6 +218,9 @@ function translate(){
  if($("welcome")&&publicCopy[currentLanguage].pageTitles[currentPage])$("welcome").textContent=publicCopy[currentLanguage].pageTitles[currentPage];
  document.dispatchEvent(new CustomEvent("app-language-change",{detail:{language:currentLanguage}}));
 }
+
+$("themeToggle")?.addEventListener("click",()=>applyTheme(currentTheme==="dark"?"light":"dark"));
+applyTheme(currentTheme);
 
 $("languageBtn").onclick=()=>{
  currentLanguage=currentLanguage==="ar"?"en":"ar";
