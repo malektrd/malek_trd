@@ -738,3 +738,107 @@ body{padding-bottom:58px}
  #dashboard .profile-hero-card{flex-wrap:wrap}
  #dashboard .profile-account-status{margin-inline-start:auto}
 }
+
+
+/* 2026 landing refresh — compact, readable and mobile-first */
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{overflow-x:hidden}
+.site-header{min-height:76px;gap:clamp(10px,2vw,24px);padding-inline:clamp(16px,4vw,56px)}
+.site-nav{gap:clamp(10px,1.4vw,20px)}
+.site-nav a{white-space:nowrap;font-weight:600}
+.header-actions{flex:0 0 auto}
+.header-actions button{min-height:42px;font-size:13px}
+.landing{width:min(100%,1240px);padding-inline:clamp(16px,3vw,34px)}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(24px,4vw,56px);padding-block:clamp(28px,5vw,64px) 34px}
+.hero-copy{max-width:610px}
+.hero h1{letter-spacing:-1.2px}
+.hero h2{font-size:clamp(19px,2vw,25px);line-height:1.45;margin:14px 0;color:#e5f1f1}
+.hero p{max-width:560px;margin:12px 0 0;line-height:1.9}
+.hero-art{height:clamp(270px,31vw,370px);border-radius:24px}
+.hero-symbol{font-size:clamp(100px,13vw,160px)}
+.hero-actions a,.hero-actions button{min-height:50px}
+.market-strip{gap:10px;margin:14px 0 28px}
+.market-pill{min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;font-weight:650}
+.feature-strip{margin:22px 0 46px;padding:10px}
+.feature{padding:22px 14px;min-width:0}
+.feature strong{line-height:1.5}
+.about{gap:clamp(24px,5vw,64px);margin:54px 0}
+.about-art{min-height:280px}
+.services{gap:12px}
+.service-card{min-width:0;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.service-card:hover{transform:translateY(-3px)}
+.join-banner{padding:clamp(20px,3vw,34px);margin:34px 0;border-radius:20px}
+.site-footer{max-width:1240px;margin:auto;padding:26px clamp(16px,3vw,34px)}
+#marketTicker{overflow:hidden;contain:layout paint;max-width:100vw}
+#marketTicker .tradingview-widget-container{max-width:100%;overflow:hidden}
+#marketTicker .tradingview-widget-container__widget{max-width:100%;overflow:hidden}
+#malekAIToggle{transition:transform .2s ease,box-shadow .2s ease}
+#malekAIToggle:hover{transform:translateY(-2px)}
+button:focus-visible,a:focus-visible{outline:2px solid #57edc1!important;outline-offset:3px}
+@media(max-width:900px){
+ .site-header{position:sticky;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:10px 16px}
+ .site-nav{display:none}
+ .header-actions{gap:7px}
+ .hero{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:22px}
+ .hero-visual{min-height:0}
+ .hero-art{height:clamp(210px,36vw,290px)}
+ .hero-copy{max-width:760px}
+ .hero-copy .eyebrow{font-size:12px}
+ .hero h1{font-size:clamp(38px,7vw,54px)}
+ .market-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .feature-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .feature:nth-child(2){border-left:0}
+ .feature:nth-child(-n+2){border-bottom:1px solid #183541}
+ .services{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .site-header{min-height:68px;padding:9px 12px}
+ .brand{font-size:16px;gap:7px}
+ .brand-mark{font-size:24px}
+ .header-actions{gap:6px}
+ .header-actions button{min-height:38px;padding:8px 10px!important;font-size:11px}
+ .landing{padding:0 14px 18px}
+ .hero{padding:18px 0 20px;gap:18px}
+ .hero-art{height:205px;border-radius:18px}
+ .floating-tag{right:12px;bottom:12px;padding:8px 11px;font-size:11px}
+ .hero h1{font-size:clamp(36px,10vw,46px);line-height:1.13;margin:9px 0}
+ .hero h2{font-size:18px;margin:10px 0}
+ .hero p{font-size:14px;line-height:1.85}
+ .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}
+ .hero-actions a,.hero-actions button{min-width:0;padding:12px 9px;font-size:12px;white-space:normal;text-align:center}
+ .market-pill{padding:11px 7px;min-height:52px;font-size:11px;gap:5px}
+ .feature-strip{margin:16px 0 34px;padding:6px}
+ .feature{padding:16px 8px}
+ .feature i{font-size:24px}
+ .feature strong{font-size:13px}
+ .feature small{font-size:11px;line-height:1.5}
+ .about{gap:18px;margin:34px 0}
+ .about-art{min-height:170px;font-size:72px}
+ .about h2,.section-heading{font-size:22px}
+ .about p{font-size:14px;line-height:1.85}
+ .services{gap:8px}
+ .service-card{padding:15px 9px;border-radius:13px}
+ .service-card h3{font-size:13px;line-height:1.5}
+ .service-card p{font-size:11px;line-height:1.65;min-height:0}
+ .stats{gap:12px;padding:13px 6px}
+ .stat strong{font-size:19px}
+ .stat small{font-size:10px;line-height:1.5}
+ .join-banner{gap:14px;margin:22px 0;padding:18px 14px}
+ .join-banner h2{font-size:19px;line-height:1.5}
+ .join-banner p{font-size:13px;line-height:1.8}
+ .join-banner button{width:100%}
+ .site-footer{gap:14px;padding:20px 12px 26px}
+ .footer-links{gap:12px 16px;font-size:12px}
+ #marketTicker .tradingview-widget-container{padding-right:88px!important}
+ #marketTicker .ticker-heading{padding-inline:6px;font-size:9px}
+}
+@media(max-width:380px){
+ .header-actions button{padding-inline:8px!important;font-size:10px}
+ .brand{font-size:14px}
+ .hero-actions{grid-template-columns:1fr}
+ .services{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .service-card,.service-card:hover,#malekAIToggle{transition:none;transform:none}
+}
