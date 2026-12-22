@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <link rel="stylesheet" href="/assets/css/styles.css">
+<link rel="stylesheet" href="/assets/css/journal.css">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -53,7 +54,8 @@
  <button data-page="accounts">حسابات التداول</button>
  <button data-page="trades">سجل الصفقات</button>
  <button data-page="analytics">تحليل الأداء</button>
-<button data-page="notes"><span class="notes-nav-mark"><svg class="notes-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h7.2L19.25 8.8v11.45A1.75 1.75 0 0 1 17.5 22h-10A1.75 1.75 0 0 1 5.75 20.25v-14.5A2 2 0 0 1 7.75 3.75Z"/><path d="M14 4v5h5M9 13h6M9 16.5h6"/></svg></span><span class="notes-nav-label">ملاحظاتي</span></button> <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+<button data-page="journal">مفكرة التداول</button>
+ <button data-page="notes"><span class="notes-nav-mark"><svg class="notes-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h7.2L19.25 8.8v11.45A1.75 1.75 0 0 1 17.5 22h-10A1.75 1.75 0 0 1 5.75 20.25v-14.5A2 2 0 0 1 7.75 3.75Z"/><path d="M14 4v5h5M9 13h6M9 16.5h6"/></svg></span><span class="notes-nav-label">ملاحظاتي</span></button> <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
 <div class="social-links">
   <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer">
     TikTok
@@ -197,6 +199,48 @@
 </section>
 
 
+<!-- Advanced Trading Journal (preview-only demo data) -->
+<section id="page-journal" class="page">
+ <div class="journal-hero">
+  <div><span class="journal-kicker">MALEK TRD / PERFORMANCE LAB</span><h2>مفكرة التداول المتقدمة</h2><p>خطّط ليومك، راجع قراراتك، وحوّل كل صفقة إلى درس قابل للقياس.</p></div>
+  <span class="journal-preview-tag">وضع المعاينة · بيانات تجريبية محلية</span>
+ </div>
+ <div class="journal-stats" id="journalStats"></div>
+ <div class="journal-tabs"><button type="button" class="journal-tab active" data-journal-tab="daily">المفكرة اليومية</button><button type="button" class="journal-tab" data-journal-tab="reviews">مراجعة الصفقات</button></div>
+ <div id="journalDaily" class="journal-workspace">
+  <form id="dailyJournalForm" class="journal-panel">
+   <div class="journal-panel-head"><div><h3>خطة ومراجعة اليوم</h3><p>سجّل نيتك قبل السوق، ثم قيّم تنفيذك بعد انتهائه.</p></div><input id="journalDate" name="journalDate" type="date" required></div>
+   <div class="journal-form-grid">
+    <label>الأسواق <input name="markets" placeholder="XAUUSD, NAS100"></label>
+    <label>انحياز السوق <select name="bias"><option value="">اختر</option><option>صاعد</option><option>هابط</option><option>محايد</option></select></label>
+    <label>الحالة النفسية قبل التداول <select name="mood"><option value="">اختر</option><option>هادئ</option><option>متحمس</option><option>متوتر</option><option>مرهق</option></select></label>
+    <label>مستوى الطاقة <select name="energy"><option value="">اختر</option><option>مرتفع</option><option>متوسط</option><option>منخفض</option></select></label>
+    <label class="journal-wide">خطة اليوم <textarea name="plan" rows="3" placeholder="ما السيناريوهات التي تنتظرها؟ وما شروط الدخول؟"></textarea></label>
+    <label class="journal-wide">قواعد لا أتجاوزها <textarea name="rules" rows="2" placeholder="مثال: لا تبريد خارج الخطة، ولا دخول دون MSS واضح..."></textarea></label>
+    <label class="journal-wide">مراجعة نهاية اليوم <textarea name="reflection" rows="3" placeholder="ماذا حدث؟ هل التزمت بالخطة؟"></textarea></label>
+    <label class="journal-wide">درس اليوم <textarea name="lesson" rows="2" placeholder="أهم درس تريد تذكره في الجلسة القادمة..."></textarea></label>
+   </div>
+   <div class="journal-form-actions"><button type="submit">حفظ في المعاينة</button><span id="dailyJournalStatus" role="status"></span></div>
+  </form>
+  <div class="journal-panel"><div class="journal-panel-head"><div><h3>أيام موثّقة</h3><p>سجلاتك التجريبية على هذا المتصفح.</p></div></div><div id="dailyJournalList" class="journal-entry-list"></div></div>
+ </div>
+ <div id="journalReviews" class="journal-workspace" hidden>
+  <form id="tradeReviewForm" class="journal-panel">
+   <div class="journal-panel-head"><div><h3>مراجعة صفقة</h3><p>بيانات الصفقة الأساسية تُقرأ من سجل الصفقات؛ هنا نوثّق جودة التنفيذ فقط.</p></div></div>
+   <div class="journal-form-grid">
+    <label class="journal-wide">الصفقة <select name="tradeId" id="journalTradeSelect" required><option value="">اختر صفقة من السجل</option></select></label>
+    <label>تقييم التنفيذ <select name="score" required><option value="">من 1 إلى 5</option><option value="1">1 — ضعيف</option><option value="2">2 — دون المتوقع</option><option value="3">3 — مقبول</option><option value="4">4 — جيد</option><option value="5">5 — ممتاز</option></select></label>
+    <label>الالتزام بالخطة <select name="adherence"><option value="">اختر</option><option>كامل</option><option>جزئي</option><option>لم ألتزم</option></select></label>
+    <label class="journal-wide">ما الذي أحسنت تنفيذه؟ <textarea name="wins" rows="2"></textarea></label>
+    <label class="journal-wide">الأخطاء أو نقاط التحسين <textarea name="mistakes" rows="2"></textarea></label>
+    <label class="journal-wide">الدرس المستفاد <textarea name="lesson" rows="2"></textarea></label>
+   </div>
+   <div class="journal-form-actions"><button type="submit">حفظ المراجعة التجريبية</button><span id="tradeReviewStatus" role="status"></span></div>
+  </form>
+  <div class="journal-panel"><div class="journal-panel-head"><div><h3>مراجعاتي</h3><p>تقييمات التنفيذ المرتبطة بالصفقات.</p></div></div><div id="tradeReviewList" class="journal-entry-list"></div></div>
+ </div>
+</section>
+
 <!-- Notes -->
 <section id="page-notes" class="page">
   <div class="top">
@@ -229,6 +273,7 @@
 <script src="/assets/js/accounts.js"></script>
 <script src="/assets/js/trades.js"></script>
 <script src="/assets/js/analytics.js"></script>
+<script src="/assets/js/journal.js"></script>
 
 
 <!-- MALEK AI — Avatar Assistant -->
