@@ -21,9 +21,78 @@ function closeMalekAI() {
   malekAIBox.style.display = "none";
   malekAIToggle.setAttribute("aria-expanded", "false");
 }
-malekAIToggle.addEventListener("click", () => {
-  if (malekAIBox.style.display === "flex") closeMalekAI();
+let malekAIDragMoved=false;
+let malekAIDragStart=null;
+let malekAIDragOrigin=null;
+const MALEK_AI_POSITION_KEY="malektrd-ai-fab-position-v1";
+
+function clampAIFab(x,y){
+  const rect=malekAIToggle.getBoundingClientRect();
+  return {
+    x:Math.max(8,Math.min(window.innerWidth-rect.width-8,x)),
+    y:Math.max(8,Math.min(window.innerHeight-rect.height-8,y))
+  };
+}
+function placeAIFab(x,y,persist=false){
+  const point=clampAIFab(x,y);
+  malekAIToggle.style.position="fixed";
+  malekAIToggle.style.left=point.x+"px";
+  malekAIToggle.style.top=point.y+"px";
+  malekAIToggle.style.right="auto";
+  malekAIToggle.style.bottom="auto";
+  if(persist){
+    try{localStorage.setItem(MALEK_AI_POSITION_KEY,JSON.stringify(point));}catch(_){}
+  }
+}
+function restoreAIFabPosition(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(MALEK_AI_POSITION_KEY)||"null");
+    if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)) placeAIFab(saved.x,saved.y);
+  }catch(_){}
+}
+restoreAIFabPosition();
+malekAIToggle.setAttribute("aria-label","فتح MALEK AI — اضغط للسحب وتغيير الموضع");
+malekAIToggle.title="اسحب الأيقونة لتغيير مكانها";
+
+malekAIToggle.addEventListener("pointerdown",event=>{
+  if(event.button!==undefined&&event.button!==0)return;
+  const rect=malekAIToggle.getBoundingClientRect();
+  malekAIDragStart={x:event.clientX,y:event.clientY};
+  malekAIDragOrigin={x:rect.left,y:rect.top};
+  malekAIDragMoved=false;
+  malekAIToggle.setPointerCapture?.(event.pointerId);
+  malekAIToggle.style.cursor="grabbing";
+});
+malekAIToggle.addEventListener("pointermove",event=>{
+  if(!malekAIDragStart||!malekAIDragOrigin)return;
+  const dx=event.clientX-malekAIDragStart.x;
+  const dy=event.clientY-malekAIDragStart.y;
+  if(Math.abs(dx)+Math.abs(dy)>5)malekAIDragMoved=true;
+  if(malekAIDragMoved){
+    event.preventDefault();
+    placeAIFab(malekAIDragOrigin.x+dx,malekAIDragOrigin.y+dy);
+  }
+});
+function finishAIFabDrag(){
+  if(malekAIDragMoved){
+    const rect=malekAIToggle.getBoundingClientRect();
+    placeAIFab(rect.left,rect.top,true);
+    window.setTimeout(()=>{malekAIDragMoved=false;},0);
+  }
+  malekAIDragStart=null;
+  malekAIDragOrigin=null;
+  malekAIToggle.style.cursor="grab";
+}
+malekAIToggle.addEventListener("pointerup",finishAIFabDrag);
+malekAIToggle.addEventListener("pointercancel",finishAIFabDrag);
+malekAIToggle.addEventListener("click",event=>{
+  if(malekAIDragMoved){event.preventDefault();event.stopImmediatePropagation();malekAIDragMoved=false;return;}
+  if(malekAIBox.style.display==="flex")closeMalekAI();
   else openMalekAI();
+});
+window.addEventListener("resize",()=>{
+  const rect=malekAIToggle.getBoundingClientRect();
+  placeAIFab(rect.left,rect.top,true);
 });
 document.getElementById("malekAIClose").addEventListener("click", closeMalekAI);
 
