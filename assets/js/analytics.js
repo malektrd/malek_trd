@@ -37,9 +37,9 @@ function updateDashboard(){
  $("lossRate").textContent=lossRate.toFixed(1)+"%";
  $("totalTrades").textContent=trades.length;
  factorEl.textContent=factor;
- factorEl.classList.toggle("positive",gains>0&&losses===0||(losses>0&&gains/losses>1));
- factorEl.classList.toggle("negative",losses>0&&gains/losses<1);
- factorEl.classList.toggle("neutral",!(gains>0&&losses===0)&&!(losses>0&&gains/losses!==1));
+ factorEl.classList.toggle("positive",gains>losses);
+ factorEl.classList.toggle("negative",gains<losses);
+ factorEl.classList.toggle("neutral",gains===losses);
 
  renderAnalyticsCharts();
 }
