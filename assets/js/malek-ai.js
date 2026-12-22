@@ -50,7 +50,7 @@ function restoreAIFabPosition(){
     if(window.innerWidth<=700){
       const rect=malekAIToggle.getBoundingClientRect();
       const x=12;
-      const y=Math.max(12,window.innerHeight-rect.height-128);
+      const y=Math.max(12,window.innerHeight-rect.height-170);
       placeAIFab(x,y,true);
       return;
     }
