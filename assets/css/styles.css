@@ -1022,3 +1022,150 @@ body{
  #tradingCalendar .calendar-month-controls{gap:7px}
  #tradingCalendar .calendar-month-controls h3{min-width:125px}
 }
+
+
+/* Strong loss-day visibility: red is reserved for negative trading days. */
+#tradingCalendar .tz-day.loss{
+ border-color:#ef5268!important;
+ background:linear-gradient(145deg,rgba(239,72,96,.27),rgba(103,25,43,.24))!important;
+ box-shadow:inset 0 0 0 1px rgba(255,104,125,.13)!important;
+}
+#tradingCalendar .tz-day.loss .tz-day-number{color:#ff8291!important}
+#tradingCalendar .tz-day.loss .tz-day-pnl{background:rgba(239,72,96,.19)!important;color:#ff8190!important}
+#tradingCalendar .tz-day.loss.is-selected{
+ background:linear-gradient(145deg,rgba(239,72,96,.36),rgba(103,25,43,.32))!important;
+ border-color:#ff6178!important;
+ outline-color:#ff6178!important;
+}
+
+/* Theme switch */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px!important;border:1px solid #245447!important;border-radius:12px!important;background:#0a2028!important;color:#00ddb0!important;font-size:12px!important;font-weight:700;white-space:nowrap;box-shadow:none!important}
+.theme-toggle-icon{font-size:17px;line-height:1}
+.theme-toggle-label{font-size:11px}
+.theme-toggle:hover{border-color:#00c99a!important;background:#10332f!important}
+.top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* Soft light theme — cool pearl surfaces with MALEK TRD emerald accents. */
+:root[data-theme="light"]{
+ color-scheme:light;
+ --bg:#edf3f4;
+ --panel:#ffffff;
+ --line:#d5e2e4;
+ --green:#009f78;
+ --muted:#60757d;
+ --gold:#bd8b22;
+}
+html[data-theme="light"],html[data-theme="light"] body{
+ background:#edf3f4!important;
+ color:#142b34!important;
+}
+html[data-theme="light"] body{background:linear-gradient(145deg,#f5f8f8 0%,#e8f0f1 100%)!important}
+html[data-theme="light"] #dashboard{color:#172e37}
+html[data-theme="light"] .site-header,
+html[data-theme="light"] #publicHeader{background:rgba(247,250,250,.96)!important;border-color:#d6e3e5!important}
+html[data-theme="light"] .brand,
+html[data-theme="light"] .site-nav a,
+html[data-theme="light"] .footer-links a{color:#1b3540!important}
+html[data-theme="light"] .brand small{color:#66818a!important}
+html[data-theme="light"] .btn-outline{color:#087e65!important;border-color:#a8cfc5!important;background:#f7fbfa!important}
+html[data-theme="light"] .btn-glow,
+html[data-theme="light"] .primary-cta{background:linear-gradient(110deg,#00bd8b,#24d7aa)!important;color:#05271f!important}
+html[data-theme="light"] .hero p,
+html[data-theme="light"] .about p{color:#526b74!important}
+html[data-theme="light"] .hero-art{background:radial-gradient(circle at 55% 45%,#c8eee3 0%,#e0f0ef 40%,#f6f9f9 78%)!important;border-color:#b7ded4!important}
+html[data-theme="light"] .floating-tag{background:#f7fbfa!important;color:#24544b!important;border-color:#b4d9ce!important}
+html[data-theme="light"] .market-pill,
+html[data-theme="light"] .feature-strip,
+html[data-theme="light"] .stat-strip,
+html[data-theme="light"] .service-card,
+html[data-theme="light"] .about-art,
+html[data-theme="light"] .join-banner{
+ background:linear-gradient(145deg,#fff,#f0f6f5)!important;
+ border-color:#d4e3e3!important;
+ color:#18343d!important;
+}
+html[data-theme="light"] .market-pill,
+html[data-theme="light"] .feature strong,
+html[data-theme="light"] .service-card h3,
+html[data-theme="light"] .join-banner h2,
+html[data-theme="light"] .about h2,
+html[data-theme="light"] .section-heading{color:#18343d!important}
+html[data-theme="light"] .feature small,
+html[data-theme="light"] .service-card p,
+html[data-theme="light"] .stats .stat small{color:#657d85!important}
+html[data-theme="light"] .site-footer{background:#e5eeee!important;border-color:#cfdfdf!important;color:#4d6870!important}
+html[data-theme="light"] #authBox,
+html[data-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .account-item,
+html[data-theme="light"] .profile-menu{
+ background:#fff!important;border-color:#d5e2e4!important;color:#19343d!important;box-shadow:0 8px 26px rgba(30,65,70,.06)
+}
+html[data-theme="light"] aside{background:#e4eeee!important;border-color:#d0dfdf!important}
+html[data-theme="light"] aside button{color:#526d75!important}
+html[data-theme="light"] aside button:hover,
+html[data-theme="light"] aside button.active{background:#d4e9e3!important;color:#008b69!important}
+html[data-theme="light"] main,
+html[data-theme="light"] .page{color:#18343d!important}
+html[data-theme="light"] #welcome,
+html[data-theme="light"] .page h2,
+html[data-theme="light"] .page h3{color:#19343d}
+html[data-theme="light"] #userEmail,
+html[data-theme="light"] #connectionLabel{color:#607780!important}
+html[data-theme="light"] input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea{
+ background:#f7fafa!important;color:#19343d!important;border-color:#cbdcde!important
+}
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder{color:#81969b!important}
+html[data-theme="light"] td,
+html[data-theme="light"] th{border-color:#dbe6e7!important;color:#28444d}
+html[data-theme="light"] th{color:#008e6c!important}
+html[data-theme="light"] #tradingCalendar.trading-calendar{
+ background:linear-gradient(155deg,#fff 0%,#f2f7f6 100%)!important;
+ border-color:#d2e1e1!important;color:#18343d!important;box-shadow:0 15px 38px rgba(40,75,78,.08)
+}
+html[data-theme="light"] #tradingCalendar .calendar-toolbar,
+html[data-theme="light"] #tradingCalendar .calendar-day-detail{background:#edf4f3!important;border-color:#d4e2e2!important}
+html[data-theme="light"] #tradingCalendar .calendar-heading h2,
+html[data-theme="light"] #tradingCalendar .calendar-month-controls h3,
+html[data-theme="light"] #tradingCalendar .calendar-detail-heading h3{color:#19343d!important}
+html[data-theme="light"] #tradingCalendar .calendar-heading p,
+html[data-theme="light"] #tradingCalendar .calendar-weekdays span,
+html[data-theme="light"] #tradingCalendar .calendar-legend,
+html[data-theme="light"] #tradingCalendar .calendar-stat span,
+html[data-theme="light"] #tradingCalendar .calendar-detail-metrics span{color:#71868c!important}
+html[data-theme="light"] #tradingCalendar .calendar-stat,
+html[data-theme="light"] #tradingCalendar .calendar-detail-metrics>div,
+html[data-theme="light"] #tradingCalendar .tz-trade-row{
+ background:#f7fafa!important;border-color:#d9e5e5!important
+}
+html[data-theme="light"] #tradingCalendar .calendar-stat strong,
+html[data-theme="light"] #tradingCalendar .calendar-detail-metrics strong,
+html[data-theme="light"] #tradingCalendar .tz-trade-symbol strong,
+html[data-theme="light"] #tradingCalendar .tz-trade-row>strong{color:#19343d}
+html[data-theme="light"] #tradingCalendar .calendar-system-switch{background:#e4eeee;border-color:#cfdfdf}
+html[data-theme="light"] #tradingCalendar .calendar-system-switch button{color:#60777e}
+html[data-theme="light"] #tradingCalendar .calendar-system-switch button.is-active{background:#d2eee5;color:#007e60}
+html[data-theme="light"] #tradingCalendar .calendar-arrow,
+html[data-theme="light"] #tradingCalendar .calendar-today{background:#fff;border-color:#c9dedd;color:#087d63}
+html[data-theme="light"] #tradingCalendar .tz-day{
+ background:#f7fafa!important;border-color:#d6e3e4!important;color:#203a43!important
+}
+html[data-theme="light"] #tradingCalendar .tz-day-number{color:#27434b!important}
+html[data-theme="light"] #tradingCalendar .tz-day-empty{color:#9aabad}
+html[data-theme="light"] #tradingCalendar .tz-day.profit{background:linear-gradient(145deg,#e2f7ef,#f6fbf9)!important;border-color:#9ed9c7!important}
+html[data-theme="light"] #tradingCalendar .tz-day.profit .tz-day-number{color:#087e60!important}
+html[data-theme="light"] #tradingCalendar .tz-day.loss{background:linear-gradient(145deg,#ffe5e8,#fff3f4)!important;border-color:#ed9aa7!important}
+html[data-theme="light"] #tradingCalendar .tz-day.loss .tz-day-number{color:#b52d47!important}
+html[data-theme="light"] #tradingCalendar .tz-day.loss .tz-day-pnl{background:#ffd6dc!important;color:#b52d47!important}
+html[data-theme="light"] #tradingCalendar .tz-day.flat{background:#f0f4f4!important;border-color:#d1dddd!important}
+html[data-theme="light"] #tradingCalendar .tz-day.is-selected{outline-color:#00a77c!important;background:#e2f5ef!important}
+html[data-theme="light"] #tradingCalendar .tz-day.loss.is-selected{background:#ffdde2!important;outline-color:#d9445e!important}
+html[data-theme="light"] .theme-toggle{background:#e2f4ef!important;border-color:#b9dfd3!important;color:#087c60!important}
+html[data-theme="light"] .profile-toggle{color:#087d63!important}
+@media(max-width:650px){
+ .theme-toggle{padding:8px 10px!important}
+ .theme-toggle-label{font-size:10px}
+}
