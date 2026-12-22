@@ -224,7 +224,7 @@ ${journalContext ? JSON.stringify(journalContext) : "Journal data could not be r
 
     // Retry with a second supported model when Google's first model is
     // temporarily unavailable. A single quota unit is consumed above.
-    const modelCandidates = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+    const modelCandidates = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
     let geminiResponse = null;
     let providerStatus = 0;
 
@@ -259,8 +259,8 @@ ${journalContext ? JSON.stringify(journalContext) : "Journal data could not be r
       console.error("Gemini providers unavailable; last status:", providerStatus);
       return res.status(502).json({
         error: providerStatus === 429
-          ? "AI usage is temporarily limited. Please try again later."
-          : "The AI provider is temporarily unavailable. Please try again shortly."
+          ? "خدمة MALEK AI مزدحمة مؤقتاً. انتظر قليلاً ثم أعد المحاولة."
+          : "واجه MALEK AI بطئاً مؤقتاً في مزوّد الذكاء الاصطناعي. لم يتم حذف سجل صفقاتك؛ أعد المحاولة بعد قليل."
       });
     }
 
