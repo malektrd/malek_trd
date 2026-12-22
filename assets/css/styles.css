@@ -1420,3 +1420,114 @@ html[data-theme="light"] #dashboard .calendar-weekdays span,
 html[data-theme="light"] #dashboard .calendar-legend{color:#526b73!important}
 html[data-theme="light"] #dashboard .calendar-stat strong,
 html[data-theme="light"] #dashboard .calendar-detail-metrics strong{color:#153640!important}
+
+
+/* MALEK TRD responsive polish — desktop spacing, compact mobile navigation and calendar clarity. */
+#dashboard .layout{min-width:0}
+#dashboard main{min-width:0}
+#dashboard .page{min-width:0}
+#dashboard .analytics-charts{min-width:0}
+#dashboard .analytics-chart-card{min-width:0}
+#dashboard .chart-area{min-width:0}
+
+@media(min-width:1100px){
+  #dashboard .layout{grid-template-columns:248px minmax(0,1fr)!important}
+  #dashboard aside{position:sticky;top:70px;align-self:start;min-height:calc(100vh - 70px);max-height:calc(100vh - 70px);overflow-y:auto}
+  #dashboard main{padding:30px clamp(24px,3vw,48px)!important}
+  #dashboard .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  #dashboard .analytics-charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tradingCalendar.trading-calendar{max-width:100%}
+}
+
+@media(max-width:700px){
+  #dashboard .layout{display:flex!important;flex-direction:column!important;min-width:0}
+  #dashboard aside{
+    position:relative!important;top:auto!important;z-index:20;
+    display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+    gap:8px!important;width:100%!important;max-width:100%!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    padding:10px 12px!important;margin:0!important;
+    border-left:0!important;border-right:0!important;
+    border-bottom:1px solid var(--dash-line)!important;
+    scrollbar-width:none!important;-webkit-overflow-scrolling:touch;
+  }
+  #dashboard aside::-webkit-scrollbar{display:none}
+  #dashboard aside:before{display:none!important}
+  #dashboard aside button{
+    flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+    min-height:44px!important;margin:0!important;padding:10px 13px!important;
+    white-space:nowrap!important;justify-content:center!important;
+  }
+  #dashboard aside #logoutBtn{margin:0!important;min-width:44px!important}
+  #dashboard aside .social-links{display:none!important}
+  #dashboard main{padding:16px 12px 28px!important;width:100%;box-sizing:border-box}
+  #dashboard .top{gap:10px!important}
+  #dashboard .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #dashboard .form-grid{grid-template-columns:1fr!important}
+  #tradingCalendar.trading-calendar{width:100%;max-width:100%;box-sizing:border-box;overflow:hidden}
+  #tradingCalendar .calendar-weekdays,
+  #tradingCalendar .calendar-days{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}
+  #tradingCalendar .tz-day{
+    min-width:0!important;min-height:70px!important;
+    padding:7px 4px!important;align-items:center!important;
+    text-align:center!important;gap:5px!important;
+  }
+  #tradingCalendar .tz-day-number{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    width:25px!important;height:25px!important;min-width:25px!important;
+    padding:0!important;border-radius:50%!important;
+    background:#142b35!important;color:#dce9ed!important;
+    font-size:11px!important;line-height:1!important;
+    text-decoration:none!important;
+  }
+  #tradingCalendar .tz-day.profit .tz-day-number{
+    background:rgba(0,214,160,.18)!important;color:#00e6ad!important;
+    box-shadow:inset 0 0 0 1px rgba(0,230,173,.35)!important;
+  }
+  #tradingCalendar .tz-day.loss .tz-day-number{
+    background:rgba(239,72,96,.18)!important;color:#ff8291!important;
+    box-shadow:inset 0 0 0 1px rgba(255,104,125,.35)!important;
+  }
+  #tradingCalendar .tz-day.flat .tz-day-number{
+    background:rgba(169,190,196,.12)!important;color:#c4d2d6!important;
+  }
+  #tradingCalendar .tz-day.is-today .tz-day-number{
+    outline:2px solid #00d6a0!important;outline-offset:2px;
+  }
+  #tradingCalendar .tz-day-pnl{
+    display:block!important;max-width:100%!important;
+    font-size:clamp(7px,1.8vw,9px)!important;
+    padding:3px 4px!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  #tradingCalendar .tz-day-count{font-size:8px!important;line-height:1.2}
+  #tradingCalendar .calendar-legend{padding-bottom:8px}
+  #marketTicker{z-index:80!important}
+  body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+}
+
+@media(max-width:390px){
+  #dashboard aside button{padding:9px 10px!important;font-size:11px!important}
+  #tradingCalendar .tz-day{min-height:62px!important;padding:5px 2px!important}
+  #tradingCalendar .tz-day-number{width:22px!important;height:22px!important;min-width:22px!important;font-size:10px!important}
+  #tradingCalendar .tz-day-pnl{font-size:7px!important}
+  #tradingCalendar .tz-day-count{font-size:7px!important}
+}
+
+/* Desktop calendar day number badge: keep the date numeral fully inside its marker. */
+@media(min-width:701px){
+  #tradingCalendar .tz-day-number{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:27px;height:27px;padding:0 6px;border-radius:50%;
+    background:#142b35;color:#e4eff1;line-height:1;
+  }
+  #tradingCalendar .tz-day.profit .tz-day-number{
+    background:rgba(0,214,160,.18);color:#00e6ad;
+    box-shadow:inset 0 0 0 1px rgba(0,230,173,.35);
+  }
+  #tradingCalendar .tz-day.loss .tz-day-number{
+    background:rgba(239,72,96,.18);color:#ff8291;
+    box-shadow:inset 0 0 0 1px rgba(255,104,125,.35);
+  }
+  #tradingCalendar .tz-day.flat .tz-day-number{background:rgba(169,190,196,.12);color:#c4d2d6}
+}
