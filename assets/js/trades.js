@@ -484,9 +484,10 @@ async function deleteTrade(trade){
 }
 
 
-// Interactive trading calendar — derives every figure from the authenticated user's trades.
-let calendarViewDate=new Date();
+// TradeZella-inspired calendar: accurate Gregorian / Umm al-Qura Hijri views.
+let calendarViewDate=calendarKeyToDate(calendarDateKey(new Date()));
 let calendarSelectedDate=calendarDateKey(new Date());
+let calendarSystem=(function(){try{return localStorage.getItem("malektrd-calendar-system")==="hijri"?"hijri":"gregorian"}catch(_){return "gregorian"}})();
 
 function calendarDateKey(value){
  const date=value instanceof Date?value:new Date(value);
@@ -495,111 +496,153 @@ function calendarDateKey(value){
  const get=type=>parts.find(part=>part.type===type)?.value||"";
  return get("year")+"-"+get("month")+"-"+get("day");
 }
-function calendarMoney(value){
- const number=Number(value)||0;
- return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"}).format(number);
-}
-function calendarMonthName(date){
- return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);
-}
-function calendarDayName(key){
+function calendarKeyToDate(key){
  const [y,m,d]=key.split("-").map(Number);
- return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Riyadh"}).format(new Date(Date.UTC(y,m-1,d,9)));
+ return new Date(Date.UTC(y,m-1,d,12));
+}
+function calendarAddDays(date,days){
+ const result=new Date(date);
+ result.setUTCDate(result.getUTCDate()+days);
+ return result;
+}
+function calendarMoney(value){
+ return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"}).format(Number(value)||0);
+}
+function calendarHijriParts(date,locale="en-US"){
+ const parts=new Intl.DateTimeFormat(locale+"-u-ca-islamic-umalqura-nu-latn",{timeZone:"Asia/Riyadh",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(date);
+ const get=type=>parts.find(part=>part.type===type)?.value||"";
+ return {year:Number(get("year")),month:Number(get("month")),day:Number(get("day"))};
+}
+function calendarSameHijriMonth(a,b){
+ const x=calendarHijriParts(a),y=calendarHijriParts(b);
+ return x.year===y.year&&x.month===y.month;
+}
+function calendarMonthInfo(){
+ if(calendarSystem==="gregorian"){
+  const start=new Date(Date.UTC(calendarViewDate.getUTCFullYear(),calendarViewDate.getUTCMonth(),1,12));
+  const length=new Date(Date.UTC(calendarViewDate.getUTCFullYear(),calendarViewDate.getUTCMonth()+1,0,12)).getUTCDate();
+  return {start,dates:Array.from({length},(_,i)=>calendarAddDays(start,i)),label:new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(start)};
+ }
+ let start=new Date(calendarViewDate);
+ for(let i=0;i<32&&calendarSameHijriMonth(calendarAddDays(start,-1),calendarViewDate);i++)start=calendarAddDays(start,-1);
+ const dates=[];
+ for(let i=0;i<31;i++){
+  const date=calendarAddDays(start,i);
+  if(!calendarSameHijriMonth(date,calendarViewDate))break;
+  dates.push(date);
+ }
+ const locale=document.documentElement.lang==="en"?"en-US":"ar-SA";
+ const label=new Intl.DateTimeFormat(locale+"-u-ca-islamic-umalqura",{month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(calendarViewDate);
+ return {start,dates,label};
 }
 function calendarTradesForView(){
  const market=$("calendarMarketFilter")?.value||"all";
- return (trades||[]).filter(trade=>{
-  if(market!=="all"&&String(trade.symbol||"").toUpperCase()!==market)return false;
-  return Boolean(trade.opened_at);
- });
+ return (trades||[]).filter(trade=>(market==="all"||String(trade.symbol||"").toUpperCase()===market)&&Boolean(trade.opened_at));
 }
 function renderTradingCalendar(){
  const root=$("tradingCalendar");
  if(!root)return;
  const lang=document.documentElement.lang==="en"?"en":"ar";
- const words=lang==="en"?{
-  title:"Trading Calendar",subtitle:"Explore your trading activity and results day by day",market:"Market",all:"All markets",gold:"Gold · XAUUSD",nas:"Nasdaq · NASDAQ",silver:"Silver · XAGUSD",dxy:"Dollar Index · DXY",today:"Today",net:"Net P&L",count:"Trades",win:"Win rate",best:"Best day",profit:"Profitable",loss:"Losing",flat:"Break-even",none:"No trades",detail:"Day details",daily:"DAILY BREAKDOWN",wins:"Wins",losses:"Losses",choose:"Select a day to view its trades.",noTrades:"No trades recorded for this day.",buy:"Buy",sell:"Sell",prev:"Previous month",next:"Next month"
+ const w=lang==="en"?{
+  title:"Trading Calendar",subtitle:"A clear view of your trading consistency and daily performance.",market:"Market",markets:["All markets","Gold · XAUUSD","Nasdaq · NASDAQ","Silver · XAGUSD","Dollar Index · DXY"],today:"Today",net:"Net P&L",count:"Trades",win:"Win rate",best:"Best day",profit:"Profit",loss:"Loss",flat:"Break-even",none:"No trades",detail:"Daily breakdown",wins:"Winners",losses:"Losers",choose:"Select a date to inspect its trades.",noTrades:"No trades recorded on this date.",buy:"Long",sell:"Short",prev:"Previous month",next:"Next month",gregorian:"Gregorian",hijri:"Hijri",trade:"trades"
  }:{
-  title:"تقويم التداول التفاعلي",subtitle:"استكشف نشاطك ونتائج صفقاتك يوماً بيوم",market:"السوق",all:"جميع الأسواق",gold:"الذهب · XAUUSD",nas:"ناسداك · NASDAQ",silver:"الفضة · XAGUSD",dxy:"مؤشر الدولار · DXY",today:"اليوم",net:"صافي الشهر",count:"الصفقات",win:"نسبة الفوز",best:"أفضل يوم",profit:"يوم رابح",loss:"يوم خاسر",flat:"تعادل",none:"دون تداول",detail:"تفاصيل اليوم",daily:"ملخص اليوم",wins:"الرابحة",losses:"الخاسرة",choose:"اختر يوماً من التقويم لعرض تفاصيل صفقاته.",noTrades:"لا توجد صفقات مسجلة في هذا اليوم.",buy:"شراء",sell:"بيع",prev:"الشهر السابق",next:"الشهر التالي"
+  title:"تقويم التداول",subtitle:"نظرة واضحة على انتظامك ونتائج تداولك اليومية.",market:"السوق",markets:["جميع الأسواق","الذهب · XAUUSD","ناسداك · NASDAQ","الفضة · XAGUSD","مؤشر الدولار · DXY"],today:"اليوم",net:"صافي الفترة",count:"الصفقات",win:"نسبة الفوز",best:"أفضل يوم",profit:"ربح",loss:"خسارة",flat:"تعادل",none:"دون تداول",detail:"تفاصيل اليوم",wins:"الرابحة",losses:"الخاسرة",choose:"اختر يوماً لعرض تفاصيل صفقاته.",noTrades:"لا توجد صفقات مسجلة في هذا اليوم.",buy:"شراء",sell:"بيع",prev:"الفترة السابقة",next:"الفترة التالية",gregorian:"ميلادي",hijri:"هجري",trade:"صفقة"
  };
- $("calendarTitle").textContent=words.title;
- root.querySelector(".calendar-heading p").textContent=words.subtitle;
- root.querySelector(".calendar-filter-label").firstChild.textContent=words.market+" ";
- const marketSelect=$("calendarMarketFilter");
- const options=[words.all,words.gold,words.nas,words.silver,words.dxy];
- marketSelect.querySelectorAll("option").forEach((option,index)=>option.textContent=options[index]||option.textContent);
- $("calendarToday").textContent=words.today;
- $("calendarPrev").setAttribute("aria-label",words.prev);
- $("calendarNext").setAttribute("aria-label",words.next);
- const weekdayLabels=lang==="en"?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
- root.querySelectorAll(".calendar-weekdays span").forEach((el,i)=>el.textContent=weekdayLabels[i]);
- const statLabels=root.querySelectorAll(".calendar-stat span");
- [words.net,words.count,words.win,words.best].forEach((label,i)=>{if(statLabels[i])statLabels[i].textContent=label});
- const legend=root.querySelectorAll(".calendar-legend span");
- [words.profit,words.loss,words.flat,words.none].forEach((label,i)=>{if(legend[i])legend[i].lastChild.textContent=label});
- root.querySelector(".calendar-eyebrow").textContent="TRADING ACTIVITY";
- root.querySelector(".calendar-detail-heading .calendar-eyebrow").textContent=words.daily;
- const selectedTrades=root.querySelector("#calendarSelectedTrades");
- const all=calendarTradesForView();
- const y=calendarViewDate.getFullYear(),m=calendarViewDate.getMonth();
- $("calendarMonthLabel").textContent=calendarMonthName(calendarViewDate);
- const monthTrades=all.filter(trade=>{const key=calendarDateKey(trade.opened_at);return key.startsWith(y+"-"+String(m+1).padStart(2,"0")+"-")});
+ $("calendarTitle").textContent=w.title;
+ root.querySelector(".calendar-heading p").textContent=w.subtitle;
+ const marketLabel=root.querySelector(".calendar-filter-label");
+ marketLabel.childNodes[0].textContent=w.market+" ";
+ $("calendarMarketFilter").querySelectorAll("option").forEach((option,index)=>option.textContent=w.markets[index]||option.textContent);
+ $("calendarToday").textContent=w.today;
+ $("calendarPrev").setAttribute("aria-label",w.prev);
+ $("calendarNext").setAttribute("aria-label",w.next);
+ $("calendarGregorian").textContent=w.gregorian;
+ $("calendarHijri").textContent=w.hijri;
+ $("calendarGregorian").classList.toggle("is-active",calendarSystem==="gregorian");
+ $("calendarHijri").classList.toggle("is-active",calendarSystem==="hijri");
+ $("calendarGregorian").setAttribute("aria-pressed",String(calendarSystem==="gregorian"));
+ $("calendarHijri").setAttribute("aria-pressed",String(calendarSystem==="hijri"));
+ const weekdays=lang==="en"?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+ root.querySelectorAll(".calendar-weekdays span").forEach((el,index)=>el.textContent=weekdays[index]);
+ root.querySelectorAll(".calendar-stat span").forEach((el,index)=>el.textContent=[w.net,w.count,w.win,w.best][index]);
+ root.querySelectorAll(".calendar-legend span").forEach((el,index)=>{if(el.lastChild)el.lastChild.textContent=[w.profit,w.loss,w.flat,w.none][index]});
+ root.querySelector(".calendar-detail-heading .calendar-eyebrow").textContent="DAILY PERFORMANCE";
+ const info=calendarMonthInfo();
+ $("calendarMonthLabel").textContent=info.label;
+ const dateKeys=info.dates.map(date=>calendarDateKey(date));
+ const dateSet=new Set(dateKeys);
+ const monthTrades=calendarTradesForView().filter(trade=>dateSet.has(calendarDateKey(trade.opened_at)));
  const monthPnl=monthTrades.reduce((sum,trade)=>sum+(Number(trade.profit_loss)||0),0);
- const wins=monthTrades.filter(trade=>(Number(trade.profit_loss)||0)>0).length;
- const bestByDay={};
- monthTrades.forEach(trade=>{const key=calendarDateKey(trade.opened_at);bestByDay[key]=(bestByDay[key]||0)+(Number(trade.profit_loss)||0)});
- const best=Object.entries(bestByDay).sort((a,b)=>b[1]-a[1])[0];
+ const winners=monthTrades.filter(trade=>(Number(trade.profit_loss)||0)>0).length;
+ const daily={};
+ monthTrades.forEach(trade=>{const key=calendarDateKey(trade.opened_at);(daily[key]||(daily[key]=[])).push(trade)});
+ const dayTotals=Object.entries(daily).map(([key,rows])=>({key,pnl:rows.reduce((sum,row)=>sum+(Number(row.profit_loss)||0),0)}));
+ const best=dayTotals.filter(day=>day.pnl>0).sort((a,b)=>b.pnl-a.pnl)[0];
  $("calendarMonthPnl").textContent=calendarMoney(monthPnl);
  $("calendarMonthPnl").className=monthPnl>0?"positive":monthPnl<0?"negative":"";
  $("calendarMonthTrades").textContent=String(monthTrades.length);
- $("calendarMonthWinRate").textContent=monthTrades.length?((wins/monthTrades.length)*100).toFixed(1)+"%":"—";
- $("calendarBestDay").textContent=best&&best[1]>0?best[0].slice(-2)+" · "+calendarMoney(best[1]):"—";
- const dayMap={};
- monthTrades.forEach(trade=>{const key=calendarDateKey(trade.opened_at);(dayMap[key]||(dayMap[key]=[])).push(trade)});
- const firstDay=new Date(y,m,1).getDay();
- const daysInMonth=new Date(y,m+1,0).getDate();
+ $("calendarMonthWinRate").textContent=monthTrades.length?(winners/monthTrades.length*100).toFixed(1)+"%":"—";
+ $("calendarBestDay").textContent=best?String(calendarSystem==="hijri"?calendarHijriParts(calendarKeyToDate(best.key)).day:Number(best.key.slice(-2)))+" · "+calendarMoney(best.pnl):"—";
  const cells=[];
- for(let i=0;i<firstDay;i++)cells.push('<div class="calendar-day-cell is-blank" aria-hidden="true"></div>');
- for(let day=1;day<=daysInMonth;day++){
-  const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
-  const dayRows=dayMap[key]||[];
-  const pnl=dayRows.reduce((sum,trade)=>sum+(Number(trade.profit_loss)||0),0);
-  const state=!dayRows.length?"empty":pnl>0?"profit":pnl<0?"loss":"neutral";
+ const offset=info.start.getUTCDay();
+ for(let i=0;i<offset;i++)cells.push('<div class="tz-day tz-day-blank" aria-hidden="true"></div>');
+ info.dates.forEach(date=>{
+  const key=calendarDateKey(date),rows=daily[key]||[];
+  const pnl=rows.reduce((sum,trade)=>sum+(Number(trade.profit_loss)||0),0);
+  const state=!rows.length?"empty":pnl>0?"profit":pnl<0?"loss":"flat";
   const selected=calendarSelectedDate===key;
   const today=calendarDateKey(new Date())===key;
-  const stateLabel=state==="profit"?words.profit:state==="loss"?words.loss:state==="neutral"?words.flat:words.none;
-  cells.push('<button type="button" class="calendar-day-cell '+state+(selected?" selected":"")+(today?" is-today":"")+'" data-calendar-date="'+key+'" aria-label="'+escapeHTML(calendarDayName(key)+" — "+stateLabel)+'" aria-pressed="'+selected+'"><span class="calendar-day-number">'+day+'</span>'+(dayRows.length?'<span class="calendar-day-pnl">'+calendarMoney(pnl)+'</span><span class="calendar-day-count">'+dayRows.length+' '+(lang==="en"?"trades":"صفقة")+'</span>':'<span class="calendar-day-empty">—</span>')+'</button>');
- }
+  const number=calendarSystem==="hijri"?calendarHijriParts(date).day:date.getUTCDate();
+  const stateLabel=state==="profit"?w.profit:state==="loss"?w.loss:state==="flat"?w.flat:w.none;
+  const amount=rows.length?'<span class="tz-day-pnl">'+calendarMoney(pnl)+'</span><span class="tz-day-count">'+rows.length+' '+w.trade+'</span>':'<span class="tz-day-empty">—</span>';
+  cells.push('<button type="button" class="tz-day '+state+(selected?" is-selected":"")+(today?" is-today":"")+'" data-calendar-date="'+key+'" aria-pressed="'+selected+'" aria-label="'+escapeHTML(calendarDayName(key)+" · "+stateLabel)+'"><span class="tz-day-number">'+number+'</span>'+amount+'</button>');
+ });
  $("calendarDays").innerHTML=cells.join("");
- const detailKey=calendarSelectedDate&&calendarSelectedDate.startsWith(y+"-"+String(m+1).padStart(2,"0")+"-")?calendarSelectedDate:null;
- if(!detailKey){
-  $("calendarSelectedDate").textContent=words.detail;
+ const selectedKey=dateSet.has(calendarSelectedDate)?calendarSelectedDate:null;
+ const detailRows=selectedKey?daily[selectedKey]||[]:[];
+ if(!selectedKey){
+  $("calendarSelectedDate").textContent=w.detail;
   $("calendarSelectedPnl").textContent="—";
+  $("calendarSelectedPnl").className="";
   $("calendarSelectedCount").textContent="0";
   $("calendarSelectedWins").textContent="0";
   $("calendarSelectedLosses").textContent="0";
-  selectedTrades.innerHTML='<p class="calendar-empty-state">'+words.choose+'</p>';
+  $("calendarSelectedTrades").innerHTML='<p class="calendar-empty-state">'+w.choose+'</p>';
   return;
  }
- const rows=dayMap[detailKey]||[];
- const pnl=rows.reduce((sum,trade)=>sum+(Number(trade.profit_loss)||0),0);
- $("calendarSelectedDate").textContent=calendarDayName(detailKey);
+ const pnl=detailRows.reduce((sum,trade)=>sum+(Number(trade.profit_loss)||0),0);
+ $("calendarSelectedDate").textContent=calendarDayName(selectedKey);
  $("calendarSelectedPnl").textContent=calendarMoney(pnl);
  $("calendarSelectedPnl").className=pnl>0?"positive":pnl<0?"negative":"";
- $("calendarSelectedCount").textContent=String(rows.length);
- $("calendarSelectedWins").textContent=String(rows.filter(trade=>(Number(trade.profit_loss)||0)>0).length);
- $("calendarSelectedLosses").textContent=String(rows.filter(trade=>(Number(trade.profit_loss)||0)<0).length);
- selectedTrades.innerHTML=rows.length?rows.map(trade=>'<div class="calendar-trade-row"><div><strong>'+escapeHTML(trade.symbol||"—")+'</strong><span>'+escapeHTML(String(trade.direction||"").toLowerCase()==="buy"?words.buy:words.sell)+' · '+escapeHTML(trade.trading_session||"")+'</span></div><strong class="'+((Number(trade.profit_loss)||0)>0?"positive":(Number(trade.profit_loss)||0)<0?"negative":"")+'">'+calendarMoney(trade.profit_loss)+'</strong></div>').join(""):'<p class="calendar-empty-state">'+words.noTrades+'</p>';
+ $("calendarSelectedCount").textContent=String(detailRows.length);
+ $("calendarSelectedWins").textContent=String(detailRows.filter(trade=>(Number(trade.profit_loss)||0)>0).length);
+ $("calendarSelectedLosses").textContent=String(detailRows.filter(trade=>(Number(trade.profit_loss)||0)<0).length);
+ $("calendarSelectedTrades").innerHTML=detailRows.length?detailRows.map(trade=>{
+  const time=trade.opened_at?new Intl.DateTimeFormat(lang==="en"?"en-US":"ar-SA",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"}).format(new Date(trade.opened_at)):"";
+  const side=String(trade.direction||"").toLowerCase()==="buy"?w.buy:w.sell;
+  const result=Number(trade.profit_loss)||0;
+  return '<div class="tz-trade-row"><div class="tz-trade-symbol"><strong>'+escapeHTML(trade.symbol||"—")+'</strong><span>'+escapeHTML(side)+(time?" · "+escapeHTML(time):"")+'</span></div><strong class="'+(result>0?"positive":result<0?"negative":"")+'">'+calendarMoney(result)+'</strong></div>';
+ }).join(""):'<p class="calendar-empty-state">'+w.noTrades+'</p>';
 }
-
-$("calendarPrev")?.addEventListener("click",()=>{calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()-1,1);renderTradingCalendar()});
-$("calendarNext")?.addEventListener("click",()=>{calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,1);renderTradingCalendar()});
-$("calendarToday")?.addEventListener("click",()=>{calendarViewDate=new Date();calendarSelectedDate=calendarDateKey(new Date());renderTradingCalendar()});
-$("calendarMarketFilter")?.addEventListener("change",()=>renderTradingCalendar());
+function calendarNavigate(direction){
+ const info=calendarMonthInfo();
+ if(calendarSystem==="gregorian"){
+  calendarViewDate=new Date(Date.UTC(calendarViewDate.getUTCFullYear(),calendarViewDate.getUTCMonth()+direction,1,12));
+ }else{
+  calendarViewDate=calendarAddDays(info.start,direction<0?-1:info.dates.length);
+ }
+ renderTradingCalendar();
+}
+$("calendarPrev")?.addEventListener("click",()=>calendarNavigate(-1));
+$("calendarNext")?.addEventListener("click",()=>calendarNavigate(1));
+$("calendarToday")?.addEventListener("click",()=>{calendarViewDate=calendarKeyToDate(calendarDateKey(new Date()));calendarSelectedDate=calendarDateKey(new Date());renderTradingCalendar()});
+$("calendarGregorian")?.addEventListener("click",()=>{calendarSystem="gregorian";try{localStorage.setItem("malektrd-calendar-system",calendarSystem)}catch(_){};renderTradingCalendar()});
+$("calendarHijri")?.addEventListener("click",()=>{calendarSystem="hijri";try{localStorage.setItem("malektrd-calendar-system",calendarSystem)}catch(_){};renderTradingCalendar()});
+$("calendarMarketFilter")?.addEventListener("change",renderTradingCalendar);
 $("calendarDays")?.addEventListener("click",event=>{
  const button=event.target.closest("[data-calendar-date]");
  if(!button)return;
  calendarSelectedDate=button.dataset.calendarDate;
  renderTradingCalendar();
 });
-document.addEventListener("app-language-change",()=>renderTradingCalendar());
+document.addEventListener("app-language-change",renderTradingCalendar);
