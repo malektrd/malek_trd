@@ -104,7 +104,18 @@
    <select id="calendarMarketFilter"><option value="all">جميع الأسواق</option><option value="XAUUSD">الذهب · XAUUSD</option><option value="NAS100">ناسداك · NASDAQ</option><option value="XAGUSD">الفضة · XAGUSD</option><option value="DXY">مؤشر الدولار · DXY</option></select>
   </label>
  </div>
- <div class="calendar-month-bar"><div class="calendar-month-controls"><button type="button" id="calendarPrev" class="calendar-arrow" aria-label="الشهر السابق">‹</button><h3 id="calendarMonthLabel">—</h3><button type="button" id="calendarNext" class="calendar-arrow" aria-label="الشهر التالي">›</button></div><button type="button" id="calendarToday" class="calendar-today">اليوم</button></div>
+ <div class="calendar-toolbar">
+  <div class="calendar-system-switch" role="group" aria-label="نوع التقويم">
+   <button type="button" id="calendarGregorian" class="is-active" aria-pressed="true">ميلادي</button>
+   <button type="button" id="calendarHijri" aria-pressed="false">هجري</button>
+  </div>
+  <div class="calendar-month-controls">
+   <button type="button" id="calendarPrev" class="calendar-arrow" aria-label="الشهر السابق">‹</button>
+   <h3 id="calendarMonthLabel">—</h3>
+   <button type="button" id="calendarNext" class="calendar-arrow" aria-label="الشهر التالي">›</button>
+  </div>
+  <button type="button" id="calendarToday" class="calendar-today">اليوم</button>
+ </div>
  <div class="calendar-month-stats">
   <div class="calendar-stat"><span>صافي الشهر</span><strong id="calendarMonthPnl">—</strong></div>
   <div class="calendar-stat"><span>الصفقات</span><strong id="calendarMonthTrades">0</strong></div>
