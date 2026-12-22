@@ -882,3 +882,28 @@ button:focus-visible,a:focus-visible{outline:2px solid #57edc1!important;outline
  #malekAIBox .ai-profile .ai-avatar{width:58px!important;height:64px!important}
  #malekAIBox .ai-welcome{font-size:10px!important}
 }
+
+
+/* Align the floating MALEK AI shortcut directly above the chat send control */
+@media(max-width:700px){
+ #malekAIToggle{
+  left:auto!important;
+  right:48px!important;
+  bottom:calc(54px + env(safe-area-inset-bottom) + 82px)!important;
+  z-index:100002!important;
+  width:54px!important;
+  min-width:54px!important;
+  height:54px!important;
+  padding:5px!important;
+  gap:0!important;
+  border-radius:50%!important;
+  justify-content:center!important;
+ }
+ #malekAIToggle .ai-toggle-avatar{
+  width:42px!important;
+  height:42px!important;
+  min-width:42px!important;
+  flex-basis:42px!important;
+ }
+ #malekAIToggle .ai-toggle-label{display:none!important}
+}
