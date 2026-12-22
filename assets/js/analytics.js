@@ -21,10 +21,25 @@ function updateDashboard(){
  const factor=losses===0?
   (gains>0?"∞":"0"):(gains/losses).toFixed(2);
 
- $("totalProfit").textContent=total.toFixed(2);
- $("winRate").textContent=rate.toFixed(1)+"%";
+ const lossRate=trades.length?losers.length/trades.length*100:0;
+ const totalProfitEl=$("totalProfit");
+ const winRateEl=$("winRate");
+ const factorEl=$("profitFactor");
+ totalProfitEl.textContent=total.toFixed(2);
+ totalProfitEl.classList.toggle("positive",total>0);
+ totalProfitEl.classList.toggle("negative",total<0);
+ totalProfitEl.classList.toggle("neutral",total===0);
+ winRateEl.textContent=rate.toFixed(1)+"%";
+ winRateEl.classList.toggle("positive",trades.length>0&&rate>50);
+ winRateEl.classList.toggle("negative",trades.length>0&&rate<50);
+ winRateEl.classList.toggle("neutral",!trades.length||rate===50);
+ $("winRateDetail").textContent=rate.toFixed(1)+"%";
+ $("lossRate").textContent=lossRate.toFixed(1)+"%";
  $("totalTrades").textContent=trades.length;
- $("profitFactor").textContent=factor;
+ factorEl.textContent=factor;
+ factorEl.classList.toggle("positive",gains>0&&losses===0||(losses>0&&gains/losses>1));
+ factorEl.classList.toggle("negative",losses>0&&gains/losses<1);
+ factorEl.classList.toggle("neutral",!(gains>0&&losses===0)&&!(losses>0&&gains/losses!==1));
 
  renderAnalyticsCharts();
 }
