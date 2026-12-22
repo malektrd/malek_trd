@@ -124,18 +124,10 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const geminiResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: `
+    const geminiPayload = {
+      systemInstruction: {
+        parts: [{
+          text: `
 You are MALEK AI, the intelligent trading assistant
 inside the MALEK TRD platform.
 
@@ -151,23 +143,55 @@ Your role:
 - Never promise profits or guaranteed results.
 - Explain uncertainty in market analysis.
 - Be concise, useful and professional.
-              `
-            }]
-          },
-          contents: [{ role: "user", parts }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 1000
-          }
-        }),
-        signal: AbortSignal.timeout(25000)
+          `
+        }]
+      },
+      contents: [{ role: "user", parts }],
+      generationConfig: {
+        maxOutputTokens: 1000
       }
-    );
+    };
 
-    if (!geminiResponse.ok) {
-      // Do not log provider response bodies: they may contain user content.
-      console.error("Gemini API returned status:", geminiResponse.status);
-      return res.status(502).json({ error: "Gemini service error. Please try again." });
+    // Retry with a second supported model when Google's first model is
+    // temporarily unavailable. A single quota unit is consumed above.
+    const modelCandidates = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+    let geminiResponse = null;
+    let providerStatus = 0;
+
+    for (const model of modelCandidates) {
+      try {
+        geminiResponse = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": geminiKey
+            },
+            body: JSON.stringify(geminiPayload),
+            signal: AbortSignal.timeout(25000)
+          }
+        );
+        providerStatus = geminiResponse.status;
+        if (geminiResponse.ok) break;
+
+        // Only retry transient provider failures. Authentication, invalid
+        // request and quota errors need configuration or quota action.
+        if (![500, 502, 503, 504].includes(providerStatus)) break;
+        console.error("Gemini model unavailable; trying fallback:", model, providerStatus);
+      } catch (providerError) {
+        console.error("Gemini request failed:", model, providerError?.name || "UnknownError");
+        providerStatus = 0;
+      }
+    }
+
+    if (!geminiResponse?.ok) {
+      console.error("Gemini providers unavailable; last status:", providerStatus);
+      return res.status(502).json({
+        error: providerStatus === 429
+          ? "AI usage is temporarily limited. Please try again later."
+          : "The AI provider is temporarily unavailable. Please try again shortly."
+      });
     }
 
     const geminiData = await geminiResponse.json();
