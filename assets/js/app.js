@@ -39,7 +39,7 @@ function goPage(page){
   home:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", notes:"ملاحظاتي", journal:"مفكرة التداول", journal:"مفكرة التداول"
+  analytics:"تحليل الأداء", notes:"ملاحظاتي", journal:"مفكرة التداول", profile:"الصفحة الشخصية", journal:"مفكرة التداول"
  };
 
  $("welcome").textContent=titles[page];
@@ -50,6 +50,7 @@ function goPage(page){
  if(page==="analytics")calculateAnalytics();
  if(page==="notes")loadNotes();
   if(page==="journal"&&typeof initTradingJournal==="function")initTradingJournal();
+  if(page==="profile"&&typeof loadPersonalProfile==="function")loadPersonalProfile();
 }
 
 document.querySelectorAll("aside button[data-page]").forEach(btn=>{
@@ -100,6 +101,7 @@ const translations={
   analytics:"Performance Analytics",
   notes:"My Notes",
   journal:"Trading Journal",
+  profile:"My Profile",
   logout:"Logout"
  }
 };
@@ -117,7 +119,7 @@ function translate(){
  $("loginBtn").textContent=t.login;
  $("languageBtn").textContent=currentLanguage==="ar"?"English":"العربية";
 
- const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,notes:t.notes,journal:t.journal};
+ const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,notes:t.notes,journal:t.journal,profile:t.profile};
  document.querySelectorAll("aside button[data-page]").forEach(btn=>{
   const label=pageLabels[btn.dataset.page];
   if(label) btn.querySelector(".notes-nav-label") ? btn.querySelector(".notes-nav-label").textContent=label : btn.textContent=label;
