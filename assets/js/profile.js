@@ -3,11 +3,13 @@ let profileCurrentUser=null;
 let profileSelectedAvatar=null;
 function profileSet(id,value){const el=document.getElementById(id);if(el)el.textContent=value??"—";}
 function profileRenderAvatar(value,fallback="M"){
- const el=document.getElementById("profileAvatar");if(!el)return;
- el.replaceChildren();
- if(value&&typeof value==="string"&&value.startsWith("data:image/")){
-  const img=document.createElement("img");img.src=value;img.alt="الصورة الشخصية";el.appendChild(img);
- }else{el.textContent=(fallback||"M").trim().charAt(0).toUpperCase()||"M";}
+ const targets=[document.getElementById("profileAvatar"),document.getElementById("dashboardProfileAvatar")].filter(Boolean);
+ targets.forEach(el=>{
+  el.replaceChildren();
+  if(value&&typeof value==="string"&&value.startsWith("data:image/")){
+   const img=document.createElement("img");img.src=value;img.alt="Profile photo";el.appendChild(img);
+  }else{el.textContent=(fallback||"M").trim().charAt(0).toUpperCase()||"M";}
+ });
 }
 async function loadPersonalProfile(){
  const {data:auth,error}=await db.auth.getUser();
