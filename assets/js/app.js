@@ -11,7 +11,7 @@ const db=window.supabase.createClient(
 
 const $=id=>document.getElementById(id);
 
-let currentLanguage="ar";
+let currentLanguage=(function(){try{return localStorage.getItem("malektrd-language")==="en"?"en":"ar"}catch(_){return "ar"}})();
 let trades=[];
 let accounts=[];
 let currentPage="home";
@@ -35,12 +35,7 @@ function goPage(page){
   btn.classList.toggle("active",btn.dataset.page===page);
  });
 
- const titles={
-  home:"لوحة التحكم",
-  accounts:"حسابات التداول",
-  trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", bot:"MALEK AI BOT", notes:"ملاحظاتي", profile:"مركز الحساب"
- };
+ const titles=publicCopy[currentLanguage].pageTitles;
 
  $("welcome").textContent=titles[page];
 
@@ -105,10 +100,80 @@ const translations={
  }
 };
 
+const publicCopy={
+ ar:{
+  nav:["من نحن","الاشتراكات","التحليلات","الدورات","الأدوات","الاستراتيجية","الرئيسية"],
+  eyebrow:"منصة ذكية للمتداول الطموح",heroTitle:"مرحباً بك في",heroSubtitle:"منصة ذكاء وتحليل التداول",
+  heroBody:"تحليلات احترافية، استراتيجية واضحة، وأدوات ذكية. طوّر مهاراتك في تداول الذهب وناسداك، وتابع أداءك وقراراتك من مكان واحد.",
+  start:"ابدأ الآن مجاناً ↗",discover:"اكتشف المنصة ▷",
+  markets:["🟢 DXY · مؤشر الدولار","📈 NASDAQ · ناسداك","🟡 XAUUSD · الذهب","⚪ XAGUSD · الفضة"],
+  features:[["دورات احترافية","من الصفر إلى الاحتراف"],["تحليلات يومية","للذهب وناسداك"],["استراتيجية MALEK TRD","ICT + MSS + السيولة"],["أدوات ذكية (AI)","لدعم قراراتك"]],
+  aboutEyebrow:"JAMACO • حلول التداول",aboutTitle:"ما هو MALEK TRD؟",
+  aboutBody:"إحدى منتجات شركة JAMACO، وهي منصة متكاملة تساعدك على تحليل الأسواق، اتخاذ قرارات تداول احترافية، وتطوير أدائك بخطوات عملية وواضحة.",
+  checks:["تحليل احترافي للأسواق","أدوات وإشارات داعمة","تطوير مستمر لمهاراتك"],
+  servicesTitle:"خدمات ومنتجات المنصة",
+  services:[["الاشتراكات","باقات مرنة لمتابعة التحليلات والفرص المباشرة."],["أدوات التداول","مؤشرات وإضافات احترافية لمنصة TradingView."],["الدورات التدريبية","برنامج متكامل لتطوير مهاراتك في التداول."],["استراتيجية MALEK TRD","شرح الاستراتيجية وقواعد إدارة المخاطر."]],
+  stats:[["+15,000","متابع على المنصات"],["+4 سنوات","خبرة في الأسواق"],["متداولون من","العالم العربي والعالمي"],["منهجية واضحة","تركيز على الانضباط وإدارة المخاطر"]],
+  joinTitle:"ابدأ رحلتك في التداول بذكاء",joinBody:"انضم إلى مجتمع MALEK TRD الآن واحصل على تحليلات وأدوات ودعم مستمر.",join:"انضم الآن ↗",
+  footer:["من نحن","الخدمات","اتصل بنا","سياسة الخصوصية"],authBack:"← العودة للرئيسية",
+  authDesc:"منصة ذكاء وتحليل التداول — إحدى منتجات JAMACO",
+  title:"مرحباً بك في MALEK TRD",email:"البريد الإلكتروني",password:"كلمة المرور",signup:"إنشاء حساب جديد",login:"تسجيل الدخول",
+  dashboard:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",
+  logout:"تسجيل الخروج",profile:"الملف الشخصي",profileShortcut:"حسابي",
+  pageTitles:{home:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",profile:"مركز الحساب"}
+ },
+ en:{
+  nav:["About","Subscriptions","Market Analysis","Courses","Tools","Strategy","Home"],
+  eyebrow:"A smarter platform for ambitious traders",heroTitle:"Welcome to",heroSubtitle:"Trading intelligence and market analysis",
+  heroBody:"Professional market insights, a structured strategy, and smart tools. Build your skills in Gold and Nasdaq trading, and track your performance in one place.",
+  start:"Get started for free ↗",discover:"Explore the platform ▷",
+  markets:["🟢 DXY · Dollar Index","📈 NASDAQ · Nasdaq","🟡 XAUUSD · Gold","⚪ XAGUSD · Silver"],
+  features:[["Professional Courses","From beginner to advanced"],["Daily Market Analysis","Gold and Nasdaq"],["MALEK TRD Strategy","ICT + MSS + Liquidity"],["Smart AI Tools","Support better decisions"]],
+  aboutEyebrow:"JAMACO • TRADING SOLUTIONS",aboutTitle:"What is MALEK TRD?",
+  aboutBody:"A JAMACO product: an integrated platform built to help you analyze markets, make informed trading decisions, and improve your performance through a clear, practical process.",
+  checks:["Professional market analysis","Tools and supporting signals","Continuous skill development"],
+  servicesTitle:"Platform Services & Products",
+  services:[["Subscriptions","Flexible plans for market analysis and live opportunities."],["Trading Tools","Professional indicators and add-ons for TradingView."],["Training Courses","A structured program to develop your trading skills."],["MALEK TRD Strategy","Learn the strategy and its risk-management rules."]],
+  stats:[["+15,000","Social media followers"],["4+ years","Market experience"],["Traders across","The Arab world and beyond"],["Structured process","Focused on discipline and risk management"]],
+  joinTitle:"Start trading with greater clarity",joinBody:"Join the MALEK TRD community for market insights, smart tools, and ongoing support.",join:"Join now ↗",
+  footer:["About","Services","Contact","Privacy Policy"],authBack:"← Back to home",
+  authDesc:"Trading intelligence and market analysis — a JAMACO product",
+  title:"Welcome to MALEK TRD",email:"Email address",password:"Password",signup:"Create account",login:"Log in",
+  dashboard:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",
+  logout:"Log out",profile:"My profile",profileShortcut:"Profile",
+  pageTitles:{home:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",profile:"Account center"}
+ }
+};
+
+function applyPublicLanguage(language){
+ const t=publicCopy[language]||publicCopy.ar;
+ const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value};
+ document.querySelectorAll("#publicHeader .site-nav a").forEach((el,i)=>{if(t.nav[i])el.textContent=t.nav[i]});
+ set("#publicHeader .brand small",language==="en"?"TRADING GROUP":"جماكو");
+ set(".hero-copy .eyebrow",t.eyebrow);
+ const heroTitle=document.querySelector(".hero-copy h1");if(heroTitle)heroTitle.innerHTML=t.heroTitle+"<br><span>MALEK TRD</span>";
+ set(".hero-copy h2",t.heroSubtitle);set(".hero-copy p",t.heroBody);
+ const heroButtons=document.querySelectorAll(".hero-actions > *");if(heroButtons[0])heroButtons[0].textContent=t.start;if(heroButtons[1])heroButtons[1].textContent=t.discover;
+ document.querySelectorAll(".market-pill").forEach((el,i)=>{if(t.markets[i])el.textContent=t.markets[i]});
+ document.querySelectorAll(".feature-strip:not(.stats) .feature").forEach((el,i)=>{const pair=t.features[i];if(pair){const strong=el.querySelector("strong"),small=el.querySelector("small");if(strong)strong.textContent=pair[0];if(small)small.textContent=pair[1]}});
+ set(".about .eyebrow",t.aboutEyebrow);set(".about h2",t.aboutTitle);set(".about p",t.aboutBody);
+ document.querySelectorAll(".check-list li").forEach((el,i)=>{if(t.checks[i])el.textContent=t.checks[i]});
+ set(".section-heading",t.servicesTitle);
+ document.querySelectorAll(".services .service-card").forEach((el,i)=>{const pair=t.services[i];if(pair){const h=el.querySelector("h3"),p=el.querySelector("p");if(h)h.textContent=pair[0];if(p)p.textContent=pair[1]}});
+ document.querySelectorAll(".stats .stat").forEach((el,i)=>{const pair=t.stats[i];if(pair){const strong=el.querySelector("strong"),small=el.querySelector("small");if(strong)strong.textContent=pair[0];if(small)small.textContent=pair[1]}});
+ set(".join-banner h2",t.joinTitle);set(".join-banner p",t.joinBody);set(".join-banner button",t.join);
+ document.querySelectorAll(".footer-links a").forEach((el,i)=>{if(t.footer[i])el.textContent=t.footer[i]});
+ set(".auth-back",t.authBack);set("#authBox > p",t.authDesc);
+ const join=document.querySelector(".join-banner button");if(join)join.setAttribute("aria-label",t.join);
+}
+
 function translate(){
  const t=translations[currentLanguage];
 
  document.documentElement.lang=currentLanguage;
+ document.documentElement.dir=currentLanguage==="ar"?"rtl":"ltr";
+ try{localStorage.setItem("malektrd-language",currentLanguage)}catch(_){}
+ applyPublicLanguage(currentLanguage);
  document.documentElement.dir=currentLanguage==="ar"?"rtl":"ltr";
 
  $("loginTitle").textContent=t.title;
@@ -117,6 +182,7 @@ function translate(){
  $("signupBtn").textContent=t.signup;
  $("loginBtn").textContent=t.login;
  $("languageBtn").textContent=currentLanguage==="ar"?"English":"العربية";
+ $("languageBtn").setAttribute("aria-label",currentLanguage==="ar"?"Switch to English":"التبديل إلى العربية");
 
  const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,bot:t.bot,notes:t.notes};
  document.querySelectorAll("aside button[data-page]").forEach(btn=>{
