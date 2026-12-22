@@ -86,7 +86,7 @@ const translations={
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
   analytics:"تحليل الأداء", bot:"MALEK AI BOT", notes:"ملاحظاتي",
-  logout:"تسجيل الخروج"
+  logout:"تسجيل الخروج", profile:"الملف الشخصي"
  },
  en:{
   title:"Welcome to MALEK TRD",
@@ -100,7 +100,7 @@ const translations={
   analytics:"Performance Analytics",
   bot:"MALEK AI BOT",
   notes:"My Notes",
-  logout:"Logout"
+  logout:"Logout", profile:"My Profile"
  }
 };
 
@@ -124,12 +124,33 @@ function translate(){
  });
 
  $("logoutBtn").textContent=t.logout;
+ $("profileTitle").textContent=t.profile;
+ $("profileToggle").setAttribute("aria-label",t.profile);
 }
 
 $("languageBtn").onclick=()=>{
  currentLanguage=currentLanguage==="ar"?"en":"ar";
  translate();
 };
+
+$("profileToggle").addEventListener("click",()=>{
+ const menu=$("profileMenu");
+ const opening=menu.hidden;
+ menu.hidden=!opening;
+ $("profileToggle").setAttribute("aria-expanded",String(opening));
+});
+document.addEventListener("click",(event)=>{
+ if(!$("profileMenu").contains(event.target)&&!$("profileToggle").contains(event.target)){
+  $("profileMenu").hidden=true;
+  $("profileToggle").setAttribute("aria-expanded","false");
+ }
+});
+document.addEventListener("keydown",(event)=>{
+ if(event.key==="Escape"){
+  $("profileMenu").hidden=true;
+  $("profileToggle").setAttribute("aria-expanded","false");
+ }
+});
 
 // Authentication
 function getCredentials(){
@@ -227,12 +248,18 @@ async function refreshInterface(){
   $("publicFooter").style.display="none";
   $("authBox").style.display="none";
   $("userEmail").textContent=session.user.email;
+  $("profileEmail").textContent=session.user.email;
+  $("profileMenu").hidden=true;
+  $("profileToggle").setAttribute("aria-expanded","false");
   await loadTradingAccounts();
   await loadTrades();
   goPage("home");
  }else{
   trades=[];
   accounts=[];
+  $("profileEmail").textContent="";
+  $("profileMenu").hidden=true;
+  $("profileToggle").setAttribute("aria-expanded","false");
   $("publicHeader").style.display="flex";
   showLanding();
  }
