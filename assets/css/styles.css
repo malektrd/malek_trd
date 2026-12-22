@@ -1169,3 +1169,156 @@ html[data-theme="light"] .profile-toggle{color:#087d63!important}
  .theme-toggle{padding:8px 10px!important}
  .theme-toggle-label{font-size:10px}
 }
+
+
+/* Refined light theme: override dashboard's dark component layer with deliberate contrast. */
+html[data-theme="light"] #dashboard{
+ --dash-bg:#edf3f4;
+ --dash-panel:#ffffff;
+ --dash-line:#d7e3e5;
+ --dash-green:#008e6d;
+ --dash-muted:#637b83;
+ color:#19343d!important;
+ background:linear-gradient(145deg,#f2f7f7 0%,#e8f0f1 100%)!important;
+}
+html[data-theme="light"] #dashboard .layout{background:transparent!important}
+html[data-theme="light"] #dashboard aside{
+ background:rgba(247,250,250,.96)!important;
+ border-color:#d8e4e5!important;
+ box-shadow:4px 0 24px rgba(29,64,70,.04);
+}
+html[data-theme="light"] #dashboard aside:before{color:#183943!important;border-color:#dce7e8!important}
+html[data-theme="light"] #dashboard aside button{
+ color:#536d75!important;background:transparent!important;border-color:transparent!important;
+ box-shadow:none!important;opacity:1!important;filter:none!important
+}
+html[data-theme="light"] #dashboard aside button .nav-label,
+html[data-theme="light"] #dashboard aside button .notes-nav-label,
+html[data-theme="light"] #dashboard aside button .nav-icon{color:#536d75!important;stroke:currentColor!important;opacity:1!important}
+html[data-theme="light"] #dashboard aside button:hover{
+ color:#087b60!important;background:#e8f4f0!important;border-color:#c9e5db!important
+}
+html[data-theme="light"] #dashboard aside button.active{
+ color:#007e60!important;background:linear-gradient(110deg,#dff3ec,#eef8f5)!important;
+ border-color:#b9dfd1!important;box-shadow:inset -3px 0 0 #009f78!important
+}
+html[data-theme="light"] #dashboard aside button.active .nav-label,
+html[data-theme="light"] #dashboard aside button.active .nav-icon{color:#007e60!important}
+html[data-theme="light"] #dashboard aside #logoutBtn{
+ color:#a43d50!important;background:#fff4f5!important;border-color:#efd2d7!important
+}
+html[data-theme="light"] #dashboard .top{
+ background:linear-gradient(125deg,#fff,#f2f7f6)!important;
+ border-color:#d7e4e5!important;box-shadow:0 10px 28px rgba(35,69,74,.06)!important
+}
+html[data-theme="light"] #dashboard .top h1,
+html[data-theme="light"] #dashboard main>section>h2,
+html[data-theme="light"] #dashboard .top h2,
+html[data-theme="light"] #dashboard .section h2{color:#19343d!important}
+html[data-theme="light"] #dashboard .top p,
+html[data-theme="light"] #dashboard .top #userEmail{color:#617980!important}
+html[data-theme="light"] #dashboard .accent{color:#008b69!important}
+html[data-theme="light"] #dashboard .card,
+html[data-theme="light"] #dashboard .panel{
+ background:linear-gradient(145deg,#fff,#f6f9f9)!important;
+ border-color:#d6e3e4!important;color:#19343d!important;
+ box-shadow:0 9px 26px rgba(35,69,74,.055)!important
+}
+html[data-theme="light"] #dashboard .card:before{background:linear-gradient(90deg,transparent,#00a77c,transparent)!important;opacity:.35!important}
+html[data-theme="light"] #dashboard .card small,
+html[data-theme="light"] #dashboard .card label{color:#6c8289!important}
+html[data-theme="light"] #dashboard .value{color:#173943!important}
+html[data-theme="light"] #dashboard .section h2,
+html[data-theme="light"] #dashboard .page h2,
+html[data-theme="light"] #dashboard .page h3{color:#193943!important}
+html[data-theme="light"] #dashboard .empty,
+html[data-theme="light"] #dashboard .muted,
+html[data-theme="light"] #dashboard footer{color:#71868c!important}
+html[data-theme="light"] #dashboard .account-item{
+ background:#f8fbfb!important;border-color:#d7e4e5!important;color:#1b3942!important
+}
+html[data-theme="light"] #dashboard .account-item p{color:#657d84!important}
+html[data-theme="light"] #dashboard table{color:#25434b}
+html[data-theme="light"] #dashboard th{background:#eaf4f1!important;color:#087e62!important}
+html[data-theme="light"] #dashboard td{color:#38545c!important}
+html[data-theme="light"] #dashboard tbody tr:hover td{background:#f0f7f5!important}
+html[data-theme="light"] #dashboard input,
+html[data-theme="light"] #dashboard select,
+html[data-theme="light"] #dashboard textarea{
+ background:#f8fbfb!important;border-color:#d1dfe1!important;color:#193943!important
+}
+html[data-theme="light"] #dashboard input::placeholder,
+html[data-theme="light"] #dashboard textarea::placeholder{color:#8a9da2!important}
+html[data-theme="light"] #dashboard input:focus,
+html[data-theme="light"] #dashboard select:focus,
+html[data-theme="light"] #dashboard textarea:focus{border-color:#009f78!important;box-shadow:0 0 0 3px rgba(0,159,120,.12)!important}
+html[data-theme="light"] #dashboard button:not(aside button):not(.theme-toggle):not(.profile-toggle):not(.profile-manage-btn):not(.profile-delete-btn){
+ color:#06372b
+}
+html[data-theme="light"] #dashboard .theme-toggle{
+ background:#e4f4ef!important;border:1px solid #b8dfd2!important;color:#087d61!important;
+ box-shadow:none!important
+}
+html[data-theme="light"] #dashboard .profile-toggle{
+ background:linear-gradient(145deg,#e4f5ef,#f7fbfa)!important;
+ color:#087e62!important;border-color:#a9d9ca!important;box-shadow:0 3px 12px rgba(0,137,101,.10)!important
+}
+html[data-theme="light"] #dashboard .profile-menu{
+ background:#fff!important;border-color:#d4e3e2!important;color:#193943!important;
+ box-shadow:0 14px 34px rgba(28,61,66,.14)!important
+}
+html[data-theme="light"] #dashboard .profile-menu strong{color:#087e62!important}
+html[data-theme="light"] #dashboard .profile-menu span{color:#526b73!important}
+html[data-theme="light"] #dashboard .profile-manage-btn{
+ background:#e8f5f0!important;border-color:#c5e4d8!important;color:#087d61!important
+}
+html[data-theme="light"] #dashboard .profile-page-heading h2,
+html[data-theme="light"] #dashboard .profile-hero-info h3,
+html[data-theme="light"] #dashboard .profile-section-heading h3{color:#193943!important}
+html[data-theme="light"] #dashboard .profile-page-heading p,
+html[data-theme="light"] #dashboard .profile-hero-info p,
+html[data-theme="light"] #dashboard .profile-member-since,
+html[data-theme="light"] #dashboard .profile-section-heading p,
+html[data-theme="light"] #dashboard .profile-form label{color:#617980!important}
+html[data-theme="light"] #dashboard .profile-hero-card,
+html[data-theme="light"] #dashboard .profile-section-card{
+ background:linear-gradient(135deg,#fff,#f0f7f5)!important;border-color:#d2e5df!important;color:#193943!important
+}
+html[data-theme="light"] #dashboard .profile-avatar-large,
+html[data-theme="light"] #dashboard .profile-section-icon{
+ background:#e4f5ef!important;border-color:#b8dfd2!important;color:#087e62!important
+}
+html[data-theme="light"] #dashboard .profile-form input,
+html[data-theme="light"] #dashboard .profile-form select{
+ background:#f8fbfb!important;border-color:#d1dfe1!important;color:#193943!important
+}
+html[data-theme="light"] #dashboard .subscription-empty{
+ background:#f7fbfa!important;border-color:#cbdedb!important
+}
+html[data-theme="light"] #dashboard .subscription-empty strong{color:#23434b!important}
+html[data-theme="light"] #dashboard .subscription-empty p{color:#637b83!important}
+html[data-theme="light"] #dashboard .bot-page-heading,
+html[data-theme="light"] #dashboard .bot-status-card{
+ background:linear-gradient(140deg,#fff,#f0f7f5)!important;border-color:#d2e3e1!important;color:#193943!important
+}
+html[data-theme="light"] #dashboard .bot-page-heading h2,
+html[data-theme="light"] #dashboard .bot-status-card strong,
+html[data-theme="light"] #dashboard .bot-empty-state strong,
+html[data-theme="light"] #dashboard .bot-config-list b{color:#193943!important}
+html[data-theme="light"] #dashboard .bot-page-heading p,
+html[data-theme="light"] #dashboard .bot-status-card small,
+html[data-theme="light"] #dashboard .bot-status-card em,
+html[data-theme="light"] #dashboard .bot-config-list span{color:#637b83!important}
+html[data-theme="light"] #dashboard .bot-status-icon,
+html[data-theme="light"] #dashboard .bot-empty-state{color:#008e6d!important}
+html[data-theme="light"] #dashboard .bot-lock,
+html[data-theme="light"] #dashboard .bot-empty-tag{background:#f1f7f5;border-color:#d0e1dc;color:#637b83}
+html[data-theme="light"] #dashboard .bot-notice{background:#fff8e9;border-color:#ead8a8;color:#8b681c}
+html[data-theme="light"] #dashboard .bot-notice span{color:#806a3a}
+html[data-theme="light"] #dashboard .bot-safe-note{color:#826b36}
+html[data-theme="light"] #dashboard .profile-danger-zone{background:linear-gradient(120deg,#fff4f5,#fffafa);border-color:#edcbd1}
+html[data-theme="light"] #dashboard .profile-danger-zone h3{color:#8f3345}
+html[data-theme="light"] #dashboard .profile-danger-zone p{color:#805d65}
+html[data-theme="light"] #dashboard .profile-delete-btn{background:#fff0f2!important;color:#a43d50!important}
+html[data-theme="light"] #dashboard .calendar-day-detail{color:#193943!important}
+html[data-theme="light"] #dashboard footer{border-color:#d7e4e5!important}
