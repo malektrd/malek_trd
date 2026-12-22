@@ -96,6 +96,30 @@
   <div class="card"><small>عدد الصفقات</small><div class="value" id="totalTrades">0</div></div>
   <div class="card"><small>معامل الربحية</small><div class="value" id="profitFactor">0</div></div>
  </div>
+
+<section class="trading-calendar panel" id="tradingCalendar" aria-labelledby="calendarTitle">
+ <div class="calendar-heading">
+  <div><span class="calendar-eyebrow">TRADING ACTIVITY</span><h2 id="calendarTitle">تقويم التداول التفاعلي</h2><p>استكشف نشاطك ونتائج صفقاتك يوماً بيوم</p></div>
+  <label class="calendar-filter-label" for="calendarMarketFilter">السوق
+   <select id="calendarMarketFilter"><option value="all">جميع الأسواق</option><option value="XAUUSD">الذهب · XAUUSD</option><option value="NAS100">ناسداك · NASDAQ</option><option value="XAGUSD">الفضة · XAGUSD</option><option value="DXY">مؤشر الدولار · DXY</option></select>
+  </label>
+ </div>
+ <div class="calendar-month-bar"><div class="calendar-month-controls"><button type="button" id="calendarPrev" class="calendar-arrow" aria-label="الشهر السابق">‹</button><h3 id="calendarMonthLabel">—</h3><button type="button" id="calendarNext" class="calendar-arrow" aria-label="الشهر التالي">›</button></div><button type="button" id="calendarToday" class="calendar-today">اليوم</button></div>
+ <div class="calendar-month-stats">
+  <div class="calendar-stat"><span>صافي الشهر</span><strong id="calendarMonthPnl">—</strong></div>
+  <div class="calendar-stat"><span>الصفقات</span><strong id="calendarMonthTrades">0</strong></div>
+  <div class="calendar-stat"><span>نسبة الفوز</span><strong id="calendarMonthWinRate">—</strong></div>
+  <div class="calendar-stat"><span>أفضل يوم</span><strong id="calendarBestDay">—</strong></div>
+ </div>
+ <div class="calendar-weekdays" aria-hidden="true"><span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span><span>السبت</span></div>
+ <div class="calendar-days" id="calendarDays" aria-label="أيام الشهر"></div>
+ <div class="calendar-legend"><span><i class="legend-dot profit"></i>يوم رابح</span><span><i class="legend-dot loss"></i>يوم خاسر</span><span><i class="legend-dot neutral"></i>تعادل</span><span><i class="legend-dot empty"></i>دون تداول</span></div>
+ <div class="calendar-day-detail" id="calendarDayDetail" aria-live="polite">
+  <div class="calendar-detail-heading"><div><span class="calendar-eyebrow">DAILY BREAKDOWN</span><h3 id="calendarSelectedDate">تفاصيل اليوم</h3></div><strong id="calendarSelectedPnl">—</strong></div>
+  <div class="calendar-detail-metrics"><div><span>الصفقات</span><strong id="calendarSelectedCount">0</strong></div><div><span>الرابحة</span><strong id="calendarSelectedWins">0</strong></div><div><span>الخاسرة</span><strong id="calendarSelectedLosses">0</strong></div></div>
+  <div id="calendarSelectedTrades" class="calendar-selected-trades"><p class="calendar-empty-state">اختر يوماً من التقويم لعرض تفاصيل صفقاته.</p></div>
+ </div>
+</section>
 <div class="analytics-charts">
   <div class="analytics-chart-card">
     <div class="analytics-chart-header">
