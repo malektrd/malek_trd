@@ -31,7 +31,7 @@ async function loadPersonalProfile(){
  const [accountsResult]=await Promise.all([db.from("trading_accounts").select("id",{count:"exact",head:true}).eq("user_id",user.id)]);
  profileSet("profileAccountsCount",accountsResult.count??0);
  // Trades are associated through trading accounts; the trade total is derived from the already-loaded account-scoped list.
- profileSet("profileTradesCount",Array.isArray(window.trades)?window.trades.length:0);
+ profileSet("profileTradesCount",typeof trades!=="undefined"&&Array.isArray(trades)?trades.length:0);
  profileSet("profilePlanName","لم يتم تحديد باقة");profileSet("profilePlanStatus","بانتظار ربط نظام الاشتراكات");
  profileSet("profileSubscriptionState","غير مربوط");profileSet("profileSubscriptionExpiry","—");
 }
