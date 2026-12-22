@@ -46,6 +46,14 @@ function placeAIFab(x,y,persist=false){
 }
 function restoreAIFabPosition(){
   try{
+    // Keep the floating assistant clear of the trading calendar on compact screens.
+    if(window.innerWidth<=700){
+      const rect=malekAIToggle.getBoundingClientRect();
+      const x=12;
+      const y=Math.max(12,window.innerHeight-rect.height-128);
+      placeAIFab(x,y,true);
+      return;
+    }
     const saved=JSON.parse(localStorage.getItem(MALEK_AI_POSITION_KEY)||"null");
     if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)) placeAIFab(saved.x,saved.y);
   }catch(_){}
