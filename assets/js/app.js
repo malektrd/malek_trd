@@ -39,7 +39,7 @@ function goPage(page){
   home:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", bot:"MALEK AI BOT", notes:"ملاحظاتي"
+  analytics:"تحليل الأداء", bot:"MALEK AI BOT", notes:"ملاحظاتي", profile:"مركز الحساب"
  };
 
  $("welcome").textContent=titles[page];
@@ -50,6 +50,7 @@ function goPage(page){
  if(page==="analytics")calculateAnalytics();
  if(page==="bot" && typeof loadBotDashboard==="function")loadBotDashboard();
  if(page==="notes")loadNotes();
+ if(page==="profile" && typeof loadProfileCenter==="function")loadProfileCenter();
 }
 
 document.querySelectorAll("aside button[data-page]").forEach(btn=>{
@@ -128,6 +129,7 @@ function translate(){
  $("profileTitle").textContent=t.profile;
  $("profileToggleLabel").textContent=t.profileShortcut;
  $("profileToggle").setAttribute("aria-label",t.profile);
+ document.dispatchEvent(new CustomEvent("app-language-change",{detail:{language:currentLanguage}}));
 }
 
 $("languageBtn").onclick=()=>{
