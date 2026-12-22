@@ -176,3 +176,39 @@ document.querySelectorAll("#malekAIBox [data-ai-prompt]").forEach(button => {
     sendMalekAIMessage(button.dataset.aiPrompt);
   });
 });
+
+// Guided product navigation: the assistant can take the user to the relevant workspace.
+document.querySelectorAll("#malekAIBox [data-ai-action]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const action = button.dataset.aiAction;
+    openMalekAI();
+
+    if (action === "guide") {
+      sendMalekAIMessage(
+        "أريد دليلاً عملياً لاستخدام MALEK TRD. اشرح لي التنقل بين لوحة التحكم وحسابات التداول وسجل الصفقات وتحليل الأداء والملاحظات وMALEK AI BOT. وضّح وظيفة كل صفحة، وكيف أبدأ من إضافة حساب تداول ثم تسجيل صفقة ومراجعة النتائج. اجعل الخطوات قصيرة ومرقمة، ولا تفترض وجود ميزة غير ظاهرة في المنصة."
+      );
+      return;
+    }
+
+    if (action === "record") {
+      if (typeof goPage === "function") goPage("trades");
+      appendAIMessage(
+        "نقلتُك إلى سجل الصفقات. اضغط «تسجيل صفقة جديدة» لفتح النموذج. إذا لم يكن لديك حساب تداول مضاف، انتقل أولاً إلى «حسابات التداول» وأضف حسابك.",
+        "ai-assistant-message"
+      );
+      window.setTimeout(() => {
+        if (typeof openTradeForm === "function" && !document.getElementById("tradeForm")) {
+          openTradeForm().catch(() => {});
+        }
+      }, 350);
+      return;
+    }
+
+    if (action === "review") {
+      if (typeof goPage === "function") goPage("analytics");
+      sendMalekAIMessage(
+        "قيّم أدائي في التداول اعتماداً على سجل صفقاتي المسجل في المنصة. أريد تقييماً صريحاً بلا مجاملة: حلّل صافي النتيجة، نسبة الفوز والخسارة، معامل الربحية، متوسط الربح والخسارة، المخاطرة، الالتزام بالخطة، تكرار الأخطاء والحالة النفسية إن توفرت. اذكر الأدلة والأرقام، وافصل بين ما تثبته البيانات وما لا يمكن استنتاجه. إذا كانت العينة صغيرة فقل ذلك بوضوح، ولا تصدر حكماً قاطعاً."
+      );
+    }
+  });
+});
