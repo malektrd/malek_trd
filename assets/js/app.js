@@ -11,7 +11,7 @@ const db=window.supabase.createClient(
 
 const $=id=>document.getElementById(id);
 
-let currentLanguage="ar";
+let currentLanguage=localStorage.getItem("malektrd_language")==="en"?"en":"ar";
 let trades=[];
 let accounts=[];
 let currentPage="home";
@@ -132,116 +132,7 @@ function translate(){
  let node;while((node=walker.nextNode())){const raw=node.nodeValue,trimmed=raw.trim();if(!trimmed)continue;const arabic=Object.keys(uiEnglish).find(k=>uiEnglish[k]===trimmed);const translated=currentLanguage==="en"?(uiEnglish[trimmed]||trimmed):(arabic||trimmed);if(translated!==trimmed)node.nodeValue=raw.replace(trimmed,translated);}
  const avatar=$("dashboardProfileShortcut");if(avatar){avatar.setAttribute("aria-label",currentLanguage==="ar"?"الصفحة الشخصية":"My Profile");avatar.title=currentLanguage==="ar"?"الصفحة الشخصية":"My Profile";}
 }
-function setLanguage(language){currentLanguage=language;translate();}
-use strict";
-
-// Supabase configuration
-const SUPABASE_URL="https://zguyqqbjanpxxhellyly.supabase.co";
-const SUPABASE_KEY="sb_publishable_9-S4XCBbJm0Rf2oyOsm6gQ_P5N174sz";
-
-const db=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
-
-const $=id=>document.getElementById(id);
-
-let currentLanguage="ar";
-let trades=[];
-let accounts=[];
-let currentPage="home";
-let authMode="login";
-
-function showMessage(message,success=false){
- $("message").textContent=message;
- $("message").style.color=success?"#36d6a5":"#ff8585";
-}
-
-function goPage(page){
- currentPage=page;
-
- document.querySelectorAll(".page").forEach(el=>{
-  el.classList.remove("active");
- });
-
- $("page-"+page).classList.add("active");
-
- document.querySelectorAll("aside button[data-page]").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.page===page);
- });
-
- const titles={
-  home:"لوحة التحكم",
-  accounts:"حسابات التداول",
-  trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", notes:"ملاحظاتي", journal:"مفكرة التداول", profile:"الصفحة الشخصية"
- };
-
- $("welcome").textContent=currentLanguage==="en"?({home:"Dashboard",accounts:"Trading Accounts",trades:"Trade History",analytics:"Performance Analytics",notes:"My Notes",journal:"Trading Journal",profile:"My Profile"}[page]):titles[page];
-
- if(page==="home"){updateDashboard();}
- if(page==="accounts")loadTradingAccounts();
- if(page==="trades")loadTrades();
- if(page==="analytics")calculateAnalytics();
- if(page==="notes")loadNotes();
-  if(page==="journal"&&typeof initTradingJournal==="function")initTradingJournal();
-  if(page==="profile"&&typeof loadPersonalProfile==="function")loadPersonalProfile();
-}
-
-document.querySelectorAll("aside button[data-page]").forEach(btn=>{
- btn.onclick=()=>goPage(btn.dataset.page);
-});
-
-function showLanding(){
-  $("landingPage").style.display="block";
-  $("authBox").style.display="none";
-  $("publicFooter").style.display="flex";
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-function showAuth(mode="login"){
-  authMode=mode;
-  $("landingPage").style.display="none";
-  $("publicFooter").style.display="none";
-  $("authBox").style.display="block";
-  $("loginTitle").textContent=mode==="signup"?"إنشاء حساب جديد في MALEK TRD":"تسجيل الدخول إلى MALEK TRD";
-  $("loginBtn").style.display=mode==="signup"?"none":"block";
-  $("signupBtn").style.display=mode==="signup"?"block":"none";
-  $("message").textContent="";
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-// Language
-const translations={
- ar:{
-  title:"مرحباً بك في MALEK TRD",
-  email:"البريد الإلكتروني",
-  password:"كلمة المرور",
-  signup:"إنشاء حساب جديد",
-  login:"تسجيل الدخول",
-  dashboard:"لوحة التحكم",
-  accounts:"حسابات التداول",
-  trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", notes:"ملاحظاتي",
-  journal:"مفكرة التداول",
-  profile:"الصفحة الشخصية",
-  logout:"تسجيل الخروج"
- },
- en:{
-  title:"Welcome to MALEK TRD",
-  email:"Email address",
-  password:"Password",
-  signup:"Create Account",
-  login:"Login",
-  dashboard:"Dashboard",
-  accounts:"Trading Accounts",
-  trades:"Trade Journal",
-  analytics:"Performance Analytics",
-  notes:"My Notes",
-  journal:"Trading Journal",
-  profile:"My Profile",
-  logout:"Logout"
- }
-};
+function setLanguage(language){currentLanguage=language;localStorage.setItem("malektrd_language",language);translate();}
 
 const toggleLanguage=()=>setLanguage(currentLanguage==="ar"?"en":"ar");
 $("languageBtn").onclick=toggleLanguage;
