@@ -842,3 +842,43 @@ button:focus-visible,a:focus-visible{outline:2px solid #57edc1!important;outline
  html{scroll-behavior:auto}
  .service-card,.service-card:hover,#malekAIToggle{transition:none;transform:none}
 }
+
+
+/* MALEK AI — compact mobile chat window */
+@media(max-width:700px){
+ #malekAIBox{
+  top:auto!important;
+  right:12px!important;
+  left:12px!important;
+  bottom:calc(54px + env(safe-area-inset-bottom) + 12px)!important;
+  width:auto!important;
+  max-width:none!important;
+  height:min(590px,calc(100dvh - 190px))!important;
+  max-height:calc(100dvh - 170px)!important;
+  border-radius:20px!important;
+ }
+ #malekAIBox .ai-head{flex:0 0 54px!important;height:54px!important;padding:8px 12px!important}
+ #malekAIBox .ai-bot-icon{width:32px!important;height:32px!important;font-size:18px!important}
+ #malekAIBox .ai-title{font-size:14px!important}
+ #malekAIBox .ai-subtitle{font-size:10px!important}
+ #malekAIBox .ai-profile{flex:0 0 76px!important;height:76px!important;min-height:76px!important}
+ #malekAIBox .ai-profile:before{width:72px!important;height:72px!important}
+ #malekAIBox .ai-profile .ai-avatar{width:66px!important;height:72px!important}
+ #malekAIBox .ai-status{bottom:3px!important;padding:3px 9px!important;font-size:9px!important}
+ #malekAIBox .ai-welcome{margin:0 10px 7px!important;padding:7px 10px!important;font-size:11px!important;line-height:1.55!important}
+ #malekAIBox .ai-quick-actions{padding:0 10px 7px!important;gap:6px!important}
+ #malekAIBox .ai-quick-actions button{min-height:34px!important;padding:6px 7px!important;font-size:10px!important;border-radius:10px!important}
+ #malekAIBox #malekAIMessages{flex:1 1 0!important;min-height:0!important;height:auto!important;padding:7px 10px 10px!important;font-size:12px!important}
+ #malekAIBox #malekAIMessages .ai-assistant-message,
+ #malekAIBox #malekAIMessages .ai-user-message{padding:9px 11px!important;margin:7px 0!important;font-size:12px!important;line-height:1.65!important}
+ #malekAIBox .ai-compose{padding:9px 10px!important;gap:7px!important}
+ #malekAIInput{min-height:42px!important;padding:10px 12px!important;font-size:12px!important}
+ #malekAISend{width:40px!important;height:40px!important;flex:0 0 40px!important}
+}
+@media(max-width:390px){
+ #malekAIBox{height:min(540px,calc(100dvh - 205px))!important}
+ #malekAIBox .ai-profile{flex-basis:68px!important;height:68px!important;min-height:68px!important}
+ #malekAIBox .ai-profile:before{width:64px!important;height:64px!important}
+ #malekAIBox .ai-profile .ai-avatar{width:58px!important;height:64px!important}
+ #malekAIBox .ai-welcome{font-size:10px!important}
+}
