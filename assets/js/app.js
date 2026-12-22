@@ -42,7 +42,7 @@ function goPage(page){
   analytics:"تحليل الأداء", notes:"ملاحظاتي", journal:"مفكرة التداول", profile:"الصفحة الشخصية"
  };
 
- $("welcome").textContent=titles[page];
+ $("welcome").textContent=(currentLanguage==="en"?({home:"Dashboard",accounts:"Trading Accounts",trades:"Trade History",analytics:"Performance Analytics",notes:"My Notes",journal:"Trading Journal",profile:"My Profile"}[page]):titles[page]);
 
  if(page==="home"){updateDashboard();}
  if(page==="accounts")loadTradingAccounts();
