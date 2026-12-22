@@ -7,12 +7,12 @@
   script.async=true;
   script.innerHTML=JSON.stringify({
     symbols:[
-      {proName:"OANDA:XAUUSD",title:"الذهب"},
+      {proName:"OANDA:XAUUSD",title:document.documentElement.lang==="en"?"Gold":"الذهب"},
       {proName:"CAPITALCOM:NAS100",title:"NASDAQ 100"},
-      {proName:"CAPITALCOM:DXY",title:"مؤشر الدولار"},
-      {proName:"OANDA:XAGUSD",title:"الفضة"},
+      {proName:"CAPITALCOM:DXY",title:document.documentElement.lang==="en"?"Dollar Index":"مؤشر الدولار"},
+      {proName:"OANDA:XAGUSD",title:document.documentElement.lang==="en"?"Silver":"الفضة"},
       {proName:"FX:EURUSD",title:"EUR/USD"},
-      {proName:"TVC:USOIL",title:"النفط WTI"}
+      {proName:"TVC:USOIL",title:document.documentElement.lang==="en"?"WTI Oil":"النفط WTI"}
     ],
     showSymbolLogo:true,
     colorTheme:"dark",
