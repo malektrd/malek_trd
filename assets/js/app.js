@@ -86,7 +86,7 @@ const translations={
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
   analytics:"تحليل الأداء", bot:"MALEK AI BOT", notes:"ملاحظاتي",
-  logout:"تسجيل الخروج", profile:"الملف الشخصي"
+  logout:"تسجيل الخروج", profile:"الملف الشخصي", profileShortcut:"حسابي"
  },
  en:{
   title:"Welcome to MALEK TRD",
@@ -100,7 +100,7 @@ const translations={
   analytics:"Performance Analytics",
   bot:"MALEK AI BOT",
   notes:"My Notes",
-  logout:"Logout", profile:"My Profile"
+  logout:"Logout", profile:"My Profile", profileShortcut:"Profile"
  }
 };
 
@@ -125,6 +125,7 @@ function translate(){
 
  $("logoutBtn").textContent=t.logout;
  $("profileTitle").textContent=t.profile;
+ $("profileToggleLabel").textContent=t.profileShortcut;
  $("profileToggle").setAttribute("aria-label",t.profile);
 }
 
@@ -249,6 +250,10 @@ async function refreshInterface(){
   $("authBox").style.display="none";
   $("userEmail").textContent=session.user.email;
   $("profileEmail").textContent=session.user.email;
+  const profileToggle=$("profileToggle");
+  const profileWrap=profileToggle?.closest(".profile-wrap");
+  if(profileToggle){profileToggle.hidden=false;profileToggle.style.setProperty("display","flex","important");}
+  if(profileWrap){profileWrap.hidden=false;profileWrap.style.setProperty("display","block","important");}
   $("profileMenu").hidden=true;
   $("profileToggle").setAttribute("aria-expanded","false");
   await loadTradingAccounts();
@@ -266,12 +271,17 @@ async function refreshInterface(){
 }
 
 
-// Initial startup
+// Initial startup. Wait until every dashboard script has loaded before the first session refresh.
 $("landingPage").style.display="block";
 $("authBox").style.display="none";
 translate();
 
-refreshInterface();
+document.addEventListener("DOMContentLoaded",()=>{
+ refreshInterface().catch(error=>{
+  console.error("Application startup failed:",error);
+  showMessage("تعذر تحميل لوحة التحكم. حدّث الصفحة وحاول مجدداً.");
+ });
+},{once:true});
 
 let authRefreshQueued=false;
 db.auth.onAuthStateChange((event)=>{
