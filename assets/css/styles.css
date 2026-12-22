@@ -1622,3 +1622,31 @@ html[data-theme="light"] #tradingCalendar .tz-day.flat .tz-day-number{
  #marketTicker .tradingview-widget-container__widget{height:54px!important}
  #tradingCalendar .calendar-day-detail{scroll-margin-bottom:90px}
 }
+
+
+/* Dashboard financial KPI semantics: green = positive, red = negative. */
+#dashboard #userEmail{display:none!important}
+#dashboard .card .value.positive{color:#00d6a0!important;text-shadow:0 0 16px rgba(0,214,160,.12)}
+#dashboard .card .value.negative{color:#ff7180!important;text-shadow:0 0 16px rgba(255,113,128,.10)}
+#dashboard .card .value.neutral{color:#d9e5e8!important}
+#dashboard .rate-breakdown{
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:9px;
+ font-size:11px;font-weight:700;letter-spacing:.1px
+}
+#dashboard .rate-breakdown span{display:inline-flex;align-items:center;gap:5px}
+#dashboard .rate-breakdown strong{font-size:12px}
+#dashboard .rate-breakdown .rate-win,
+#dashboard .rate-breakdown .rate-win strong{color:#00d6a0}
+#dashboard .rate-breakdown .rate-loss,
+#dashboard .rate-breakdown .rate-loss strong{color:#ff7180}
+html[data-theme="light"] #dashboard .card .value.positive{color:#008b68!important;text-shadow:none}
+html[data-theme="light"] #dashboard .card .value.negative{color:#c63850!important;text-shadow:none}
+html[data-theme="light"] #dashboard .card .value.neutral{color:#526b73!important}
+html[data-theme="light"] #dashboard .rate-breakdown .rate-win,
+html[data-theme="light"] #dashboard .rate-breakdown .rate-win strong{color:#008b68!important}
+html[data-theme="light"] #dashboard .rate-breakdown .rate-loss,
+html[data-theme="light"] #dashboard .rate-breakdown .rate-loss strong{color:#c63850!important}
+@media(max-width:520px){
+ #dashboard .rate-breakdown{gap:7px;font-size:9px}
+ #dashboard .rate-breakdown strong{font-size:10px}
+}
