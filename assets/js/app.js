@@ -123,7 +123,8 @@ function translate(){
   if(label){const target=btn.querySelector(".notes-nav-label, .nav-label");if(target)target.textContent=label;else btn.textContent=label;}
  });
 
- $("logoutBtn").textContent=t.logout;
+ const logoutLabel=$("logoutBtn").querySelector(".logout-label");
+ if(logoutLabel)logoutLabel.textContent=t.logout;else $("logoutBtn").textContent=t.logout;
  $("profileTitle").textContent=t.profile;
  $("profileToggleLabel").textContent=t.profileShortcut;
  $("profileToggle").setAttribute("aria-label",t.profile);
