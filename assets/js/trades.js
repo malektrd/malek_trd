@@ -482,3 +482,124 @@ async function deleteTrade(trade){
   if(error) return alert("تعذر حذف الصفقة: "+error.message);
   await loadTrades();
 }
+
+
+// Interactive trading calendar — derives every figure from the authenticated user's trades.
+let calendarViewDate=new Date();
+let calendarSelectedDate=null;
+
+function calendarDateKey(value){
+ const date=value instanceof Date?value:new Date(value);
+ if(Number.isNaN(date.getTime()))return "";
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+ const get=type=>parts.find(part=>part.type===type)?.value||"";
+ return get("year")+"-"+get("month")+"-"+get("day");
+}
+function calendarMoney(value){
+ const number=Number(value)||0;
+ return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"}).format(number);
+}
+function calendarMonthName(date){
+ return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);
+}
+function calendarDayName(key){
+ const [y,m,d]=key.split("-").map(Number);
+ return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Riyadh"}).format(new Date(Date.UTC(y,m-1,d,9)));
+}
+function calendarTradesForView(){
+ const market=$("calendarMarketFilter")?.value||"all";
+ return (trades||[]).filter(trade=>{
+  if(market!=="all"&&String(trade.symbol||"").toUpperCase()!==market)return false;
+  return Boolean(trade.opened_at);
+ });
+}
+function renderTradingCalendar(){
+ const root=$("tradingCalendar");
+ if(!root)return;
+ const lang=document.documentElement.lang==="en"?"en":"ar";
+ const words=lang==="en"?{
+  title:"Trading Calendar",subtitle:"Explore your trading activity and results day by day",market:"Market",all:"All markets",gold:"Gold · XAUUSD",nas:"Nasdaq · NASDAQ",silver:"Silver · XAGUSD",dxy:"Dollar Index · DXY",today:"Today",net:"Net P&L",count:"Trades",win:"Win rate",best:"Best day",profit:"Profitable",loss:"Losing",flat:"Break-even",none:"No trades",detail:"Day details",daily:"DAILY BREAKDOWN",wins:"Wins",losses:"Losses",choose:"Select a day to view its trades.",noTrades:"No trades recorded for this day.",buy:"Buy",sell:"Sell",prev:"Previous month",next:"Next month"
+ }:{
+  title:"تقويم التداول التفاعلي",subtitle:"استكشف نشاطك ونتائج صفقاتك يوماً بيوم",market:"السوق",all:"جميع الأسواق",gold:"الذهب · XAUUSD",nas:"ناسداك · NASDAQ",silver:"الفضة · XAGUSD",dxy:"مؤشر الدولار · DXY",today:"اليوم",net:"صافي الشهر",count:"الصفقات",win:"نسبة الفوز",best:"أفضل يوم",profit:"يوم رابح",loss:"يوم خاسر",flat:"تعادل",none:"دون تداول",detail:"تفاصيل اليوم",daily:"ملخص اليوم",wins:"الرابحة",losses:"الخاسرة",choose:"اختر يوماً من التقويم لعرض تفاصيل صفقاته.",noTrades:"لا توجد صفقات مسجلة في هذا اليوم.",buy:"شراء",sell:"بيع",prev:"الشهر السابق",next:"الشهر التالي"
+ };
+ $("calendarTitle").textContent=words.title;
+ root.querySelector(".calendar-heading p").textContent=words.subtitle;
+ root.querySelector(".calendar-filter-label").firstChild.textContent=words.market+" ";
+ const marketSelect=$("calendarMarketFilter");
+ const options=[words.all,words.gold,words.nas,words.silver,words.dxy];
+ marketSelect.querySelectorAll("option").forEach((option,index)=>option.textContent=options[index]||option.textContent);
+ $("calendarToday").textContent=words.today;
+ $("calendarPrev").setAttribute("aria-label",words.prev);
+ $("calendarNext").setAttribute("aria-label",words.next);
+ const weekdayLabels=lang==="en"?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+ root.querySelectorAll(".calendar-weekdays span").forEach((el,i)=>el.textContent=weekdayLabels[i]);
+ const statLabels=root.querySelectorAll(".calendar-stat span");
+ [words.net,words.count,words.win,words.best].forEach((label,i)=>{if(statLabels[i])statLabels[i].textContent=label});
+ const legend=root.querySelectorAll(".calendar-legend span");
+ [words.profit,words.loss,words.flat,words.none].forEach((label,i)=>{if(legend[i])legend[i].lastChild.textContent=label});
+ root.querySelector(".calendar-eyebrow").textContent="TRADING ACTIVITY";
+ root.querySelector(".calendar-detail-heading .calendar-eyebrow").textContent=words.daily;
+ const selectedTrades=root.querySelector("#calendarSelectedTrades");
+ const all=calendarTradesForView();
+ const y=calendarViewDate.getFullYear(),m=calendarViewDate.getMonth();
+ $("calendarMonthLabel").textContent=calendarMonthName(calendarViewDate);
+ const monthTrades=all.filter(trade=>{const key=calendarDateKey(trade.opened_at);return key.startsWith(y+"-"+String(m+1).padStart(2,"0")+"-")});
+ const monthPnl=monthTrades.reduce((sum,trade)=>sum+(Number(trade.profit_loss)||0),0);
+ const wins=monthTrades.filter(trade=>(Number(trade.profit_loss)||0)>0).length;
+ const bestByDay={};
+ monthTrades.forEach(trade=>{const key=calendarDateKey(trade.opened_at);bestByDay[key]=(bestByDay[key]||0)+(Number(trade.profit_loss)||0)});
+ const best=Object.entries(bestByDay).sort((a,b)=>b[1]-a[1])[0];
+ $("calendarMonthPnl").textContent=calendarMoney(monthPnl);
+ $("calendarMonthPnl").className=monthPnl>0?"positive":monthPnl<0?"negative":"";
+ $("calendarMonthTrades").textContent=String(monthTrades.length);
+ $("calendarMonthWinRate").textContent=monthTrades.length?((wins/monthTrades.length)*100).toFixed(1)+"%":"—";
+ $("calendarBestDay").textContent=best&&best[1]>0?calendarMoney(best[1]):"—";
+ const dayMap={};
+ monthTrades.forEach(trade=>{const key=calendarDateKey(trade.opened_at);(dayMap[key]||(dayMap[key]=[])).push(trade)});
+ const firstDay=new Date(y,m,1).getDay();
+ const daysInMonth=new Date(y,m+1,0).getDate();
+ const cells=[];
+ for(let i=0;i<firstDay;i++)cells.push('<div class="calendar-day-cell is-blank" aria-hidden="true"></div>');
+ for(let day=1;day<=daysInMonth;day++){
+  const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  const dayRows=dayMap[key]||[];
+  const pnl=dayRows.reduce((sum,trade)=>sum+(Number(trade.profit_loss)||0),0);
+  const state=!dayRows.length?"empty":pnl>0?"profit":pnl<0?"loss":"neutral";
+  const selected=calendarSelectedDate===key;
+  const today=calendarDateKey(new Date())===key;
+  const stateLabel=state==="profit"?words.profit:state==="loss"?words.loss:state==="neutral"?words.flat:words.none;
+  cells.push('<button type="button" class="calendar-day-cell '+state+(selected?" selected":"")+(today?" is-today":"")+'" data-calendar-date="'+key+'" aria-label="'+escapeHTML(calendarDayName(key)+" — "+stateLabel)+'" aria-pressed="'+selected+'"><span class="calendar-day-number">'+day+'</span>'+(dayRows.length?'<span class="calendar-day-pnl">'+calendarMoney(pnl)+'</span><span class="calendar-day-count">'+dayRows.length+' '+(lang==="en"?"trades":"صفقة")+'</span>':'<span class="calendar-day-empty">—</span>')+'</button>');
+ }
+ $("calendarDays").innerHTML=cells.join("");
+ const detailKey=calendarSelectedDate&&calendarSelectedDate.startsWith(y+"-"+String(m+1).padStart(2,"0")+"-")?calendarSelectedDate:null;
+ if(!detailKey){
+  $("calendarSelectedDate").textContent=words.detail;
+  $("calendarSelectedPnl").textContent="—";
+  $("calendarSelectedCount").textContent="0";
+  $("calendarSelectedWins").textContent="0";
+  $("calendarSelectedLosses").textContent="0";
+  selectedTrades.innerHTML='<p class="calendar-empty-state">'+words.choose+'</p>';
+  return;
+ }
+ const rows=dayMap[detailKey]||[];
+ const pnl=rows.reduce((sum,trade)=>sum+(Number(trade.profit_loss)||0),0);
+ $("calendarSelectedDate").textContent=calendarDayName(detailKey);
+ $("calendarSelectedPnl").textContent=calendarMoney(pnl);
+ $("calendarSelectedPnl").className=pnl>0?"positive":pnl<0?"negative":"";
+ $("calendarSelectedCount").textContent=String(rows.length);
+ $("calendarSelectedWins").textContent=String(rows.filter(trade=>(Number(trade.profit_loss)||0)>0).length);
+ $("calendarSelectedLosses").textContent=String(rows.filter(trade=>(Number(trade.profit_loss)||0)<0).length);
+ selectedTrades.innerHTML=rows.length?rows.map(trade=>'<div class="calendar-trade-row"><div><strong>'+escapeHTML(trade.symbol||"—")+'</strong><span>'+escapeHTML(String(trade.direction||"").toLowerCase()==="buy"?words.buy:words.sell)+' · '+escapeHTML(trade.trading_session||"")+'</span></div><strong class="'+((Number(trade.profit_loss)||0)>0?"positive":(Number(trade.profit_loss)||0)<0?"negative":"")+'">'+calendarMoney(trade.profit_loss)+'</strong></div>').join(""):'<p class="calendar-empty-state">'+words.noTrades+'</p>';
+}
+
+$("calendarPrev")?.addEventListener("click",()=>{calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()-1,1);renderTradingCalendar()});
+$("calendarNext")?.addEventListener("click",()=>{calendarViewDate=new Date(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+1,1);renderTradingCalendar()});
+$("calendarToday")?.addEventListener("click",()=>{calendarViewDate=new Date();calendarSelectedDate=calendarDateKey(new Date());renderTradingCalendar()});
+$("calendarMarketFilter")?.addEventListener("change",()=>renderTradingCalendar());
+$("calendarDays")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-calendar-date]");
+ if(!button)return;
+ calendarSelectedDate=button.dataset.calendarDate;
+ renderTradingCalendar();
+});
+document.addEventListener("app-language-change",()=>renderTradingCalendar());
