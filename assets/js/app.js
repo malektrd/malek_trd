@@ -39,7 +39,7 @@ function goPage(page){
   home:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", notes:"ملاحظاتي", journal:"مفكرة التداول", profile:"الصفحة الشخصية", journal:"مفكرة التداول"
+  analytics:"تحليل الأداء", notes:"ملاحظاتي", journal:"مفكرة التداول", profile:"الصفحة الشخصية"
  };
 
  $("welcome").textContent=titles[page];
@@ -87,6 +87,8 @@ const translations={
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
   analytics:"تحليل الأداء", notes:"ملاحظاتي",
+  journal:"مفكرة التداول",
+  profile:"الصفحة الشخصية",
   logout:"تسجيل الخروج"
  },
  en:{
