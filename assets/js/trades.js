@@ -402,6 +402,7 @@ async function openTradeForm(existingTrade=null){
   };
   form.elements.status.addEventListener("change",syncTradeStatusFields);
   syncTradeStatusFields();
+  updateCapitalAfter();
 
   if(existingTrade){
     form.elements.direction.value=existingTrade.direction==="sell" ? "Sell" : "Buy";
