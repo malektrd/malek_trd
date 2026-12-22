@@ -305,7 +305,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 @keyframes malekPulse{50%{transform:scale(1.06);opacity:.55}}
 @keyframes malekThinking{50%{transform:translateY(-4px) scale(1.015)}}
 @keyframes malekSpeaking{to{transform:translateY(-2px) scale(1.025)}}
-@media(max-width:520px){#malekAIBox{right:10px;bottom:138px;width:calc(100vw - 20px);height:min(680px,calc(100dvh - 105px))}#malekAIToggle{right:12px;bottom:12px}}
+@media(max-width:520px){#malekAIBox{right:10px;width:calc(100vw - 20px);height:min(680px,calc(100dvh - 130px))}#malekAIToggle{right:12px}}
 @media(prefers-reduced-motion:reduce){#malekAIBox .ai-profile:before,#malekAIBox.is-thinking .ai-avatar,#malekAIBox.is-speaking .ai-avatar{animation:none}}
 
 .field-hint{display:block;color:#9db3bf;font-size:12px;line-height:1.6;margin-top:-4px}
@@ -319,7 +319,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
 #marketTicker .tradingview-widget-container{height:58px;width:100%;padding-right:112px}
 #marketTicker .tradingview-widget-container__widget{height:58px;width:100%}
 body{padding-bottom:58px}
-@media(max-width:520px){#marketTicker,#marketTicker .tradingview-widget-container,#marketTicker .tradingview-widget-container__widget{height:54px}#marketTicker .ticker-heading{right:0;padding:0 7px;font-size:10px}#marketTicker .tradingview-widget-container{padding-right:91px}body{padding-bottom:54px}#malekAIToggle{bottom:68px;left:10px;padding:7px 11px 7px 7px!important}#malekAIToggle .ai-toggle-avatar{width:36px;height:36px}}
+@media(max-width:520px){#marketTicker,#marketTicker .tradingview-widget-container,#marketTicker .tradingview-widget-container__widget{height:54px}#marketTicker .ticker-heading{right:0;padding:0 7px;font-size:10px}#marketTicker .tradingview-widget-container{padding-right:91px}body{padding-bottom:54px}#malekAIToggle{left:10px;padding:7px 11px 7px 7px!important}#malekAIToggle .ai-toggle-avatar{width:36px;height:36px}}
 .notes-nav-mark,.notes-heading-mark{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}.notes-nav-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}.notes-heading{display:flex;align-items:center;gap:11px}.notes-heading-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,rgba(0,220,165,.18),rgba(0,150,120,.07));border:1px solid rgba(0,220,165,.28);color:#00d6a0}.notes-heading-mark .notes-nav-icon{width:22px;height:22px}aside button[data-page="notes"]{display:flex;align-items:center;gap:11px}.notes-panel{min-height:450px;display:flex;flex-direction:column;gap:18px;padding:22px}.notes-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.notes-toolbar strong{display:block;color:#edf7f6;font-size:16px}.notes-toolbar small{display:block;color:#8fa6b0;margin-top:5px}.notes-count{font-size:12px;color:#00d6a0;background:rgba(0,214,160,.09);border:1px solid rgba(0,214,160,.2);padding:6px 10px;border-radius:999px;white-space:nowrap}.notes-list{display:flex;flex-direction:column;gap:12px;min-height:170px;max-height:480px;overflow:auto;padding:3px}.note-card{background:linear-gradient(145deg,rgba(13,34,44,.95),rgba(8,24,33,.95));border:1px solid rgba(88,145,154,.22);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}.note-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.note-date{font-size:12px;color:#8da6b0}.note-content{color:#e3eeee;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.note-file-link{display:inline-flex;align-items:center;gap:7px;color:#00d6a0;text-decoration:none;font-size:13px;width:fit-content}.note-delete{background:transparent!important;border:1px solid rgba(255,110,130,.25)!important;color:#ff9aa8!important;padding:6px 10px!important;font-size:12px}.notes-composer{border-top:1px solid rgba(88,145,154,.2);padding-top:16px;display:flex;flex-direction:column;gap:10px}.notes-input-label{font-size:13px;color:#b7cbd0;font-weight:600}.notes-composer textarea{width:100%;min-height:100px;resize:vertical;background:#071820;border:1px solid rgba(88,145,154,.3);border-radius:12px;padding:14px;color:#eef8f7;outline:none}.notes-composer textarea:focus{border-color:#00c995;box-shadow:0 0 0 3px rgba(0,201,149,.1)}.notes-composer-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.notes-attach{display:inline-flex;align-items:center;gap:7px;color:#a9c3c8;border:1px solid rgba(88,145,154,.3);border-radius:10px;padding:9px 12px;cursor:pointer;font-size:13px}.notes-attach span{font-size:18px;color:#00d6a0}.notes-file-name{color:#8199a2;font-size:12px;flex:1;min-width:100px}#saveNoteBtn:disabled{opacity:.55;cursor:wait}@media(max-width:640px){.notes-panel{padding:14px}.notes-toolbar{align-items:flex-start}.notes-composer-footer{align-items:stretch}.notes-file-name{flex-basis:100%}}
 
 /* ===== Styles previously in the next inline block ===== */
@@ -504,7 +504,7 @@ body{padding-bottom:58px}
 #malekAIBox .ai-profile .ai-avatar{display:block!important;visibility:visible!important;opacity:1!important;width:88px!important;height:98px!important;max-width:none!important;object-fit:contain!important;object-position:center!important;border-radius:18px!important}
 #malekAIBox #malekAIMessages{flex:1 1 0!important;min-height:300px!important;height:auto!important;overflow-y:auto!important}
 @media(max-width:520px){
- #malekAIToggle{left:12px!important;right:auto!important;bottom:12px!important;padding:7px 12px 7px 8px!important}
+ #malekAIToggle{left:12px!important;right:auto!important;padding:7px 12px 7px 8px!important}
  #malekAIToggle .ai-toggle-avatar{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important}
  #malekAIBox .ai-profile{flex-basis:88px!important;height:88px!important;min-height:88px!important}
  #malekAIBox .ai-profile:before{width:80px!important;height:80px!important}
@@ -564,8 +564,21 @@ body{padding-bottom:58px}
 #dashboard .profile-menu span{display:block;color:#d5e4e8;font-size:12px;overflow-wrap:anywhere;direction:ltr;text-align:start}
 @media(max-width:520px){#dashboard .top-actions{gap:10px}#dashboard .profile-toggle{width:40px;height:40px;min-width:40px}}
 
-/* Keep MALEK AI clear of the fixed market ticker on phones. */
+
+
+/* Final responsive layout: profile is always visible; AI launcher stays above the market ticker. */
+#dashboard .top .top-actions{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;gap:12px!important;flex:0 0 auto!important;margin-inline-start:auto!important}
+#dashboard .top .profile-wrap{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;flex:0 0 auto!important}
+#dashboard .top .profile-toggle{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:auto!important;min-width:92px!important;height:44px!important;padding:0 12px!important;border:1px solid #42d7ae!important;border-radius:24px!important;background:linear-gradient(145deg,#0b3938,#071923)!important;color:#eafff8!important;box-shadow:0 0 18px #00d6a044!important}
+#dashboard .top .profile-toggle svg{display:block!important;visibility:visible!important;opacity:1!important;width:21px!important;height:21px!important;flex:0 0 21px!important;stroke:currentColor!important}
+#dashboard .top .profile-toggle-label{display:inline!important;color:inherit!important;font-size:12px!important;font-weight:700!important;white-space:nowrap!important}
+#dashboard .top .profile-menu[hidden]{display:none!important}
 @media(max-width:520px){
- #malekAIToggle{bottom:68px!important;left:12px!important;right:auto!important;z-index:100001!important}
- #malekAIBox{bottom:68px!important}
+ body{padding-bottom:calc(54px + env(safe-area-inset-bottom))!important}
+ #marketTicker{bottom:0!important;height:54px!important}
+ #dashboard .top .top-actions{gap:8px!important}
+ #dashboard .top .profile-toggle{width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important}
+ #dashboard .top .profile-toggle-label{display:none!important}
+ #malekAIToggle{left:12px!important;right:auto!important;bottom:calc(54px + env(safe-area-inset-bottom) + 12px)!important;z-index:100001!important}
+ #malekAIBox{right:10px!important;bottom:calc(54px + env(safe-area-inset-bottom) + 12px)!important;width:calc(100vw - 20px)!important;height:min(680px,calc(100dvh - 130px))!important;max-height:calc(100dvh - 82px)!important}
 }
