@@ -35,11 +35,11 @@ function clampAIFab(x,y){
 }
 function placeAIFab(x,y,persist=false){
   const point=clampAIFab(x,y);
-  malekAIToggle.style.position="fixed";
-  malekAIToggle.style.left=point.x+"px";
-  malekAIToggle.style.top=point.y+"px";
-  malekAIToggle.style.right="auto";
-  malekAIToggle.style.bottom="auto";
+  malekAIToggle.style.setProperty("position","fixed","important");
+  malekAIToggle.style.setProperty("left",point.x+"px","important");
+  malekAIToggle.style.setProperty("top",point.y+"px","important");
+  malekAIToggle.style.setProperty("right","auto","important");
+  malekAIToggle.style.setProperty("bottom","auto","important");
   if(persist){
     try{localStorage.setItem(MALEK_AI_POSITION_KEY,JSON.stringify(point));}catch(_){}
   }
