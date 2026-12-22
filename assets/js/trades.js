@@ -496,6 +496,10 @@ function calendarDateKey(value){
  const get=type=>parts.find(part=>part.type===type)?.value||"";
  return get("year")+"-"+get("month")+"-"+get("day");
 }
+function calendarDayName(key){
+ const date=calendarKeyToDate(key);
+ return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);
+}
 function calendarKeyToDate(key){
  const [y,m,d]=key.split("-").map(Number);
  return new Date(Date.UTC(y,m-1,d,12));
