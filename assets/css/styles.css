@@ -907,3 +907,26 @@ button:focus-visible,a:focus-visible{outline:2px solid #57edc1!important;outline
  }
  #malekAIToggle .ai-toggle-label{display:none!important}
 }
+
+
+/* MALEK TRD ambient market-chart atmosphere: subtle grid, candles and price waves */
+body{
+ background-color:#030b12!important;
+ background-image:
+  radial-gradient(ellipse at 52% 4%,rgba(0,211,155,.11),transparent 48%),
+  linear-gradient(rgba(22,66,75,.10) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(22,66,75,.08) 1px,transparent 1px),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke='%2300d6a0' stroke-opacity='.15' stroke-width='1'%3E%3Cpath d='M0 410 C70 390 95 440 155 380 S245 330 290 350 S390 250 520 280'/%3E%3Cpath d='M0 445 C90 420 120 455 190 405 S300 370 360 390 S450 320 520 340' stroke-opacity='.08'/%3E%3C/g%3E%3Cg stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M54 115V205 M94 82V165 M134 145V245 M174 105V190 M214 60V145 M254 170V270 M294 130V220 M334 75V160 M374 155V250 M414 100V190 M454 135V225' stroke='%2300c995' stroke-opacity='.25'/%3E%3Cg fill='%2300d6a0' fill-opacity='.10' stroke='%2300d6a0' stroke-opacity='.30'%3E%3Crect x='47' y='140' width='14' height='38' rx='2'/%3E%3Crect x='87' y='105' width='14' height='42' rx='2'/%3E%3Crect x='127' y='170' width='14' height='45' rx='2'/%3E%3Crect x='167' y='125' width='14' height='44' rx='2'/%3E%3Crect x='207' y='82' width='14' height='42' rx='2'/%3E%3Crect x='247' y='195' width='14' height='48' rx='2'/%3E%3Crect x='287' y='150' width='14' height='48' rx='2'/%3E%3Crect x='327' y='95' width='14' height='42' rx='2'/%3E%3Crect x='367' y='180' width='14' height='45' rx='2'/%3E%3Crect x='407' y='120' width='14' height='45' rx='2'/%3E%3Crect x='447' y='155' width='14' height='42' rx='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+ background-size:100% 100%,52px 52px,52px 52px,520px 520px;
+ background-attachment:fixed,fixed,fixed,fixed;
+}
+#malekAIToggle{
+ touch-action:none!important;
+ cursor:grab!important;
+ user-select:none!important;
+ -webkit-user-select:none!important;
+ z-index:100002!important;
+ box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 22px rgba(0,230,160,.18)!important;
+}
+#malekAIToggle:active{cursor:grabbing!important}
+#malekAIToggle .ai-toggle-avatar{pointer-events:none}
