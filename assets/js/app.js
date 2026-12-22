@@ -346,6 +346,7 @@ async function refreshInterface(){
   $("userEmail").textContent=session.user.email;
   await loadTradingAccounts();
   await loadTrades();
+  if(typeof loadPersonalProfile==="function")await loadPersonalProfile();
   goPage("home");
  }else{
   trades=[];
