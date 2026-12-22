@@ -63,7 +63,7 @@ function showAuth(mode="login"){
   $("landingPage").style.display="none";
   $("publicFooter").style.display="none";
   $("authBox").style.display="block";
-  $("loginTitle").textContent=mode==="signup"?"إنشاء حساب جديد في MALEK TRD":"تسجيل الدخول إلى MALEK TRD";
+  $("loginTitle").textContent=currentLanguage==="en"?(mode==="signup"?"Create your MALEK TRD account":"Log in to MALEK TRD"):(mode==="signup"?"إنشاء حساب جديد في MALEK TRD":"تسجيل الدخول إلى MALEK TRD");
   $("loginBtn").style.display=mode==="signup"?"none":"block";
   $("signupBtn").style.display=mode==="signup"?"block":"none";
   $("message").textContent="";
@@ -195,6 +195,7 @@ function translate(){
  $("profileTitle").textContent=t.profile;
  $("profileToggleLabel").textContent=t.profileShortcut;
  $("profileToggle").setAttribute("aria-label",t.profile);
+ if($("welcome")&&publicCopy[currentLanguage].pageTitles[currentPage])$("welcome").textContent=publicCopy[currentLanguage].pageTitles[currentPage];
  document.dispatchEvent(new CustomEvent("app-language-change",{detail:{language:currentLanguage}}));
 }
 
@@ -228,12 +229,12 @@ function getCredentials(){
  const password=$("password").value;
 
  if(!email||!password){
-  showMessage("يرجى إدخال البريد وكلمة المرور.");
+  showMessage(currentLanguage==="en"?"Enter your email and password.":"يرجى إدخال البريد وكلمة المرور.");
   return null;
  }
 
  if(password.length<6){
-  showMessage("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+  showMessage(currentLanguage==="en"?"Password must be at least 6 characters.":"كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
   return null;
  }
 
@@ -245,7 +246,7 @@ $("signupBtn").onclick=async()=>{
  const credentials=getCredentials();
  if(!credentials)return;
 
- showMessage("جارٍ إنشاء الحساب...",true);
+ showMessage(currentLanguage==="en"?"Creating your account...":"جارٍ إنشاء الحساب...",true);
 
  const {data,error}=await db.auth.signUp(credentials);
 
@@ -256,8 +257,8 @@ $("signupBtn").onclick=async()=>{
 
  showMessage(
   data.session?
-  "تم إنشاء الحساب بنجاح.":
-  "تحقق من بريدك الإلكتروني لتأكيد الحساب.",
+  (currentLanguage==="en"?"Account created successfully.":"تم إنشاء الحساب بنجاح."):
+  (currentLanguage==="en"?"Check your email to confirm your account.":"تحقق من بريدك الإلكتروني لتأكيد الحساب."),
   true
  );
 
@@ -270,7 +271,7 @@ $("loginBtn").onclick=async()=>{
  const credentials=getCredentials();
  if(!credentials)return;
 
- showMessage("جارٍ تسجيل الدخول...",true);
+ showMessage(currentLanguage==="en"?"Signing in...":"جارٍ تسجيل الدخول...",true);
 
  const {error}=await db.auth.signInWithPassword(credentials);
 
@@ -279,7 +280,7 @@ $("loginBtn").onclick=async()=>{
   return;
  }
 
- showMessage("تم تسجيل الدخول بنجاح.",true);
+ showMessage(currentLanguage==="en"?"Signed in successfully.":"تم تسجيل الدخول بنجاح.",true);
  await refreshInterface();
  } catch(error){ showMessage("تعذر تسجيل الدخول: "+(error?.message||"خطأ غير متوقع")); }
 };
