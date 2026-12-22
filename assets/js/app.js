@@ -177,7 +177,7 @@ function goPage(page){
   analytics:"تحليل الأداء", notes:"ملاحظاتي", journal:"مفكرة التداول", profile:"الصفحة الشخصية"
  };
 
- $("welcome").textContent=titles[page];
+ $("welcome").textContent=currentLanguage==="en"?({home:"Dashboard",accounts:"Trading Accounts",trades:"Trade History",analytics:"Performance Analytics",notes:"My Notes",journal:"Trading Journal",profile:"My Profile"}[page]):titles[page];
 
  if(page==="home"){updateDashboard();}
  if(page==="accounts")loadTradingAccounts();
@@ -242,28 +242,6 @@ const translations={
   logout:"Logout"
  }
 };
-
-function translate(){
- const t=translations[currentLanguage];
-
- document.documentElement.lang=currentLanguage;
- document.documentElement.dir=currentLanguage==="ar"?"rtl":"ltr";
-
- $("loginTitle").textContent=t.title;
- $("email").placeholder=t.email;
- $("password").placeholder=t.password;
- $("signupBtn").textContent=t.signup;
- $("loginBtn").textContent=t.login;
- $("languageBtn").textContent=currentLanguage==="ar"?"English":"العربية";
-
- const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,notes:t.notes,journal:t.journal,profile:t.profile};
- document.querySelectorAll("aside button[data-page]").forEach(btn=>{
-  const label=pageLabels[btn.dataset.page];
-  if(label) btn.querySelector("span") ? btn.querySelector("span").textContent=label : btn.textContent=label;
- });
-
- $("logoutBtn").textContent=t.logout;
-}
 
 const toggleLanguage=()=>setLanguage(currentLanguage==="ar"?"en":"ar");
 $("languageBtn").onclick=toggleLanguage;
