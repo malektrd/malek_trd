@@ -217,6 +217,7 @@ function translate(){
  $("profileToggle").setAttribute("aria-label",t.profile);
  if($("welcome")&&publicCopy[currentLanguage].pageTitles[currentPage])$("welcome").textContent=publicCopy[currentLanguage].pageTitles[currentPage];
  document.dispatchEvent(new CustomEvent("app-language-change",{detail:{language:currentLanguage}}));
+ applyTheme(currentTheme);
 }
 
 $("themeToggle")?.addEventListener("click",()=>applyTheme(currentTheme==="dark"?"light":"dark"));
