@@ -978,7 +978,7 @@ body{
 #tradingCalendar .legend-dot.profit{background:#00d6a0}
 #tradingCalendar .legend-dot.loss{background:#ff6877}
 #tradingCalendar .legend-dot.neutral{background:#a9bec4}
-#tradingCalendar .legend-dot.empty{background:#415963}
+#tradingCalendar .legend-dot.no-trades{background:#415963}
 #tradingCalendar .calendar-day-detail{padding:15px;border:1px solid #1b3944;border-radius:14px;background:#081923}
 #tradingCalendar .calendar-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #19343e}
 #tradingCalendar .calendar-detail-heading h3{margin:4px 0 0;font-size:15px;color:#e5eff1}
@@ -1530,4 +1530,95 @@ html[data-theme="light"] #dashboard .calendar-detail-metrics strong{color:#15364
     box-shadow:inset 0 0 0 1px rgba(255,104,125,.35);
   }
   #tradingCalendar .tz-day.flat .tz-day-number{background:rgba(169,190,196,.12);color:#c4d2d6}
+}
+
+
+/* Calendar legend: avoid the global .empty utility class collision. */
+#tradingCalendar .calendar-legend .legend-dot{
+ display:inline-block!important;
+ flex:0 0 7px!important;
+ width:7px!important;
+ min-width:7px!important;
+ height:7px!important;
+ min-height:7px!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:50%!important;
+ line-height:0!important;
+ box-sizing:border-box!important;
+}
+#tradingCalendar .calendar-legend .legend-dot.no-trades{background:#415963!important}
+
+/* Day number contrast in both themes: the numeral must remain legible inside its badge. */
+#tradingCalendar .tz-day-number{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ flex:0 0 27px!important;
+ width:27px!important;
+ min-width:27px!important;
+ height:27px!important;
+ min-height:27px!important;
+ padding:0!important;
+ border-radius:50%!important;
+ background:#19343d!important;
+ color:#f0f7f8!important;
+ font-size:12px!important;
+ font-weight:800!important;
+ line-height:1!important;
+ text-align:center!important;
+ text-decoration:none!important;
+ box-sizing:border-box!important;
+}
+#tradingCalendar .tz-day.profit .tz-day-number{
+ background:rgba(0,214,160,.18)!important;
+ color:#00e6ad!important;
+ box-shadow:inset 0 0 0 1px rgba(0,230,173,.38)!important;
+}
+#tradingCalendar .tz-day.loss .tz-day-number{
+ background:rgba(239,72,96,.2)!important;
+ color:#ff8291!important;
+ box-shadow:inset 0 0 0 1px rgba(255,104,125,.38)!important;
+}
+#tradingCalendar .tz-day.flat .tz-day-number{
+ background:rgba(169,190,196,.14)!important;
+ color:#d5e2e5!important;
+}
+html[data-theme="light"] #tradingCalendar .tz-day-number{
+ background:#dce8e9!important;
+ color:#24434c!important;
+ box-shadow:inset 0 0 0 1px #c9d9dc!important;
+}
+html[data-theme="light"] #tradingCalendar .tz-day.profit .tz-day-number{
+ background:#c8f1e4!important;color:#006d52!important;
+ box-shadow:inset 0 0 0 1px #86d9bd!important;
+}
+html[data-theme="light"] #tradingCalendar .tz-day.loss .tz-day-number{
+ background:#ffd8df!important;color:#a92540!important;
+ box-shadow:inset 0 0 0 1px #f2a0ad!important;
+}
+html[data-theme="light"] #tradingCalendar .tz-day.flat .tz-day-number{
+ background:#e6eeee!important;color:#526a71!important;
+ box-shadow:inset 0 0 0 1px #d0dddd!important;
+}
+@media(max-width:700px){
+ #tradingCalendar .tz-day-number{
+  flex-basis:25px!important;width:25px!important;min-width:25px!important;
+  height:25px!important;min-height:25px!important;font-size:11px!important;
+ }
+}
+@media(max-width:390px){
+ #tradingCalendar .tz-day-number{
+  flex-basis:22px!important;width:22px!important;min-width:22px!important;
+  height:22px!important;min-height:22px!important;font-size:10px!important;
+ }
+}
+/* Keep the fixed market ticker from hiding the final scrollable content. */
+@media(max-width:700px){
+ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+ #marketTicker{height:54px!important}
+ #marketTicker .tradingview-widget-container,
+ #marketTicker .tradingview-widget-container__widget{height:54px!important}
+ #tradingCalendar .calendar-day-detail{scroll-margin-bottom:90px}
 }
