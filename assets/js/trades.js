@@ -100,7 +100,7 @@ async function openTradeForm(existingTrade=null){
 
   const {data:accountRows,error:accountError}=await db
     .from("trading_accounts")
-    .select("id,account_name")
+    .select("id,account_name,initial_balance,currency")
     .eq("user_id",auth.user.id)
     .order("created_at",{ascending:false});
 
@@ -185,6 +185,18 @@ async function openTradeForm(existingTrade=null){
         <div>
           <label>حجم العقد</label>
           <input name="volume" type="number" step="any" min="0.00000001" required value="${existingTrade?.volume??""}">
+        </div>
+
+        <div>
+          <label>قيمة رأس المال قبل الصفقة</label>
+          <input name="capital_before" id="tradeCapitalBefore" type="number" step="any" readonly>
+          <small class="field-hint">يُحسب تلقائياً من الرصيد الأولي ونتائج الصفقات المغلقة في هذا الحساب.</small>
+        </div>
+
+        <div>
+          <label>رأس المال بعد الربح أو الخسارة</label>
+          <input id="tradeCapitalAfter" type="number" step="any" readonly>
+          <small class="field-hint">يتحدث تلقائياً عند إدخال صافي نتيجة الصفقة.</small>
         </div>
 
         <div>
@@ -315,8 +327,41 @@ async function openTradeForm(existingTrade=null){
     selector.appendChild(option);
   });
   if(existingTrade?.account_id) selector.value=existingTrade.account_id;
-  const setSelect=(name,value)=>{ if(value) form.elements[name].value=value; };
   const form=$("tradeEntry");
+  const setSelect=(name,value)=>{ if(value) form.elements[name].value=value; };
+
+  let accountClosedProfit=0;
+  const refreshCapitalPreview=async()=>{
+    const selectedAccount=accountRows.find(account=>account.id===selector.value);
+    if(!selectedAccount)return;
+    const {data:accountTrades,error:historyError}=await db
+      .from("trades")
+      .select("id,profit_loss,status")
+      .eq("account_id",selectedAccount.id)
+      .eq("user_id",auth.user.id);
+    if(historyError){
+      $("tradeMessage").textContent="تعذر احتساب رأس المال: "+historyError.message;
+      return;
+    }
+    accountClosedProfit=(accountTrades||[])
+      .filter(trade=>trade.status==="closed" && trade.id!==existingTrade?.id)
+      .reduce((total,trade)=>total+(Number(trade.profit_loss)||0),0);
+    const capitalBefore=(Number(selectedAccount.initial_balance)||0)+accountClosedProfit;
+    $("tradeCapitalBefore").value=capitalBefore.toFixed(2);
+    updateCapitalAfter();
+  };
+  const updateCapitalAfter=()=>{
+    const capitalBefore=Number($("tradeCapitalBefore").value)||0;
+    const isClosed=form.elements.status.value==="closed";
+    const result=isClosed && form.elements.profit_loss.value!==""
+      ? Number(form.elements.profit_loss.value)
+      : 0;
+    $("tradeCapitalAfter").value=(capitalBefore+(Number.isFinite(result)?result:0)).toFixed(2);
+  };
+  selector.addEventListener("change",refreshCapitalPreview);
+  form.elements.profit_loss.addEventListener("input",updateCapitalAfter);
+  form.elements.status.addEventListener("change",updateCapitalAfter);
+  refreshCapitalPreview();
   const formatRiyadhDateTime=(date)=>{
     const parts=new Intl.DateTimeFormat("en-GB",{
       timeZone:"Asia/Riyadh",
