@@ -550,3 +550,22 @@ body{padding-bottom:58px}
 @media(max-width:950px){#dashboard .bot-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){#dashboard .bot-main-grid{grid-template-columns:1fr}#dashboard .bot-page-heading{padding:18px}#dashboard .bot-notice{display:block}#dashboard .bot-notice strong{display:block;margin-bottom:5px}}
 @media(max-width:450px){#dashboard .bot-status-grid{grid-template-columns:1fr 1fr}#dashboard .bot-status-card{padding:14px;min-height:135px}#dashboard .bot-status-card strong{font-size:12px}#dashboard .bot-config-list div{font-size:12px}}
+
+
+/* Account profile shortcut in the signed-in dashboard */
+#dashboard .top-actions{display:flex;align-items:center;gap:14px;margin-inline-start:auto}
+#dashboard .profile-wrap{position:relative;flex:0 0 auto}
+#dashboard .profile-toggle{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0!important;border:1px solid #23745f!important;border-radius:50%!important;background:linear-gradient(145deg,#0b3938,#071923)!important;color:#00e6a0!important;box-shadow:0 0 18px #00d6a022!important}
+#dashboard .profile-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dashboard .profile-toggle:hover,#dashboard .profile-toggle[aria-expanded="true"]{border-color:#00e6a0!important;background:#0b302c!important}
+#dashboard .profile-menu{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:100010;width:min(270px,calc(100vw - 40px));padding:15px;border:1px solid #1b5a4c;border-radius:14px;background:#071923;box-shadow:0 14px 38px #000b;direction:inherit}
+#dashboard .profile-menu[hidden]{display:none}
+#dashboard .profile-menu strong{display:block;margin-bottom:8px;color:#00e6a0;font-size:14px}
+#dashboard .profile-menu span{display:block;color:#d5e4e8;font-size:12px;overflow-wrap:anywhere;direction:ltr;text-align:start}
+@media(max-width:520px){#dashboard .top-actions{gap:10px}#dashboard .profile-toggle{width:40px;height:40px;min-width:40px}}
+
+/* Keep MALEK AI clear of the fixed market ticker on phones. */
+@media(max-width:520px){
+ #malekAIToggle{bottom:68px!important;left:12px!important;right:auto!important;z-index:100001!important}
+ #malekAIBox{bottom:68px!important}
+}
