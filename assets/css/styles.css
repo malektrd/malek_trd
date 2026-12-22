@@ -671,3 +671,70 @@ body{padding-bottom:58px}
  #dashboard .top .accent{font-size:11px}
  #dashboard .card{padding:13px 11px!important}
 }
+
+
+/* MALEK TRD — professional account center */
+#dashboard .profile-page{max-width:1120px;margin-inline:auto}
+#dashboard .profile-page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 18px;padding:4px 2px}
+#dashboard .profile-kicker{display:block;color:#53d9b2;font-size:10px;font-weight:800;letter-spacing:1.7px;margin-bottom:7px}
+#dashboard .profile-page-heading h2{margin:0 0 7px;font-size:clamp(22px,3vw,30px);color:#f2fbfa}
+#dashboard .profile-page-heading p{margin:0;color:#9bb2ba;font-size:13px}
+#dashboard .profile-secure-pill,#dashboard .profile-account-status{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid #1b594b;border-radius:30px;padding:8px 12px;background:#082821;color:#64e5bc;font-size:11px;font-weight:700}
+#dashboard .profile-hero-card{display:flex;align-items:center;gap:17px;padding:22px 24px;margin-bottom:16px;border:1px solid #1b5051;border-radius:20px;background:radial-gradient(circle at 90% 0%,rgba(0,214,160,.12),transparent 40%),linear-gradient(125deg,#0a252e,#06151e);box-shadow:0 14px 34px #0002}
+#dashboard .profile-avatar-large{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;border:1px solid #36d9ae;border-radius:19px;background:linear-gradient(145deg,#0d4540,#09232b);color:#6be8c5;box-shadow:0 0 22px #00d6a022}
+#dashboard .profile-avatar-large svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#dashboard .profile-hero-info{min-width:0;flex:1}
+#dashboard .profile-hero-info h3{margin:0 0 5px;color:#f4fbfa;font-size:21px}
+#dashboard .profile-hero-info p{margin:0 0 7px;color:#b4c7ce;font-size:13px;direction:ltr;text-align:start;overflow-wrap:anywhere}
+#dashboard .profile-member-since{color:#78949d;font-size:11px}
+#dashboard .profile-account-status{margin-inline-start:auto}
+#dashboard .profile-section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#dashboard .profile-section-card{min-width:0;padding:19px!important}
+#dashboard .profile-section-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+#dashboard .profile-section-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:1px solid #1a6453;border-radius:13px;background:#092c2b;color:#53dfb4;font-size:20px}
+#dashboard .profile-section-heading h3{margin:0 0 4px;color:#edf8f7;font-size:15px}
+#dashboard .profile-section-heading p{margin:0;color:#8fa9b1;font-size:11px;line-height:1.6}
+#dashboard .profile-form{display:grid;gap:8px}
+#dashboard .profile-form label{margin-top:5px;color:#b9cbd0;font-size:12px;font-weight:650}
+#dashboard .profile-form input,#dashboard .profile-form select{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #244a55;border-radius:11px;background:#061923;color:#eaf8f4;font-size:13px;outline:none}
+#dashboard .profile-form input:focus,#dashboard .profile-form select:focus{border-color:#00c995;box-shadow:0 0 0 3px #00d6a018}
+#dashboard .profile-form input[readonly]{color:#90a7ad;background:#091923}
+#dashboard .profile-field-hint{color:#7f9ba4;font-size:10px;line-height:1.6}
+#dashboard .profile-form-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+#dashboard .profile-form-actions button{min-height:40px;padding:0 16px;font-size:12px;font-weight:750}
+#dashboard .profile-form-actions span{font-size:11px;color:#5ce0b5;line-height:1.5}
+#dashboard .profile-form button:disabled{opacity:.55;cursor:wait}
+#dashboard .subscription-empty{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:176px;padding:14px;border:1px dashed #28535a;border-radius:14px;background:rgba(5,24,32,.55)}
+#dashboard .subscription-empty-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#0b2e30;color:#5ce0b5;font-size:22px}
+#dashboard .subscription-empty strong{color:#eaf8f4;font-size:13px}
+#dashboard .subscription-empty p{margin:0;color:#8ea7af;font-size:11px;line-height:1.8}
+#dashboard .subscription-status{margin-top:auto;padding:6px 9px;border-radius:8px;background:#18252a;color:#b8c9cd;font-size:10px}
+#dashboard .profile-danger-zone{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px;padding:19px;border:1px solid #633c43;border-radius:16px;background:linear-gradient(120deg,#21171d,#11151d)}
+#dashboard .profile-danger-zone>div{flex:1;min-width:220px}
+#dashboard .profile-danger-kicker{color:#d48b94;font-size:9px;font-weight:800;letter-spacing:1.5px}
+#dashboard .profile-danger-zone h3{margin:5px 0;color:#f4e8e9;font-size:15px}
+#dashboard .profile-danger-zone p{margin:0;color:#b9a5aa;font-size:11px;line-height:1.8}
+#dashboard .profile-delete-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px!important;border:1px solid #a64e5b!important;border-radius:11px!important;background:#3a1d25!important;color:#ffdce0!important;box-shadow:none!important;font-size:12px;font-weight:750}
+#dashboard .profile-delete-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dashboard #deleteAccountStatus{width:100%;color:#e9a5ad;font-size:11px}
+#dashboard .profile-manage-btn{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:10px 12px!important;border:1px solid #1a5b4d!important;border-radius:10px!important;background:#092c2a!important;color:#65e4bd!important;box-shadow:none!important;font-size:12px;font-weight:750;text-align:start}
+#dashboard .profile-manage-btn:hover{background:#0d3c36!important}
+#dashboard .profile-menu{min-width:235px}
+@media(max-width:700px){
+ #dashboard .profile-page-heading{align-items:flex-start}
+ #dashboard .profile-hero-card{gap:12px;padding:16px;border-radius:16px}
+ #dashboard .profile-avatar-large{width:52px;height:52px;flex-basis:52px;border-radius:15px}
+ #dashboard .profile-hero-info h3{font-size:17px}
+ #dashboard .profile-hero-info p{font-size:11px}
+ #dashboard .profile-account-status{font-size:10px;padding:6px 8px}
+ #dashboard .profile-section-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+ #dashboard .profile-section-card{padding:15px!important}
+ #dashboard .profile-danger-zone{align-items:flex-start;padding:15px}
+ #dashboard .profile-delete-btn{width:100%;justify-content:center}
+}
+@media(max-width:390px){
+ #dashboard .profile-secure-pill{font-size:9px;padding:6px 8px}
+ #dashboard .profile-page-heading p{font-size:11px}
+ #dashboard .profile-hero-card{flex-wrap:wrap}
+ #dashboard .profile-account-status{margin-inline-start:auto}
+}
