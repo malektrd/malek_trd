@@ -498,7 +498,9 @@ function calendarDateKey(value){
 }
 function calendarDayName(key){
  const date=calendarKeyToDate(key);
- return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);
+ const locale=document.documentElement.lang==="en"?"en-US":"ar-SA";
+ const calendar=calendarSystem==="hijri"?"islamic-umalqura":"gregory";
+ return new Intl.DateTimeFormat(locale+"-u-ca-"+calendar,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);
 }
 function calendarKeyToDate(key){
  const [y,m,d]=key.split("-").map(Number);
@@ -525,7 +527,7 @@ function calendarMonthInfo(){
  if(calendarSystem==="gregorian"){
   const start=new Date(Date.UTC(calendarViewDate.getUTCFullYear(),calendarViewDate.getUTCMonth(),1,12));
   const length=new Date(Date.UTC(calendarViewDate.getUTCFullYear(),calendarViewDate.getUTCMonth()+1,0,12)).getUTCDate();
-  return {start,dates:Array.from({length},(_,i)=>calendarAddDays(start,i)),label:new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(start)};
+  return {start,dates:Array.from({length},(_,i)=>calendarAddDays(start,i)),label:new Intl.DateTimeFormat((document.documentElement.lang==="en"?"en-US":"ar-SA")+"-u-ca-gregory",{month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(start)};
  }
  let start=new Date(calendarViewDate);
  for(let i=0;i<32&&calendarSameHijriMonth(calendarAddDays(start,-1),calendarViewDate);i++)start=calendarAddDays(start,-1);
