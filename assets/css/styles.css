@@ -1322,3 +1322,101 @@ html[data-theme="light"] #dashboard .profile-danger-zone p{color:#805d65}
 html[data-theme="light"] #dashboard .profile-delete-btn{background:#fff0f2!important;color:#a43d50!important}
 html[data-theme="light"] #dashboard .calendar-day-detail{color:#193943!important}
 html[data-theme="light"] #dashboard footer{border-color:#d7e4e5!important}
+
+
+/* Final typography and compact theme-control refinement. */
+html,body,#dashboard{
+ font-family:Inter,"SF Pro Display","SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif!important;
+ -webkit-font-smoothing:antialiased;
+ -moz-osx-font-smoothing:grayscale;
+ text-rendering:optimizeLegibility;
+ font-kerning:normal;
+}
+html[lang="ar"] body,html[lang="ar"] #dashboard{
+ font-family:"SF Arabic","Geeza Pro","Noto Sans Arabic",Tahoma,Arial,sans-serif!important;
+}
+#dashboard .theme-toggle{
+ min-height:34px!important;
+ height:34px!important;
+ min-width:0!important;
+ padding:5px 9px!important;
+ gap:6px!important;
+ border-radius:10px!important;
+ font-size:10px!important;
+ line-height:1.2!important;
+}
+#dashboard .theme-toggle-icon{font-size:14px!important;line-height:1!important}
+#dashboard .theme-toggle-label{font-size:10px!important;font-weight:700!important;letter-spacing:0!important}
+@media(max-width:650px){
+ #dashboard .theme-toggle{height:32px!important;min-height:32px!important;padding:4px 8px!important;gap:5px!important}
+ #dashboard .theme-toggle-icon{font-size:13px!important}
+ #dashboard .theme-toggle-label{font-size:9px!important}
+}
+
+/* Readable light-theme type hierarchy and WCAG-conscious contrast. */
+html[data-theme="light"] #dashboard,
+html[data-theme="light"] #dashboard p,
+html[data-theme="light"] #dashboard label,
+html[data-theme="light"] #dashboard small,
+html[data-theme="light"] #dashboard span:not(.theme-toggle-icon):not(.theme-toggle-label):not(.accent){
+ color:inherit;
+}
+html[data-theme="light"] #dashboard .card small,
+html[data-theme="light"] #dashboard .card label,
+html[data-theme="light"] #dashboard .stat small,
+html[data-theme="light"] #dashboard .account-item p,
+html[data-theme="light"] #dashboard .page .muted,
+html[data-theme="light"] #dashboard .field-hint{
+ color:#526b73!important;
+ font-weight:550!important;
+}
+html[data-theme="light"] #dashboard .card .value,
+html[data-theme="light"] #dashboard .value,
+html[data-theme="light"] #dashboard .stat strong,
+html[data-theme="light"] #dashboard .metric-value{
+ color:#12333d!important;
+ font-weight:800!important;
+ letter-spacing:.15px;
+}
+html[data-theme="light"] #dashboard .top h1,
+html[data-theme="light"] #dashboard .top h2,
+html[data-theme="light"] #dashboard .page>h2,
+html[data-theme="light"] #dashboard .section h2,
+html[data-theme="light"] #dashboard main>section>h2{
+ color:#102f39!important;
+ font-weight:800!important;
+}
+html[data-theme="light"] #dashboard .top p,
+html[data-theme="light"] #dashboard #userEmail,
+html[data-theme="light"] #dashboard .top .accent{
+ color:#42616a!important;
+}
+html[data-theme="light"] #dashboard aside button,
+html[data-theme="light"] #dashboard aside button .nav-label,
+html[data-theme="light"] #dashboard aside button .notes-nav-label{
+ color:#38545d!important;
+ font-weight:650!important;
+}
+html[data-theme="light"] #dashboard aside button.active,
+html[data-theme="light"] #dashboard aside button.active .nav-label{
+ color:#006b53!important;
+ font-weight:750!important;
+}
+html[data-theme="light"] #dashboard input,
+html[data-theme="light"] #dashboard select,
+html[data-theme="light"] #dashboard textarea{
+ color:#173640!important;
+ font-weight:550!important;
+}
+html[data-theme="light"] #dashboard input::placeholder,
+html[data-theme="light"] #dashboard textarea::placeholder{
+ color:#687f86!important;opacity:1!important
+}
+html[data-theme="light"] #dashboard table th{color:#006e54!important;font-weight:750!important}
+html[data-theme="light"] #dashboard table td{color:#29464e!important}
+html[data-theme="light"] #dashboard .calendar-stat span,
+html[data-theme="light"] #dashboard .calendar-detail-metrics span,
+html[data-theme="light"] #dashboard .calendar-weekdays span,
+html[data-theme="light"] #dashboard .calendar-legend{color:#526b73!important}
+html[data-theme="light"] #dashboard .calendar-stat strong,
+html[data-theme="light"] #dashboard .calendar-detail-metrics strong{color:#153640!important}
