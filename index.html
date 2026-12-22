@@ -53,6 +53,7 @@
  <button data-page="accounts">حسابات التداول</button>
  <button data-page="trades">سجل الصفقات</button>
  <button data-page="analytics">تحليل الأداء</button>
+ <button data-page="bot" class="bot-nav"><span class="bot-nav-icon" aria-hidden="true">✧</span><span class="nav-label">MALEK AI BOT</span></button>
 <button data-page="notes"><span class="notes-nav-mark"><svg class="notes-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.75h7.2L19.25 8.8v11.45A1.75 1.75 0 0 1 17.5 22h-10A1.75 1.75 0 0 1 5.75 20.25v-14.5A2 2 0 0 1 7.75 3.75Z"/><path d="M14 4v5h5M9 13h6M9 16.5h6"/></svg></span><span class="notes-nav-label">ملاحظاتي</span></button> <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
 <div class="social-links">
   <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer">
@@ -197,6 +198,33 @@
 </section>
 
 
+<!-- MALEK AI BOT -->
+<section id="page-bot" class="page">
+ <div class="bot-page-heading">
+  <div><div class="bot-eyebrow">AUTOMATED TRADING • CONTROL CENTER</div><h2>MALEK AI BOT</h2><p>لوحة مراقبة وإدارة بوت التداول المتصل بـ MT5 وTelegram.</p></div>
+  <span class="bot-connection-pill"><i></i> بانتظار ربط الخادم</span>
+ </div>
+ <div class="bot-notice"><strong>الربط الفعلي مطلوب</strong><span>واجهة التحكم جاهزة، لكن لم يتم توصيل جسر البوت v3.17 بخادم API آمن بعد. لن نعرض حالة اتصال أو أداء غير حقيقي، ولن تتاح أوامر التشغيل قبل اكتمال الربط.</span></div>
+ <div class="bot-status-grid">
+  <article class="bot-status-card"><span class="bot-status-icon">◈</span><small>MetaTrader 5</small><strong>غير متصل بالمنصة</strong><em>MT5 Bridge</em></article>
+  <article class="bot-status-card"><span class="bot-status-icon">✧</span><small>AI Analysis</small><strong>بانتظار الاتصال</strong><em>Groq • M1 / M5 / M30</em></article>
+  <article class="bot-status-card"><span class="bot-status-icon">➤</span><small>Telegram</small><strong>بانتظار فحص الاتصال</strong><em>Signals channel</em></article>
+  <article class="bot-status-card"><span class="bot-status-icon">⌁</span><small>Trading Mode</small><strong>متوقف بأمان</strong><em>Demo-first protection</em></article>
+ </div>
+ <div class="bot-main-grid">
+  <div class="panel bot-control-panel">
+   <div class="bot-section-title"><div><h3>التحكم بالتشغيل</h3><p>لن يتم تفعيل الأوامر إلا بعد التحقق من اتصال الخادم.</p></div><span class="bot-lock">🔒 محمي</span></div>
+   <div class="bot-actions"><button type="button" disabled>▶ تشغيل البوت</button><button type="button" class="bot-stop" disabled>■ إيقاف البوت</button></div>
+   <p class="bot-safe-note">التداول الحقيقي غير مفعّل. مرحلة الربط والاختبار ستكون على حساب FTMO Demo فقط.</p>
+  </div>
+  <div class="panel bot-config-panel">
+   <div class="bot-section-title"><div><h3>إعدادات الاستراتيجية</h3><p>الإعدادات المقترحة التي سيجري ربطها بجسر البوت.</p></div></div>
+   <div class="bot-config-list"><div><span>الأسواق</span><b>XAUUSD • NASDAQ</b></div><div><span>الفريمات</span><b>M1 • M5 • M30</b></div><div><span>محرك التحليل</span><b>Groq AI</b></div><div><span>قناة التنبيهات</span><b>Telegram</b></div><div><span>بيئة الاختبار</span><b>FTMO Demo</b></div></div>
+  </div>
+ </div>
+ <div class="panel bot-log-panel"><div class="bot-section-title"><div><h3>سجل نشاط البوت</h3><p>ستظهر هنا الإشارات وحالة التنفيذ بعد توصيل API.</p></div><span class="bot-empty-tag">لا توجد بيانات مباشرة بعد</span></div><div class="bot-empty-state">✧<strong>بانتظار أول اتصال</strong><span>سيتم عرض نبض الخادم، آخر إشارة، نتيجة التحليل، وأوامر MT5 بعد اكتمال الربط.</span></div></div>
+</section>
+
 <!-- Notes -->
 <section id="page-notes" class="page">
   <div class="top">
@@ -229,6 +257,7 @@
 <script src="/assets/js/accounts.js"></script>
 <script src="/assets/js/trades.js"></script>
 <script src="/assets/js/analytics.js"></script>
+<script src="/assets/js/bot-dashboard.js"></script>
 
 
 <!-- MALEK AI — Avatar Assistant -->
