@@ -39,7 +39,7 @@ function goPage(page){
   home:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", notes:"ملاحظاتي", journal:"مفكرة التداول"
+  analytics:"تحليل الأداء", notes:"ملاحظاتي", journal:"مفكرة التداول", journal:"مفكرة التداول"
  };
 
  $("welcome").textContent=titles[page];
@@ -99,6 +99,7 @@ const translations={
   trades:"Trade Journal",
   analytics:"Performance Analytics",
   notes:"My Notes",
+  journal:"Trading Journal",
   logout:"Logout"
  }
 };
@@ -116,7 +117,7 @@ function translate(){
  $("loginBtn").textContent=t.login;
  $("languageBtn").textContent=currentLanguage==="ar"?"English":"العربية";
 
- const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,notes:t.notes,journal:"Trading Journal"};
+ const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,notes:t.notes,journal:t.journal};
  document.querySelectorAll("aside button[data-page]").forEach(btn=>{
   const label=pageLabels[btn.dataset.page];
   if(label) btn.querySelector(".notes-nav-label") ? btn.querySelector(".notes-nav-label").textContent=label : btn.textContent=label;
