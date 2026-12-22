@@ -486,7 +486,7 @@ async function deleteTrade(trade){
 
 // Interactive trading calendar — derives every figure from the authenticated user's trades.
 let calendarViewDate=new Date();
-let calendarSelectedDate=null;
+let calendarSelectedDate=calendarDateKey(new Date());
 
 function calendarDateKey(value){
  const date=value instanceof Date?value:new Date(value);
@@ -553,7 +553,7 @@ function renderTradingCalendar(){
  $("calendarMonthPnl").className=monthPnl>0?"positive":monthPnl<0?"negative":"";
  $("calendarMonthTrades").textContent=String(monthTrades.length);
  $("calendarMonthWinRate").textContent=monthTrades.length?((wins/monthTrades.length)*100).toFixed(1)+"%":"—";
- $("calendarBestDay").textContent=best&&best[1]>0?calendarMoney(best[1]):"—";
+ $("calendarBestDay").textContent=best&&best[1]>0?best[0].slice(-2)+" · "+calendarMoney(best[1]):"—";
  const dayMap={};
  monthTrades.forEach(trade=>{const key=calendarDateKey(trade.opened_at);(dayMap[key]||(dayMap[key]=[])).push(trade)});
  const firstDay=new Date(y,m,1).getDay();
