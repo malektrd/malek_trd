@@ -56,13 +56,13 @@ function tradeJournalOutcome(trade){
 }
 function tradeJournalMoney(value){
  const currency=window.displayCurrency||"USD";
- return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{style:"currency",currency,maximumFractionDigits:2,signDisplay:"always"}).format(Number(value)||0);
+ return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn",{style:"currency",currency,maximumFractionDigits:2,signDisplay:"always"}).format(Number(value)||0);
 }
 function tradeJournalDate(value){
  if(!value)return "—";
  const date=new Date(value);
  if(Number.isNaN(date.getTime()))return "—";
- return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"}).format(date);
+ return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn",{year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"}).format(date);
 }
 function filteredJournalTrades(){
  const search=String($("tradeSearch")?.value||"").trim().toLowerCase();
@@ -404,7 +404,7 @@ async function openTradeForm(existingTrade=null){
     }
     const [year,month,day]=dateValue.split("-").map(Number);
     const date=new Date(Date.UTC(year,month-1,day,12));
-    $("tradeWeekday").value=new Intl.DateTimeFormat("ar-SA",{
+    $("tradeWeekday").value=new Intl.DateTimeFormat("ar-SA-u-nu-latn",{
       weekday:"long",timeZone:"UTC"
     }).format(date);
   };
@@ -606,7 +606,7 @@ function calendarDateKey(value){
 }
 function calendarDayName(key){
  const date=calendarKeyToDate(key);
- const locale=document.documentElement.lang==="en"?"en-US":"ar-SA";
+ const locale=document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn";
  const calendar=calendarSystem==="hijri"?"islamic-umalqura":"gregory";
  return new Intl.DateTimeFormat(locale+"-u-ca-"+calendar,{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);
 }
@@ -620,7 +620,7 @@ function calendarAddDays(date,days){
  return result;
 }
 function calendarMoney(value){
- return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"}).format(Number(value)||0);
+ return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"}).format(Number(value)||0);
 }
 function calendarHijriParts(date,locale="en-US"){
  const parts=new Intl.DateTimeFormat(locale+"-u-ca-islamic-umalqura-nu-latn",{timeZone:"Asia/Riyadh",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(date);
@@ -635,7 +635,7 @@ function calendarMonthInfo(){
  if(calendarSystem==="gregorian"){
   const start=new Date(Date.UTC(calendarViewDate.getUTCFullYear(),calendarViewDate.getUTCMonth(),1,12));
   const length=new Date(Date.UTC(calendarViewDate.getUTCFullYear(),calendarViewDate.getUTCMonth()+1,0,12)).getUTCDate();
-  return {start,dates:Array.from({length},(_,i)=>calendarAddDays(start,i)),label:new Intl.DateTimeFormat((document.documentElement.lang==="en"?"en-US":"ar-SA")+"-u-ca-gregory",{month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(start)};
+  return {start,dates:Array.from({length},(_,i)=>calendarAddDays(start,i)),label:new Intl.DateTimeFormat((document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn")+"-u-ca-gregory",{month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(start)};
  }
  let start=new Date(calendarViewDate);
  for(let i=0;i<32&&calendarSameHijriMonth(calendarAddDays(start,-1),calendarViewDate);i++)start=calendarAddDays(start,-1);
@@ -645,7 +645,7 @@ function calendarMonthInfo(){
   if(!calendarSameHijriMonth(date,calendarViewDate))break;
   dates.push(date);
  }
- const locale=document.documentElement.lang==="en"?"en-US":"ar-SA";
+ const locale=document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn";
  const label=new Intl.DateTimeFormat(locale+"-u-ca-islamic-umalqura",{month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(calendarViewDate);
  return {start,dates,label};
 }
@@ -732,7 +732,7 @@ function renderTradingCalendar(){
  $("calendarSelectedWins").textContent=String(detailRows.filter(trade=>(Number(trade.profit_loss)||0)>0).length);
  $("calendarSelectedLosses").textContent=String(detailRows.filter(trade=>(Number(trade.profit_loss)||0)<0).length);
  $("calendarSelectedTrades").innerHTML=detailRows.length?detailRows.map(trade=>{
-  const time=trade.opened_at?new Intl.DateTimeFormat(lang==="en"?"en-US":"ar-SA",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"}).format(new Date(trade.opened_at)):"";
+  const time=trade.opened_at?new Intl.DateTimeFormat(lang==="en"?"en-US":"ar-SA-u-nu-latn",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"}).format(new Date(trade.opened_at)):"";
   const side=String(trade.direction||"").toLowerCase()==="buy"?w.buy:w.sell;
   const result=Number(trade.profit_loss)||0;
   return '<div class="tz-trade-row"><div class="tz-trade-symbol"><strong>'+escapeHTML(trade.symbol||"—")+'</strong><span>'+escapeHTML(side)+(time?" · "+escapeHTML(time):"")+'</span></div><strong class="'+(result>0?"positive":result<0?"negative":"")+'">'+calendarMoney(result)+'</strong></div>';
