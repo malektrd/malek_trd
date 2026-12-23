@@ -247,7 +247,7 @@ ${journalContext ? JSON.stringify(journalContext) : "Journal data could not be r
 
         // Only retry transient provider failures. Authentication, invalid
         // request and quota errors need configuration or quota action.
-        if (![500, 502, 503, 504].includes(providerStatus)) break;
+        if (![429, 500, 502, 503, 504].includes(providerStatus)) break;
         console.error("Gemini model unavailable; trying fallback:", model, providerStatus);
       } catch (providerError) {
         console.error("Gemini request failed:", model, providerError?.name || "UnknownError");
