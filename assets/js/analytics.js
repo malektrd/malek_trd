@@ -32,11 +32,15 @@ function getAccountMetrics(account,rows=trades,excludeTradeId=null){
   const metrics=getTradeMetrics(closed);
   const initial=Number(account?.initial_balance)||0;
   const net=metrics.net;
+  const movements=(Array.isArray(accountTransactions)?accountTransactions:[]).filter(t=>t.account_id===account?.id);
+  const deposits=movements.filter(t=>t.transaction_type==="deposit").reduce((sum,t)=>sum+Number(t.amount||0),0);
+  const withdrawals=movements.filter(t=>t.transaction_type==="withdrawal").reduce((sum,t)=>sum+Number(t.amount||0),0);
   return {
     ...metrics,
     openTrades:accountTrades.filter(t=>!isClosedTrade(t)).length,
     initialBalance:initial,
-    currentBalance:initial+net,
+    deposits,withdrawals,
+    currentBalance:initial+net+deposits-withdrawals,
     returnPercent:initial>0?net/initial*100:0
   };
 }
