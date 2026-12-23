@@ -14,5 +14,5 @@
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
  const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(fixNode)));
  observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
- document.addEventListener("input",event=>{const el=event.target;if(el&&"value" in el){const next=convert(el.value);if(next!==el.value){const pos=el.selectionStart;el.value=next;if(typeof pos==="number")el.setSelectionRange(pos,pos)}}},true);
+ document.addEventListener("input",event=>{const el=event.target;if(el&&"value" in el){const next=convert(el.value);if(next!==el.value){const pos=el.selectionStart;el.value=next;if(typeof pos==="number"&&el.type!=="number"&&el.tagName!=="SELECT")try{el.setSelectionRange(pos,pos)}catch(_){}}}},true);
 })();
