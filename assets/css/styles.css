@@ -1729,3 +1729,23 @@ html[data-theme="light"] #page-trades .trade-journal-table tbody tr.trade-result
 .account-ledger-amount.is-withdrawal{color:#ff8996}
 @media(max-width:700px){.account-ledger-form{grid-template-columns:repeat(2,minmax(0,1fr))}.account-ledger-form .ledger-notes-field{grid-column:1/-1}}
 @media(max-width:480px){.account-ledger-heading{align-items:flex-start;flex-direction:column}.account-ledger-row{grid-template-columns:minmax(0,1fr) auto}.account-ledger-row button{grid-column:1/-1;justify-self:start}.account-ledger-form{grid-template-columns:1fr}.account-ledger-form .ledger-notes-field{grid-column:auto}}
+
+/* MALEK TRD — advanced performance analytics */
+.analytics-page-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.analytics-page-heading h2{margin-bottom:5px}
+.analytics-page-heading p{margin:0;color:var(--muted,#91aab5);font-size:13px}
+.analytics-page-heading label{display:flex;flex-direction:column;gap:7px;min-width:220px;color:var(--muted,#91aab5);font-size:12px}
+.analytics-page-heading select{min-height:42px;width:100%}
+.analytics-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.analytics-kpi-grid .card{min-width:0}
+.analytics-kpi-grid .value{overflow-wrap:anywhere;font-size:clamp(18px,2vw,26px)}
+.analytics-breakdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.analytics-breakdown-card{padding:18px;min-width:0}
+.analytics-breakdown-card h3{margin:0 0 14px}
+.analytics-breakdown-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(145,170,181,.13)}
+.analytics-breakdown-row:last-child{border-bottom:0}
+.analytics-breakdown-row strong{overflow-wrap:anywhere}
+.analytics-breakdown-row span{font-size:12px;color:var(--muted,#91aab5)}
+.analytics-breakdown-row b{font-size:13px;white-space:nowrap}
+@media(max-width:900px){.analytics-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-breakdown-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.analytics-page-heading{align-items:stretch;flex-direction:column}.analytics-page-heading label{min-width:0}.analytics-breakdown-row{grid-template-columns:minmax(0,1fr) auto}.analytics-breakdown-row span{grid-column:1/-1;grid-row:2}.analytics-breakdown-row b{grid-column:2;grid-row:1}}
