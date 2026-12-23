@@ -50,6 +50,7 @@ function tradeJournalText(key){
  return words[key]||key;
 }
 function tradeJournalOutcome(trade){
+ if(!isClosedTrade(trade))return "open";
  const pnl=Number(trade.profit_loss)||0;
  return pnl>0?"win":pnl<0?"loss":"flat";
 }
@@ -81,7 +82,7 @@ function filteredJournalTrades(){
  return rows;
 }
 function updateTradeJournalOverview(){
- const rows=trades||[],wins=rows.filter(t=>tradeJournalOutcome(t)==="win"),losses=rows.filter(t=>tradeJournalOutcome(t)==="loss"),flats=rows.length-wins.length-losses.length;
+ const rows=getClosedTrades(),wins=rows.filter(t=>tradeJournalOutcome(t)==="win"),losses=rows.filter(t=>tradeJournalOutcome(t)==="loss"),flats=rows.length-wins.length-losses.length;
  const net=rows.reduce((sum,t)=>sum+(Number(t.profit_loss)||0),0);
  const set=(id,value)=>{if($(id))$(id).textContent=value};
  set("journalNetPnl",tradeJournalMoney(net));
@@ -153,7 +154,7 @@ function renderTrades(){
   const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent=document.documentElement.lang==="en"?"Edit":"تعديل";edit.addEventListener("click",()=>openTradeForm(trade));
   const remove=document.createElement("button");remove.type="button";remove.className="secondary danger";remove.textContent=document.documentElement.lang==="en"?"Delete":"حذف";remove.addEventListener("click",()=>deleteTrade(trade));
   actions.append(edit,remove);tr.appendChild(actions);tbody.appendChild(tr);
-  if(index<5&&recent){const card=document.createElement("div");card.className="account-item recent-trade-item "+(outcome==="win"?"is-positive":outcome==="loss"?"is-negative":"is-flat");card.textContent=(trade.symbol||"—")+" · "+tradeJournalMoney(result);recent.appendChild(card)}
+  if(index<5&&recent){const card=document.createElement("div");card.className="account-item recent-trade-item "+(outcome==="win"?"is-positive":outcome==="loss"?"is-negative":outcome==="open"?"":"is-flat");card.textContent=(trade.symbol||"—")+" · "+(outcome==="open"?"مفتوحة":tradeJournalMoney(result));recent.appendChild(card)}
  });
 }
 
@@ -277,6 +278,7 @@ async function openTradeForm(existingTrade=null){
           <label>نسبة المخاطرة %</label>
           <input name="risk_percent" type="number" step="any" min="0" max="100" value="${existingTrade?.risk_percent??""}">
         </div>
+        <small class="field-hint risk-capital-hint" id="tradeCapitalHint">سيتم ربط المخاطرة برصيد الحساب المحدد.</small>
 
       </div>
 
@@ -411,6 +413,35 @@ async function openTradeForm(existingTrade=null){
   }
 
   updateTradeWeekday();
+
+  const riskAmountInput=form.elements.risk_amount;
+  const riskPercentInput=form.elements.risk_percent;
+  const capitalHint=$("tradeCapitalHint");
+  const selectedAccount=()=>accountRows.find(row=>row.id===selector.value);
+  const balanceForRisk=()=>{
+    const account=selectedAccount();
+    if(!account)return 0;
+    return getAccountMetrics(account,trades,existingTrade?.id||null).currentBalance;
+  };
+  const syncRisk=(source)=>{
+    const balance=balanceForRisk();
+    const amount=Number(riskAmountInput.value);
+    const percent=Number(riskPercentInput.value);
+    if(capitalHint)capitalHint.textContent="الرصيد المرجعي: "+tradingMoney(balance,selectedAccount()?.currency||"USD")+" — تعديل أحد الحقلين سيحدّث الآخر تلقائياً.";
+    if(!(balance>0))return;
+    if(source==="percent"&&riskPercentInput.value!==""&&Number.isFinite(percent)){
+      riskAmountInput.value=(balance*percent/100).toFixed(2);
+    }else if(source==="amount"&&riskAmountInput.value!==""&&Number.isFinite(amount)){
+      riskPercentInput.value=(amount/balance*100).toFixed(2);
+    }
+  };
+  riskAmountInput.addEventListener("input",()=>syncRisk("amount"));
+  riskPercentInput.addEventListener("input",()=>syncRisk("percent"));
+  selector.addEventListener("change",()=>syncRisk("percent"));
+  if(riskAmountInput.value!=="")syncRisk("amount");
+  else if(riskPercentInput.value!=="")syncRisk("percent");
+  else syncRisk("");
+
   form.elements.opened_at.addEventListener("input",updateTradeWeekday);
   form.elements.opened_at.addEventListener("change",updateTradeWeekday);
 
@@ -469,6 +500,7 @@ async function openTradeForm(existingTrade=null){
       trade_notes:String(fd.get("trade_notes")).trim()||null,
       chart_url:String(fd.get("chart_url")).trim()||null,
 
+      status:"closed",
       closed_at:new Date().toISOString()
     };
 
@@ -646,7 +678,7 @@ function renderTradingCalendar(){
  $("calendarMonthLabel").textContent=info.label;
  const dateKeys=info.dates.map(date=>calendarDateKey(date));
  const dateSet=new Set(dateKeys);
- const monthTrades=calendarTradesForView().filter(trade=>dateSet.has(calendarDateKey(trade.opened_at)));
+ const monthTrades=calendarTradesForView().filter(trade=>isClosedTrade(trade)&&dateSet.has(calendarDateKey(trade.opened_at)));
  const monthPnl=monthTrades.reduce((sum,trade)=>sum+(Number(trade.profit_loss)||0),0);
  const winners=monthTrades.filter(trade=>(Number(trade.profit_loss)||0)>0).length;
  const daily={};
