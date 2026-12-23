@@ -47,7 +47,7 @@ function getAccountMetrics(account,rows=trades,excludeTradeId=null){
 function tradingMoney(value,currency="USD"){
   const amount=Number(value);
   if(!Number.isFinite(amount))return "—";
-  try{return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{style:"currency",currency,maximumFractionDigits:2}).format(amount)}
+  try{return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn",{style:"currency",currency,maximumFractionDigits:2}).format(amount)}
   catch(_){return amount.toFixed(2)+" "+currency}
 }
 function tradingPercent(value){
@@ -137,7 +137,7 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
         if (rawDate) {
           const date = new Date(rawDate);
           if (!isNaN(date.getTime())) {
-            return date.toLocaleDateString("ar-SA", {
+            return date.toLocaleDateString("ar-SA-u-nu-latn", {
               day: "2-digit",
               month: "short"
             });
