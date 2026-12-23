@@ -23,7 +23,7 @@ function renderAccountTransactions(){
     title.textContent=(tx.transaction_type==="deposit"?"إيداع":"سحب")+" · "+(account?.account_name||"حساب محذوف");
     const meta=document.createElement("small");
     const date=new Date(tx.transaction_date);
-    meta.textContent=(Number.isNaN(date.getTime())?"":new Intl.DateTimeFormat("ar-SA",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Riyadh"}).format(date))+(tx.notes?" · "+tx.notes:"");
+    meta.textContent=(Number.isNaN(date.getTime())?"":new Intl.DateTimeFormat("ar-SA-u-nu-latn",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Riyadh"}).format(date))+(tx.notes?" · "+tx.notes:"");
     details.append(title,meta);
     const amount=document.createElement("strong");
     amount.className="account-ledger-amount "+(tx.transaction_type==="deposit"?"is-deposit":"is-withdrawal");
