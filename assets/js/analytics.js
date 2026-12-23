@@ -79,14 +79,13 @@ function updateDashboard(){
  totalProfitEl.classList.toggle("negative",total<0);
  totalProfitEl.classList.toggle("neutral",total===0);
  winRateEl.textContent=rate.toFixed(1)+"%";
- winRateEl.classList.toggle("positive",trades.length>0&&rate>50);
- winRateEl.classList.toggle("negative",trades.length>0&&rate<50);
- winRateEl.classList.toggle("neutral",!trades.length||rate===50);
+ winRateEl.classList.toggle("positive",metrics.total>0&&rate>50);
+ winRateEl.classList.toggle("negative",metrics.total>0&&rate<50);
+ winRateEl.classList.toggle("neutral",!metrics.total||rate===50);
  $("winRateDetail").textContent=rate.toFixed(1)+"%";
  $("lossRate").textContent=lossRate.toFixed(1)+"%";
- $("totalTrades").textContent=trades.length;
- factorEl.textContent=factor;
  $("totalTrades").textContent=metrics.total;
+ factorEl.textContent=factor;
  factorEl.classList.toggle("positive",gains>losses);
  factorEl.classList.toggle("negative",gains<losses);
  factorEl.classList.toggle("neutral",gains===losses);
