@@ -76,7 +76,7 @@
     const offset=calendarMode==="gregorian"?new Date(start.getFullYear(),start.getMonth(),1).getDay():new Date(start.getFullYear(),start.getMonth(),start.getDate()).getDay();
     const label=$cal("calendarMonthLabel");
     label.textContent=calendarMode==="gregorian"
-      ?new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn",{month:"long",year:"numeric"}).format(start)
+      ?new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US-u-ca-gregory-nu-latn":"ar-SA-u-ca-gregory-nu-latn",{calendar:"gregory",month:"long",year:"numeric"}).format(start)
       :hijriMonthName(start);
     $cal("calendarPrev").setAttribute("aria-label",words("الشهر السابق","Previous month"));
     $cal("calendarNext").setAttribute("aria-label",words("الشهر التالي","Next month"));
@@ -117,7 +117,7 @@
     const date=$cal("calendarSelectedDate"),pnlEl=$cal("calendarSelectedPnl"),host=$cal("calendarSelectedTrades");
     if(!date||!host)return;
     const d=new Date(key+"T12:00:00");
-    date.textContent=new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn",{dateStyle:"full",timeZone:"Asia/Riyadh"}).format(d);
+    date.textContent=new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US-u-ca-gregory-nu-latn":"ar-SA-u-ca-gregory-nu-latn",{calendar:"gregory",dateStyle:"full",timeZone:"Asia/Riyadh"}).format(d);
     const pnl=rows.reduce((s,t)=>s+(Number(t.profit_loss)||0),0);
     pnlEl.textContent=money(pnl);pnlEl.className=pnl>0?"positive":pnl<0?"negative":"neutral";
     $cal("calendarSelectedCount").textContent=rows.length;
