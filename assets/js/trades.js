@@ -183,6 +183,13 @@ async function openTradeForm(existingTrade=null){
     return;
   }
 
+  const {data:movementRows,error:movementError}=await db
+    .from("account_transactions")
+    .select("id,account_id,transaction_type,amount,transaction_date,notes,created_at")
+    .eq("user_id",auth.user.id)
+    .order("transaction_date",{ascending:false});
+  if(!movementError)accountTransactions=movementRows||[];
+
   if($("tradeForm"))return;
 
   const panel=document.createElement("div");
