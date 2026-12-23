@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<link rel="stylesheet" href="/assets/css/styles.css?v=20261223-engine1">
+<link rel="stylesheet" href="/assets/css/styles.css?v=20261223-ledger1">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -173,6 +173,11 @@
  <div id="accountsList" class="panel">
   <div class="empty">جارٍ التحميل...</div>
  </div>
+ <section class="panel account-ledger-panel" id="accountLedgerPanel">
+  <div class="account-ledger-heading"><div><h3>حركة رأس المال</h3><p>سجّل الإيداعات والسحوبات لاحتساب رصيد كل حساب بدقة.</p></div><button type="button" id="addAccountTransaction">+ إضافة حركة</button></div>
+  <div id="accountTransactionFormHost"></div>
+  <div id="accountTransactionsList"><div class="empty">جارٍ تحميل الحركات...</div></div>
+ </section>
 </section>
 
 <!-- Trades -->
@@ -319,9 +324,10 @@
 
 <script src="/assets/js/app.js?v=20261222-7"></script>
 <script src="/assets/js/notes.js"></script>
-<script src="/assets/js/accounts.js?v=20261223-engine1"></script>
+<script src="/assets/js/accounts.js?v=20261223-ledger1"></script>
+<script src="/assets/js/transactions.js?v=20261223-ledger1"></script>
 <script src="/assets/js/trades.js?v=20261223-engine1"></script>
-<script src="/assets/js/analytics.js?v=20261223-engine1"></script>
+<script src="/assets/js/analytics.js?v=20261223-ledger1"></script>
 <script src="/assets/js/bot-dashboard.js"></script>
 <script src="/assets/js/profile.js?v=20261222-3"></script>
 
