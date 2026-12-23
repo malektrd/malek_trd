@@ -210,12 +210,16 @@
 
 <!-- Analytics -->
 <section id="page-analytics" class="page">
- <h2>تحليل الأداء</h2>
- <div class="grid">
-  <div class="card"><small>إجمالي الصفقات الرابحة</small><div class="value" id="winningTrades">0</div></div>
-  <div class="card"><small>إجمالي الصفقات الخاسرة</small><div class="value" id="losingTrades">0</div></div>
+ <div class="analytics-page-heading"><div><h2>تحليل الأداء المتقدم</h2><p>مقاييس المخاطرة والعائد وأداء الأسواق والجلسات لكل حساب على حدة.</p></div><label>حساب التداول<select id="analyticsAccountFilter"></select></label></div>
+ <div class="grid analytics-kpi-grid">
+  <div class="card"><small>الصفقات الرابحة</small><div class="value" id="winningTrades">0</div></div>
+  <div class="card"><small>الصفقات الخاسرة</small><div class="value" id="losingTrades">0</div></div>
   <div class="card"><small>متوسط الربح</small><div class="value" id="averageWin">0</div></div>
   <div class="card"><small>متوسط الخسارة</small><div class="value" id="averageLoss">0</div></div>
+  <div class="card"><small>أقصى تراجع مالي</small><div class="value" id="maxDrawdown">—</div><small id="maxDrawdownPercent">—</small></div>
+  <div class="card"><small>متوسط العائد / المخاطرة</small><div class="value" id="averageRMultiple">—</div></div>
+  <div class="card"><small>عدد الصفقات المغلقة</small><div class="value" id="analyticsTradeCount">0</div></div>
+  <div class="card"><small>صافي النتيجة</small><div class="value" id="analyticsNet">—</div></div>
  </div>
 <div class="analytics-charts">
 
@@ -247,7 +251,12 @@
     </div>
   </div>
 
-</div> <div class="section panel">
+</div>
+ <div class="analytics-breakdown-grid">
+  <div class="panel analytics-breakdown-card"><h3>الأداء حسب السوق</h3><div id="analyticsMarketBreakdown"></div></div>
+  <div class="panel analytics-breakdown-card"><h3>الأداء حسب جلسة التداول</h3><div id="analyticsSessionBreakdown"></div></div>
+ </div>
+ <div class="section panel">
   <h2>ملخص النتائج</h2>
   <p id="analyticsSummary">لا توجد بيانات حتى الآن.</p>
  </div>
@@ -327,7 +336,7 @@
 <script src="/assets/js/accounts.js?v=20261223-ledger1"></script>
 <script src="/assets/js/transactions.js?v=20261223-ledger1"></script>
 <script src="/assets/js/trades.js?v=20261223-ledger2"></script>
-<script src="/assets/js/analytics.js?v=20261223-ledger1"></script>
+<script src="/assets/js/analytics.js?v=20261223-pro1"></script>
 <script src="/assets/js/bot-dashboard.js"></script>
 <script src="/assets/js/profile.js?v=20261222-3"></script>
 
