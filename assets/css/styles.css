@@ -1749,3 +1749,17 @@ html[data-theme="light"] #page-trades .trade-journal-table tbody tr.trade-result
 .analytics-breakdown-row b{font-size:13px;white-space:nowrap}
 @media(max-width:900px){.analytics-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-breakdown-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.analytics-page-heading{align-items:stretch;flex-direction:column}.analytics-page-heading label{min-width:0}.analytics-breakdown-row{grid-template-columns:minmax(0,1fr) auto}.analytics-breakdown-row span{grid-column:1/-1;grid-row:2}.analytics-breakdown-row b{grid-column:2;grid-row:1}}
+
+
+/* MALEK TRD — interactive trading calendar details */
+#tradingCalendar .tz-day{cursor:pointer}
+#tradingCalendar .tz-day.is-selected{outline:2px solid var(--accent,#00d6a0);outline-offset:2px}
+#tradingCalendar .tz-day.is-empty{pointer-events:none;min-height:0}
+#tradingCalendar .calendar-selected-trades{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#tradingCalendar .calendar-trade-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--dash-line,#25434b);border-radius:12px;background:rgba(100,150,160,.045)}
+#tradingCalendar .calendar-trade-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+#tradingCalendar .calendar-trade-main strong{font-size:13px}
+#tradingCalendar .calendar-trade-main span{font-size:11px;color:var(--muted,#91aab5)}
+#tradingCalendar .calendar-trade-row>b{font-size:13px;white-space:nowrap}
+#tradingCalendar .calendar-empty-state{margin:0;padding:12px;color:var(--muted,#91aab5);font-size:12px}
+@media(max-width:480px){#tradingCalendar .calendar-trade-row{padding:9px;gap:7px}#tradingCalendar .calendar-trade-row>b{font-size:11px}}
