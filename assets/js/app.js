@@ -34,6 +34,7 @@ function applyTheme(theme){
 
 let trades=[];
 let accounts=[];
+let accountTransactions=[];
 let currentPage="home";
 let authMode="login";
 
