@@ -102,7 +102,7 @@ let outcomeChartInstance = null;
 let analyticsEquityInstance = null;
 let analyticsOutcomeInstance = null;
 
-function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOutcome) {
+function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOutcome, sourceRows=getClosedTrades()) {
   const equityCanvas = document.getElementById(equityCanvasId);
   const outcomeCanvas = document.getElementById(outcomeCanvasId);
 
@@ -117,7 +117,7 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
     prevOutcome.destroy();
   }
 
-  const sortedTrades = getClosedTrades().sort((a, b) => {
+  const sortedTrades = getClosedTrades(sourceRows).slice().sort((a, b) => {
     const da = new Date(a.closed_at || a.created_at || 0).getTime();
     const dbTime = new Date(b.closed_at || b.created_at || 0).getTime();
     return da - dbTime;
@@ -147,7 +147,7 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
       })
     : ["البداية"];
 
-  const completed=getClosedTrades();
+  const completed=getClosedTrades(sourceRows);
   const winners = completed.filter(t => Number(t.profit_loss) > 0).length;
   const losers = completed.filter(t => Number(t.profit_loss) < 0).length;
   const breakeven = completed.filter(t => Number(t.profit_loss) === 0).length;
@@ -261,37 +261,114 @@ function renderAnalyticsCharts() {
   });
 }
 
-function renderDetailedAnalytics() {
+function renderDetailedAnalytics(rows=getClosedTrades()) {
   requestAnimationFrame(() => {
     const res = buildChartsForPair(
       "analyticsEquityChart",
       "analyticsOutcomeChart",
       analyticsEquityInstance,
-      analyticsOutcomeInstance
+      analyticsOutcomeInstance,
+      rows
     );
     analyticsEquityInstance = res.equity;
     analyticsOutcomeInstance = res.outcome;
   });
 }
 
-function calculateAnalytics(){
- const metrics=getTradeMetrics();
- const winners=getClosedTrades().filter(t=>Number(t.profit_loss)>0);
- const losers=getClosedTrades().filter(t=>Number(t.profit_loss)<0);
-
- const averageWin=metrics.averageWin;
- const averageLoss=metrics.averageLoss;
-
+function selectedAnalyticsAccount(){
+  const selector=$("analyticsAccountFilter");
+  return accounts.find(account=>account.id===selector?.value)||null;
+}
+function analyticsAccountRows(){
+  const account=selectedAnalyticsAccount();
+  return account?trades.filter(t=>t.account_id===account.id):[];
+}
+function calculateDrawdown(account,rows){
+  if(!account)return {amount:0,percent:0};
+  const events=[];
+  getClosedTrades(rows).forEach(t=>events.push({date:new Date(t.closed_at||t.created_at||t.opened_at||0).getTime(),kind:"trade",value:Number(t.profit_loss)||0}));
+  (accountTransactions||[]).filter(t=>t.account_id===account.id).forEach(t=>events.push({date:new Date(t.transaction_date||t.created_at||0).getTime(),kind:t.transaction_type,value:Number(t.amount)||0}));
+  events.sort((a,b)=>a.date-b.date);
+  let balance=Number(account.initial_balance)||0,peak=balance,maxAmount=0,maxPercent=0;
+  events.forEach(event=>{
+    balance+=event.kind==="trade"?event.value:event.kind==="deposit"?event.value:-event.value;
+    peak=Math.max(peak,balance);
+    const dd=Math.max(0,peak-balance);
+    maxAmount=Math.max(maxAmount,dd);
+    if(peak>0)maxPercent=Math.max(maxPercent,dd/peak*100);
+  });
+  return {amount:maxAmount,percent:maxPercent};
+}
+function analyticsGroup(rows,key){
+  const map=new Map();
+  getClosedTrades(rows).forEach(trade=>{
+    const label=String(trade[key]||"غير محدد").trim()||"غير محدد";
+    if(!map.has(label))map.set(label,{label,total:0,wins:0,net:0});
+    const item=map.get(label);item.total++;const pnl=Number(trade.profit_loss)||0;
+    if(pnl>0)item.wins++;item.net+=pnl;
+  });
+  return [...map.values()].sort((a,b)=>b.net-a.net);
+}
+function renderAnalyticsBreakdown(containerId,groups,currency){
+  const host=$(containerId);if(!host)return;host.innerHTML="";
+  if(!groups.length){host.innerHTML='<div class="empty">لا توجد بيانات كافية بعد.</div>';return;}
+  groups.forEach(group=>{
+    const row=document.createElement("div");row.className="analytics-breakdown-row";
+    const name=document.createElement("strong");name.textContent=group.label;
+    const stats=document.createElement("span");stats.textContent=group.total+" صفقة · فوز "+(group.total?group.wins/group.total*100:0).toFixed(1)+"%";
+    const net=document.createElement("b");net.textContent=tradingMoney(group.net,currency);net.className=group.net>0?"positive":group.net<0?"negative":"neutral";
+    row.append(name,stats,net);host.appendChild(row);
+  });
+}
+async function calculateAnalytics(){
+  if(!accounts.length){
+    const auth=await db.auth.getUser();
+    if(auth.data.user){
+      const result=await db.from("trading_accounts").select("id,account_name,currency,initial_balance").eq("user_id",auth.data.user.id);
+      if(!result.error)accounts=result.data||[];
+    }
+  }
+  const selector=$("analyticsAccountFilter");
+  if(selector){
+    const previous=selector.value;
+    selector.innerHTML="";
+    accounts.forEach(account=>{const option=document.createElement("option");option.value=account.id;option.textContent=account.account_name+" · "+(account.currency||"USD");selector.appendChild(option)});
+    if(accounts.some(account=>account.id===previous))selector.value=previous;
+    else if(accounts.length)selector.value=accounts[0].id;
+    selector.disabled=!accounts.length;
+    selector.onchange=()=>renderSelectedAnalytics();
+  }
+  const auth=await db.auth.getUser();
+  if(auth.data.user){
+    const result=await db.from("account_transactions").select("id,account_id,transaction_type,amount,transaction_date,created_at").eq("user_id",auth.data.user.id);
+    if(!result.error)accountTransactions=result.data||[];
+  }
+  renderSelectedAnalytics();
+}
+function renderSelectedAnalytics(){
+ const account=selectedAnalyticsAccount();
+ const rows=analyticsAccountRows();
+ const closed=getClosedTrades(rows);
+ const metrics=getTradeMetrics(closed);
+ const winners=closed.filter(t=>Number(t.profit_loss)>0);
+ const losers=closed.filter(t=>Number(t.profit_loss)<0);
+ const currency=String(account?.currency||"USD").toUpperCase();
+ const drawdown=calculateDrawdown(account,rows);
+ const rValues=closed.filter(t=>Number(t.risk_amount)>0).map(t=>Number(t.profit_loss)/Number(t.risk_amount));
+ const averageR=rValues.length?rValues.reduce((sum,v)=>sum+v,0)/rValues.length:0;
  $("winningTrades").textContent=winners.length;
  $("losingTrades").textContent=losers.length;
- $("averageWin").textContent=averageWin.toFixed(2);
- $("averageLoss").textContent=averageLoss.toFixed(2);
-
- renderDetailedAnalytics();
- $("analyticsSummary").textContent=
-  "إجمالي الصفقات المغلقة: "+metrics.total+
-  " | الرابحة: "+winners.length+
-  " | الخاسرة: "+losers.length+
-  " | صافي النتيجة: "+
-  metrics.net.toFixed(2)+" | معامل الربحية: "+(Number.isFinite(metrics.profitFactor)?metrics.profitFactor.toFixed(2):"∞")+" | متوسط التوقع: "+metrics.expectancy.toFixed(2);
+ $("averageWin").textContent=tradingMoney(metrics.averageWin,currency);
+ $("averageLoss").textContent=tradingMoney(metrics.averageLoss,currency);
+ $("maxDrawdown").textContent=tradingMoney(drawdown.amount,currency);
+ $("maxDrawdownPercent").textContent=tradingPercent(drawdown.percent);
+ $("averageRMultiple").textContent=rValues.length?averageR.toFixed(2)+"R":"—";
+ $("analyticsTradeCount").textContent=String(metrics.total);
+ $("analyticsNet").textContent=tradingMoney(metrics.net,currency);
+ renderDetailedAnalytics(rows);
+ renderAnalyticsBreakdown("analyticsMarketBreakdown",analyticsGroup(rows,"symbol"),currency);
+ renderAnalyticsBreakdown("analyticsSessionBreakdown",analyticsGroup(rows,"trading_session"),currency);
+ $("analyticsSummary").textContent=account
+  ?"الحساب: "+account.account_name+" · الصفقات المغلقة: "+metrics.total+" · صافي النتيجة: "+tradingMoney(metrics.net,currency)+" · معامل الربحية: "+(Number.isFinite(metrics.profitFactor)?metrics.profitFactor.toFixed(2):"∞")+" · متوسط التوقع: "+tradingMoney(metrics.expectancy,currency)
+  :"أضف حساب تداول وصفقات لعرض التحليلات التفصيلية.";
 }
