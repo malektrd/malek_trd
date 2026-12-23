@@ -1708,3 +1708,24 @@ html[data-theme="light"] #page-trades .trade-journal-table tbody tr.trade-result
 .account-performance-metric strong{font-size:1rem;overflow-wrap:anywhere;color:var(--text,#e8f3f5)}
 .account-balance-note{grid-column:1/-1;color:var(--muted,#91aab5);line-height:1.6}
 .risk-capital-hint{grid-column:1/-1;display:block;margin-top:-4px;line-height:1.6}
+
+/* MALEK TRD — capital movement ledger */
+.account-ledger-panel{margin-top:18px;padding:18px}
+.account-ledger-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.account-ledger-heading h3{margin:0 0 5px}
+.account-ledger-heading p{margin:0;color:var(--muted,#91aab5);font-size:12px}
+.account-ledger-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:15px;margin:12px 0 18px;border:1px solid var(--dash-line,#25434b);border-radius:14px}
+.account-ledger-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted,#91aab5)}
+.account-ledger-form input,.account-ledger-form select{width:100%;min-height:42px;box-sizing:border-box}
+.account-ledger-form .ledger-notes-field{grid-column:span 2}
+.account-ledger-form .actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.account-ledger-form .message{grid-column:1/-1;margin:0}
+.account-ledger-list{display:flex;flex-direction:column;gap:8px}
+.account-ledger-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--dash-line,#25434b);border-radius:12px}
+.account-ledger-details{display:flex;flex-direction:column;gap:5px;min-width:0}
+.account-ledger-details small{color:var(--muted,#91aab5);overflow-wrap:anywhere}
+.account-ledger-amount{white-space:nowrap;font-variant-numeric:tabular-nums}
+.account-ledger-amount.is-deposit{color:#00d6a0}
+.account-ledger-amount.is-withdrawal{color:#ff8996}
+@media(max-width:700px){.account-ledger-form{grid-template-columns:repeat(2,minmax(0,1fr))}.account-ledger-form .ledger-notes-field{grid-column:1/-1}}
+@media(max-width:480px){.account-ledger-heading{align-items:flex-start;flex-direction:column}.account-ledger-row{grid-template-columns:minmax(0,1fr) auto}.account-ledger-row button{grid-column:1/-1;justify-self:start}.account-ledger-form{grid-template-columns:1fr}.account-ledger-form .ledger-notes-field{grid-column:auto}}
