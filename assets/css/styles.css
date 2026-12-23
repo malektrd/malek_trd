@@ -1763,3 +1763,21 @@ html[data-theme="light"] #page-trades .trade-journal-table tbody tr.trade-result
 #tradingCalendar .calendar-trade-row>b{font-size:13px;white-space:nowrap}
 #tradingCalendar .calendar-empty-state{margin:0;padding:12px;color:var(--muted,#91aab5);font-size:12px}
 @media(max-width:480px){#tradingCalendar .calendar-trade-row{padding:9px;gap:7px}#tradingCalendar .calendar-trade-row>b{font-size:11px}}
+
+
+/* MALEK TRD — evidence-based trading behavior analyzer */
+.behavior-analysis-panel{margin:18px 0;padding:20px}
+.behavior-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.behavior-heading h3{margin:5px 0}.behavior-heading p,.behavior-violation-metrics small,.behavior-violation-metrics span{color:var(--muted,#91aab5);font-size:12px}
+.behavior-data-note{white-space:nowrap;border:1px solid rgba(0,214,160,.25);border-radius:30px;padding:7px 11px;color:#00c995;font-size:11px}
+.behavior-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
+.behavior-kpi-grid .card{min-width:0}.behavior-kpi-grid .value{font-size:clamp(19px,2vw,26px);overflow-wrap:anywhere}
+.behavior-summary{padding:13px 15px;border:1px solid var(--dash-line,#25434b);border-radius:12px;color:var(--dash-text,#e8f2f3);line-height:1.8}
+.behavior-violation-metrics{display:flex;flex-direction:column;gap:9px;padding:12px 0}
+.behavior-violation-metrics strong{font-size:22px}
+.behavior-violation-metrics p,.behavior-breakdown-grid p{color:var(--muted,#91aab5);font-size:12px;line-height:1.7}
+.behavior-recommendations{margin-top:14px;padding:15px;border-radius:13px;background:rgba(100,150,160,.06)}
+.behavior-recommendations h3{margin:0 0 8px}.behavior-recommendations ul{margin:0;padding-inline-start:22px;line-height:1.9;color:var(--dash-text,#e8f2f3)}
+.behavior-empty{color:var(--muted,#91aab5);font-size:12px}
+@media(max-width:900px){.behavior-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.behavior-analysis-panel{padding:13px}.behavior-heading{flex-direction:column}.behavior-data-note{white-space:normal}.behavior-kpi-grid{gap:8px}.behavior-kpi-grid .card{padding:12px}}
