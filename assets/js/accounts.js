@@ -30,8 +30,10 @@ function renderAccounts(){
     const summary=document.createElement("div");
     summary.className="account-performance-grid";
     [
-      ["الرصيد الحالي التقديري",tradingMoney(performance.currentBalance,currency)],
-      ["صافي النتائج",tradingMoney(performance.net,currency)],
+      ["الرصيد الحالي",tradingMoney(performance.currentBalance,currency)],
+      ["صافي التداول",tradingMoney(performance.net,currency)],
+      ["الإيداعات",tradingMoney(performance.deposits,currency)],
+      ["السحوبات",tradingMoney(performance.withdrawals,currency)],
       ["العائد",tradingPercent(performance.returnPercent)],
       ["نسبة الفوز",tradingPercent(performance.winRate)],
       ["الصفقات المغلقة",String(performance.total)],
@@ -45,7 +47,7 @@ function renderAccounts(){
     });
     const note=document.createElement("small");
     note.className="account-balance-note";
-    note.textContent="الرصيد تقديري: الرصيد الأولي + صافي نتائج الصفقات المغلقة المسجلة.";
+    note.textContent="الرصيد المحسوب = الرصيد الأولي + صافي الصفقات المغلقة + الإيداعات − السحوبات.";
     summary.appendChild(note);
     item.appendChild(summary);
 
