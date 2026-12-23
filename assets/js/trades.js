@@ -12,7 +12,7 @@ async function loadTrades(){
 
  if(error){
   $("tradesTable").innerHTML=
-   '<tr><td colspan="7">تعذر تحميل الصفقات: '+
+   '<tr><td colspan="8">تعذر تحميل الصفقات: '+
    escapeHTML(error.message)+'</td></tr>';
   return;
  }
@@ -32,61 +32,128 @@ function escapeHTML(value){
  }[c]));
 }
 
+let tradeJournalFiltersBound=false;
+function tradeJournalText(key){
+ const en=document.documentElement.lang==="en";
+ const words={
+  search:en?"Search":"بحث",noTrades:en?"No trades recorded yet.":"لا توجد صفقات مسجلة حتى الآن.",
+  noResults:en?"No trades match these filters.":"لا توجد صفقات تطابق عوامل التصفية.",
+  count:en?"Showing":"عرض",of:en?"of":"من",trade:en?"trades":"صفقة",
+  win:en?"Win":"رابحة",loss:en?"Loss":"خاسرة",flat:en?"Break-even":"تعادل",
+  buy:en?"Buy":"شراء",sell:en?"Sell":"بيع",unknown:en?"Unknown":"غير محدد",
+  net:en?"Net P/L":"صافي الأرباح والخسائر",avg:en?"Average result":"متوسط النتيجة",
+  noWin:en?"0 winning trades":"0 صفقة رابحة",noLoss:en?"0 losing trades":"0 صفقة خاسرة",
+  export:en?"Exported CSV":"تم تصدير ملف CSV"
+ };
+ return words[key]||key;
+}
+function tradeJournalOutcome(trade){
+ const pnl=Number(trade.profit_loss)||0;
+ return pnl>0?"win":pnl<0?"loss":"flat";
+}
+function tradeJournalMoney(value){
+ const currency=window.displayCurrency||"USD";
+ return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{style:"currency",currency,maximumFractionDigits:2,signDisplay:"always"}).format(Number(value)||0);
+}
+function tradeJournalDate(value){
+ if(!value)return "—";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "—";
+ return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Riyadh"}).format(date);
+}
+function filteredJournalTrades(){
+ const search=String($("tradeSearch")?.value||"").trim().toLowerCase();
+ const outcome=$("tradeOutcomeFilter")?.value||"all";
+ const symbol=$("tradeSymbolFilter")?.value||"all";
+ const sort=$("tradeSort")?.value||"newest";
+ const rows=(trades||[]).filter(trade=>{
+  const matchesSearch=!search||[trade.symbol,trade.direction,trade.setup_type,trade.trade_notes].some(value=>String(value||"").toLowerCase().includes(search));
+  return matchesSearch&&(outcome==="all"||tradeJournalOutcome(trade)===outcome)&&(symbol==="all"||String(trade.symbol||"")===symbol);
+ });
+ rows.sort((a,b)=>{
+  if(sort==="best")return (Number(b.profit_loss)||0)-(Number(a.profit_loss)||0);
+  if(sort==="worst")return (Number(a.profit_loss)||0)-(Number(b.profit_loss)||0);
+  const ta=new Date(a.opened_at||a.created_at||0).getTime(),tb=new Date(b.opened_at||b.created_at||0).getTime();
+  return sort==="oldest"?ta-tb:tb-ta;
+ });
+ return rows;
+}
+function updateTradeJournalOverview(){
+ const rows=trades||[],wins=rows.filter(t=>tradeJournalOutcome(t)==="win"),losses=rows.filter(t=>tradeJournalOutcome(t)==="loss"),flats=rows.length-wins.length-losses.length;
+ const net=rows.reduce((sum,t)=>sum+(Number(t.profit_loss)||0),0);
+ const set=(id,value)=>{if($(id))$(id).textContent=value};
+ set("journalNetPnl",tradeJournalMoney(net));
+ $("journalNetPnl")?.classList.toggle("is-negative",net<0);
+ $("journalNetPnl")?.classList.toggle("is-positive",net>0);
+ set("journalNetCaption",tradeJournalText("net"));
+ set("journalWinRate",rows.length?(wins.length/rows.length*100).toFixed(1)+"%":"—");
+ set("journalWinCount",wins.length+" "+tradeJournalText("win"));
+ set("journalLossCount",String(losses.length));
+ set("journalFlatCount",flats+" "+tradeJournalText("flat"));
+ set("journalTradeCount",String(rows.length));
+ set("journalAvgPnl",tradeJournalText("avg")+": "+(rows.length?tradeJournalMoney(net/rows.length):"—"));
+ const symbolSelect=$("tradeSymbolFilter");
+ if(symbolSelect){
+  const current=symbolSelect.value;
+  const symbols=[...new Set(rows.map(t=>String(t.symbol||"").trim()).filter(Boolean))].sort();
+  symbolSelect.innerHTML='<option value="all">'+(document.documentElement.lang==="en"?"All markets":"جميع الأسواق")+'</option>';
+  symbols.forEach(symbol=>{const option=document.createElement("option");option.value=symbol;option.textContent=symbol;symbolSelect.appendChild(option)});
+  symbolSelect.value=symbols.includes(current)?current:"all";
+ }
+}
+function bindTradeJournalFilters(){
+ if(tradeJournalFiltersBound)return;
+ tradeJournalFiltersBound=true;
+ ["tradeSearch","tradeOutcomeFilter","tradeSymbolFilter","tradeSort"].forEach(id=>$(id)?.addEventListener(id==="tradeSearch"?"input":"change",renderTrades));
+ $("resetTradeFilters")?.addEventListener("click",()=>{
+  $("tradeSearch").value="";$("tradeOutcomeFilter").value="all";$("tradeSymbolFilter").value="all";$("tradeSort").value="newest";renderTrades();
+ });
+ $("exportTradesCsv")?.addEventListener("click",exportTradeJournalCsv);
+}
+function exportTradeJournalCsv(){
+ const rows=filteredJournalTrades();
+ if(!rows.length){alert(document.documentElement.lang==="en"?"There are no trades to export.":"لا توجد صفقات لتصديرها.");return;}
+ const columns=[["opened_at","Date"],["symbol","Market"],["direction","Direction"],["entry_price","Entry"],["exit_price","Exit"],["volume","Volume"],["profit_loss","Net P/L"],["risk_amount","Risk amount"],["risk_percent","Risk %"],["setup_type","Setup"],["trading_session","Session"],["plan_adherence","Plan adherence"],["emotional_state","Emotional state"],["trade_notes","Notes"]];
+ const escape=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ const csv="\uFEFF"+[columns.map(x=>escape(x[1])).join(","),...rows.map(row=>columns.map(([key])=>escape(row[key])).join(","))].join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const link=document.createElement("a");link.href=url;link.download="malek-trd-journal-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+}
 function renderTrades(){
  const tbody=$("tradesTable");
+ if(!tbody)return;
+ bindTradeJournalFilters();
+ updateTradeJournalOverview();
+ const rows=filteredJournalTrades();
  tbody.innerHTML="";
-
- $("recentTrades").innerHTML="";
-
+ const recent=$("recentTrades");
+ if(recent)recent.innerHTML="";
+ const total=rows.length;
+ $("tradeResultCount").textContent=tradeJournalText("count")+" "+total+" "+tradeJournalText("trade");
  if(!trades.length){
-  tbody.innerHTML='<tr><td colspan="7">لا توجد صفقات مسجلة.</td></tr>';
-  $("recentTrades").textContent="لا توجد صفقات حتى الآن.";
+  tbody.innerHTML='<tr><td colspan="8" class="trade-empty-cell">'+tradeJournalText("noTrades")+'</td></tr>';
+  if(recent)recent.textContent=tradeJournalText("noTrades");
   return;
  }
-
- trades.forEach((trade,index)=>{
-  const tr=document.createElement("tr");
-
-  [
-   trade.symbol,
-   trade.direction,
-   trade.entry_price,
-   trade.exit_price,
-   trade.volume,
-   trade.profit_loss
-  ].forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value??"-";
-   tr.appendChild(td);
-  });
-
-  const actions=document.createElement("td");
-  const edit=document.createElement("button");
-  edit.type="button";
-  edit.className="secondary";
-  edit.textContent="تعديل";
-  edit.addEventListener("click",()=>openTradeForm(trade));
-  const remove=document.createElement("button");
-  remove.type="button";
-  remove.className="secondary";
-  remove.textContent="حذف";
-  remove.style.marginInlineStart="6px";
-  remove.addEventListener("click",()=>deleteTrade(trade));
-  actions.append(edit,remove);
-  tr.appendChild(actions);
-  tbody.appendChild(tr);
-
-  if(index<5){
-   const card=document.createElement("div");
-   card.className="account-item";
-   card.textContent=
-    trade.symbol+" | "+trade.direction+
-    " | "+trade.profit_loss;
-   $("recentTrades").appendChild(card);
-  }
+ if(!total){
+  tbody.innerHTML='<tr><td colspan="8" class="trade-empty-cell">'+tradeJournalText("noResults")+'</td></tr>';
+  return;
+ }
+ rows.forEach((trade,index)=>{
+  const result=Number(trade.profit_loss)||0,outcome=tradeJournalOutcome(trade);
+  const tr=document.createElement("tr");tr.className="trade-result-"+outcome;
+  const date=document.createElement("td");date.className="trade-date-cell";date.textContent=tradeJournalDate(trade.opened_at||trade.created_at);tr.appendChild(date);
+  const market=document.createElement("td");market.className="trade-market-cell";market.textContent=trade.symbol||"—";tr.appendChild(market);
+  const direction=document.createElement("td");const directionBadge=document.createElement("span");directionBadge.className="trade-direction-badge "+(String(trade.direction||"").toLowerCase()==="buy"?"is-buy":"is-sell");directionBadge.textContent=String(trade.direction||"").toLowerCase()==="buy"?tradeJournalText("buy"):tradeJournalText("sell");direction.appendChild(directionBadge);tr.appendChild(direction);
+  [trade.entry_price,trade.exit_price,trade.volume].forEach(value=>{const td=document.createElement("td");td.textContent=value==null?"—":String(value);tr.appendChild(td)});
+  const pnl=document.createElement("td");pnl.className="trade-pnl-cell "+(outcome==="win"?"is-positive":outcome==="loss"?"is-negative":"is-flat");pnl.textContent=tradeJournalMoney(result);tr.appendChild(pnl);
+  const actions=document.createElement("td");actions.className="trade-actions-cell";
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent=document.documentElement.lang==="en"?"Edit":"تعديل";edit.addEventListener("click",()=>openTradeForm(trade));
+  const remove=document.createElement("button");remove.type="button";remove.className="secondary danger";remove.textContent=document.documentElement.lang==="en"?"Delete":"حذف";remove.addEventListener("click",()=>deleteTrade(trade));
+  actions.append(edit,remove);tr.appendChild(actions);tbody.appendChild(tr);
+  if(index<5&&recent){const card=document.createElement("div");card.className="account-item recent-trade-item "+(outcome==="win"?"is-positive":outcome==="loss"?"is-negative":"is-flat");card.textContent=(trade.symbol||"—")+" · "+tradeJournalMoney(result);recent.appendChild(card)}
  });
 }
-
 
 
 async function openTradeForm(existingTrade=null){
