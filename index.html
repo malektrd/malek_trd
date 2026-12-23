@@ -181,21 +181,24 @@
   <h2>سجل الصفقات</h2>
   <button id="addTrade">+ إضافة صفقة</button>
  </div>
- <div class="panel table-wrap">
-  <table>
-   <thead>
-    <tr>
-     <th>السوق</th>
-     <th>الاتجاه</th>
-     <th>الدخول</th>
-     <th>الخروج</th>
-     <th>الحجم</th>
-     <th>الربح / الخسارة</th><th>الإجراءات</th>
-    </tr>
-   </thead>
-   <tbody id="tradesTable">
-    <tr><td colspan="7">جارٍ التحميل...</td></tr>
-   </tbody>
+ <div class="trade-journal-overview" id="tradeJournalOverview">
+  <article class="trade-kpi trade-kpi-net"><span>صافي الأرباح والخسائر</span><strong id="journalNetPnl">—</strong><small id="journalNetCaption">كل الصفقات المسجلة</small></article>
+  <article class="trade-kpi trade-kpi-win"><span>نسبة الفوز</span><strong id="journalWinRate">—</strong><small id="journalWinCount">0 صفقة رابحة</small></article>
+  <article class="trade-kpi trade-kpi-loss"><span>الصفقات الخاسرة</span><strong id="journalLossCount">0</strong><small id="journalFlatCount">0 صفقة متعادلة</small></article>
+  <article class="trade-kpi"><span>إجمالي الصفقات</span><strong id="journalTradeCount">0</strong><small id="journalAvgPnl">متوسط النتيجة: —</small></article>
+ </div>
+ <div class="trade-journal-toolbar panel">
+  <label class="trade-search"><span>بحث</span><input id="tradeSearch" type="search" placeholder="ابحث عن السوق أو الاتجاه..." autocomplete="off"></label>
+  <label><span>النتيجة</span><select id="tradeOutcomeFilter"><option value="all">كل النتائج</option><option value="win">رابحة</option><option value="loss">خاسرة</option><option value="flat">تعادل</option></select></label>
+  <label><span>السوق</span><select id="tradeSymbolFilter"><option value="all">جميع الأسواق</option></select></label>
+  <label><span>الترتيب</span><select id="tradeSort"><option value="newest">الأحدث أولاً</option><option value="oldest">الأقدم أولاً</option><option value="best">الأعلى ربحاً</option><option value="worst">الأعلى خسارة</option></select></label>
+  <button type="button" class="secondary trade-export-btn" id="exportTradesCsv">↓ تصدير CSV</button>
+ </div>
+ <div class="trade-journal-resultline"><span id="tradeResultCount">جارٍ تحميل الصفقات...</span><button type="button" class="secondary" id="resetTradeFilters">إعادة ضبط الفلاتر</button></div>
+ <div class="panel table-wrap trade-journal-table-wrap">
+  <table class="trade-journal-table">
+   <thead><tr><th>التاريخ</th><th>السوق</th><th>الاتجاه</th><th>الدخول</th><th>الخروج</th><th>الحجم</th><th>الربح / الخسارة</th><th>الإجراءات</th></tr></thead>
+   <tbody id="tradesTable"><tr><td colspan="8">جارٍ التحميل...</td></tr></tbody>
   </table>
  </div>
 </section>
