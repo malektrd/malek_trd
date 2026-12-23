@@ -1781,3 +1781,11 @@ html[data-theme="light"] #page-trades .trade-journal-table tbody tr.trade-result
 .behavior-empty{color:var(--muted,#91aab5);font-size:12px}
 @media(max-width:900px){.behavior-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.behavior-analysis-panel{padding:13px}.behavior-heading{flex-direction:column}.behavior-data-note{white-space:normal}.behavior-kpi-grid{gap:8px}.behavior-kpi-grid .card{padding:12px}}
+
+/* Calendar reliability and Latin digits across the dashboard */
+#tradingCalendar{display:block!important;visibility:visible!important;opacity:1!important}
+#tradingCalendar .calendar-system-switch{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+#tradingCalendar .calendar-month-controls{min-width:0}
+#tradingCalendar #calendarMonthLabel{display:block;visibility:visible;opacity:1}
+#tradingCalendar .calendar-days{min-height:120px}
+html{font-variant-numeric:lining-nums tabular-nums}
