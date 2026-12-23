@@ -20,6 +20,8 @@ async function loadTrades(){
  trades=data||[];
  renderTrades();
  updateDashboard();
+ // Always paint the calendar as soon as the user's journal data is ready.
+ renderTradingCalendar();
 }
 
 function escapeHTML(value){
@@ -719,3 +721,6 @@ $("calendarDays")?.addEventListener("click",event=>{
  renderTradingCalendar();
 });
 document.addEventListener("app-language-change",renderTradingCalendar);
+
+// Render the calendar immediately on page entry; calendar mode buttons only switch calendars.
+renderTradingCalendar();
