@@ -93,8 +93,8 @@ function updateTradeJournalOverview(){
  set("journalWinCount",wins.length+" "+tradeJournalText("win"));
  set("journalLossCount",String(losses.length));
  set("journalFlatCount",flats+" "+tradeJournalText("flat"));
- set("journalTradeCount",String(rows.length));
- set("journalAvgPnl",tradeJournalText("avg")+": "+(rows.length?tradeJournalMoney(net/rows.length):"—"));
+ set("journalTradeCount",String((trades||[]).length));
+ set("journalAvgPnl",tradeJournalText("avg")+": "+(rows.length?tradeJournalMoney(net/rows.length):"—")+" · مفتوحة: "+((trades||[]).filter(t=>!isClosedTrade(t)).length));
  const symbolSelect=$("tradeSymbolFilter");
  if(symbolSelect){
   const current=symbolSelect.value;
@@ -149,7 +149,7 @@ function renderTrades(){
   const market=document.createElement("td");market.className="trade-market-cell";market.textContent=trade.symbol||"—";tr.appendChild(market);
   const direction=document.createElement("td");const directionBadge=document.createElement("span");directionBadge.className="trade-direction-badge "+(String(trade.direction||"").toLowerCase()==="buy"?"is-buy":"is-sell");directionBadge.textContent=String(trade.direction||"").toLowerCase()==="buy"?tradeJournalText("buy"):tradeJournalText("sell");direction.appendChild(directionBadge);tr.appendChild(direction);
   [trade.entry_price,trade.exit_price,trade.volume].forEach(value=>{const td=document.createElement("td");td.textContent=value==null?"—":String(value);tr.appendChild(td)});
-  const pnl=document.createElement("td");pnl.className="trade-pnl-cell "+(outcome==="win"?"is-positive":outcome==="loss"?"is-negative":"is-flat");pnl.textContent=tradeJournalMoney(result);tr.appendChild(pnl);
+  const pnl=document.createElement("td");pnl.className="trade-pnl-cell "+(outcome==="win"?"is-positive":outcome==="loss"?"is-negative":"is-flat");pnl.textContent=outcome==="open"?"—":tradeJournalMoney(result);tr.appendChild(pnl);
   const actions=document.createElement("td");actions.className="trade-actions-cell";
   const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent=document.documentElement.lang==="en"?"Edit":"تعديل";edit.addEventListener("click",()=>openTradeForm(trade));
   const remove=document.createElement("button");remove.type="button";remove.className="secondary danger";remove.textContent=document.documentElement.lang==="en"?"Delete":"حذف";remove.addEventListener("click",()=>deleteTrade(trade));
@@ -169,7 +169,7 @@ async function openTradeForm(existingTrade=null){
 
   const {data:accountRows,error:accountError}=await db
     .from("trading_accounts")
-    .select("id,account_name")
+    .select("id,account_name,currency,initial_balance")
     .eq("user_id",auth.user.id)
     .order("created_at",{ascending:false});
 
