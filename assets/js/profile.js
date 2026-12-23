@@ -59,7 +59,7 @@ async function loadProfileCenter() {
 
   const createdAt = data?.created_at || profileCenterUser.created_at;
   if (createdAt) {
-    const locale = profileLanguage() === "en" ? "en-US" : "ar-SA";
+    const locale = profileLanguage() === "en" ? "en-US" : "ar-SA-u-nu-latn";
     document.getElementById("profileMemberSince").textContent =
       (locale === "en-US" ? "Member since " : "عضو منذ ") +
       new Date(createdAt).toLocaleDateString(locale, { year: "numeric", month: "long" });
