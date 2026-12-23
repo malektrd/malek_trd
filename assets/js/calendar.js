@@ -15,7 +15,7 @@
   const dayKey=(year,month,day)=>year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
   const money=value=>{
     const currency=window.displayCurrency||"USD";
-    try{return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{style:"currency",currency,maximumFractionDigits:2,signDisplay:"always"}).format(value)}
+    try{return new Intl.NumberFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn",{style:"currency",currency,maximumFractionDigits:2,signDisplay:"always"}).format(value)}
     catch(_){return (value>=0?"+":"")+value.toFixed(2)+" "+currency}
   };
   const words=(ar,en)=>document.documentElement.lang==="en"?en:ar;
@@ -30,7 +30,7 @@
     return {year:val("year"),month:val("month"),day:val("day")};
   }
   function hijriMonthName(date){
-    return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-ca-islamic-umalqura",{calendar:"islamic-umalqura",month:"long",year:"numeric"}).format(date);
+    return new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-ca-islamic-umalqura-nu-latn",{calendar:"islamic-umalqura",month:"long",year:"numeric"}).format(date);
   }
   function monthStart(){
     const d=new Date(calendarAnchor);d.setHours(12,0,0,0);
@@ -76,7 +76,7 @@
     const offset=calendarMode==="gregorian"?new Date(start.getFullYear(),start.getMonth(),1).getDay():new Date(start.getFullYear(),start.getMonth(),start.getDate()).getDay();
     const label=$cal("calendarMonthLabel");
     label.textContent=calendarMode==="gregorian"
-      ?new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{month:"long",year:"numeric"}).format(start)
+      ?new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn",{month:"long",year:"numeric"}).format(start)
       :hijriMonthName(start);
     $cal("calendarPrev").setAttribute("aria-label",words("الشهر السابق","Previous month"));
     $cal("calendarNext").setAttribute("aria-label",words("الشهر التالي","Next month"));
@@ -117,7 +117,7 @@
     const date=$cal("calendarSelectedDate"),pnlEl=$cal("calendarSelectedPnl"),host=$cal("calendarSelectedTrades");
     if(!date||!host)return;
     const d=new Date(key+"T12:00:00");
-    date.textContent=new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA",{dateStyle:"full",timeZone:"Asia/Riyadh"}).format(d);
+    date.textContent=new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-US":"ar-SA-u-nu-latn",{dateStyle:"full",timeZone:"Asia/Riyadh"}).format(d);
     const pnl=rows.reduce((s,t)=>s+(Number(t.profit_loss)||0),0);
     pnlEl.textContent=money(pnl);pnlEl.className=pnl>0?"positive":pnl<0?"negative":"neutral";
     $cal("calendarSelectedCount").textContent=rows.length;
