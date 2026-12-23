@@ -25,6 +25,30 @@ function renderAccounts(){
       ["الرصيد الأولي",account.initial_balance]
     ];
 
+    const performance=getAccountMetrics(account);
+    const currency=String(account.currency||"USD").toUpperCase();
+    const summary=document.createElement("div");
+    summary.className="account-performance-grid";
+    [
+      ["الرصيد الحالي التقديري",tradingMoney(performance.currentBalance,currency)],
+      ["صافي النتائج",tradingMoney(performance.net,currency)],
+      ["العائد",tradingPercent(performance.returnPercent)],
+      ["نسبة الفوز",tradingPercent(performance.winRate)],
+      ["الصفقات المغلقة",String(performance.total)],
+      ["الصفقات المفتوحة",String(performance.openTrades)]
+    ].forEach(([label,value])=>{
+      const metric=document.createElement("div");
+      metric.className="account-performance-metric";
+      const caption=document.createElement("span");caption.textContent=label;
+      const strong=document.createElement("strong");strong.textContent=value;
+      metric.append(caption,strong);summary.appendChild(metric);
+    });
+    const note=document.createElement("small");
+    note.className="account-balance-note";
+    note.textContent="الرصيد تقديري: الرصيد الأولي + صافي نتائج الصفقات المغلقة المسجلة.";
+    summary.appendChild(note);
+    item.appendChild(summary);
+
     fields.forEach(([label,value])=>{
       if(value===null||value===undefined||value==="")return;
 
