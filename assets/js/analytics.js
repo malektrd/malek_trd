@@ -320,6 +320,60 @@ function renderAnalyticsBreakdown(containerId,groups,currency){
     row.append(name,stats,net);host.appendChild(row);
   });
 }
+
+function analyzeTradingBehavior(rows){
+ const closed=getClosedTrades(rows);
+ const known=closed.filter(t=>["Yes","Partial","No"].includes(String(t.plan_adherence||"")));
+ const yes=known.filter(t=>t.plan_adherence==="Yes");
+ const partial=known.filter(t=>t.plan_adherence==="Partial");
+ const no=known.filter(t=>t.plan_adherence==="No");
+ const flagged=closed.filter(t=>["Revenge","Fear","Greed","FOMO"].includes(String(t.emotional_state||"")));
+ const missing=closed.filter(t=>!t.plan_adherence||!t.emotional_state);
+ const violations=closed.filter(t=>t.plan_adherence==="No");
+ const losses=closed.filter(t=>Number(t.profit_loss)<0);
+ const net=items=>items.reduce((sum,t)=>sum+(Number(t.profit_loss)||0),0);
+ const emotionMap=new Map();
+ flagged.forEach(t=>{const key=String(t.emotional_state);if(!emotionMap.has(key))emotionMap.set(key,{label:key,count:0,net:0,losses:0});const x=emotionMap.get(key);x.count++;x.net+=Number(t.profit_loss)||0;if(Number(t.profit_loss)<0)x.losses++});
+ const labels={Revenge:"انتقام من السوق",Fear:"خوف",Greed:"طمع",FOMO:"الخوف من فوات الفرصة",Calm:"هادئ",Confident:"واثق"};
+ return {total:closed.length,known:known.length,yes,partial,no,compliance:known.length?yes.length/known.length*100:0,flagged,missing,violations,losses,net,emotionGroups:[...emotionMap.values()].sort((a,b)=>a.net-b.net).map(x=>({...x,label:labels[x.label]||x.label})),labels};
+}
+function renderBehaviorAnalysis(rows){
+ const host=$("behaviorAnalysis");if(!host)return;
+ const data=analyzeTradingBehavior(rows);
+ const currency=String(selectedAnalyticsAccount()?.currency||"USD").toUpperCase();
+ const metric=(id,value)=>{const el=$(id);if(el)el.textContent=value};
+ metric("behaviorCompliance",data.known?data.compliance.toFixed(1)+"%":"—");
+ metric("behaviorKnownCount",data.known+" من "+data.total+" صفقة");
+ metric("behaviorViolations",String(data.no.length));
+ metric("behaviorEmotionalCount",String(data.flagged.length));
+ metric("behaviorMissingCount",String(data.missing.length));
+ metric("behaviorViolationNet",tradingMoney(data.net(data.violations),currency));
+ metric("behaviorViolationLosses",data.violations.filter(t=>Number(t.profit_loss)<0).length+" خسائر");
+ const status=$("behaviorSummary");
+ if(status){
+  if(!data.total)status.textContent="سجّل صفقاتك مع تحديد الالتزام والحالة النفسية لتبدأ قراءة سلوكك.";
+  else if(!data.known.length)status.textContent="بيانات الالتزام غير مكتملة. حدّد الالتزام بالخطة في الصفقات الجديدة أو عند تعديل الصفقات السابقة.";
+  else status.textContent="تم تقييم "+data.known.length+" صفقة من أصل "+data.total+". الالتزام الكامل "+data.yes.length+"، الجزئي "+data.partial.length+"، وعدم الالتزام "+data.no.length+".";
+ }
+ const emotionHost=$("behaviorEmotionBreakdown");emotionHost.innerHTML="";
+ if(!data.emotionGroups.length){emotionHost.innerHTML='<p class="behavior-empty">لا توجد صفقات موثقة بمشاعر سلبية حتى الآن.</p>';}
+ else data.emotionGroups.forEach(item=>{
+  const row=document.createElement("div");row.className="analytics-breakdown-row";
+  const name=document.createElement("strong");name.textContent=item.label;
+  const details=document.createElement("span");details.textContent=item.count+" صفقة · "+item.losses+" خسائر";
+  const result=document.createElement("b");result.textContent=tradingMoney(item.net,currency);result.className=item.net>0?"positive":item.net<0?"negative":"neutral";
+  row.append(name,details,result);emotionHost.appendChild(row);
+ });
+ const recommendations=[];
+ if(data.no.length)recommendations.push("لديك "+data.no.length+" صفقة غير ملتزمة بالخطة؛ راجع أسبابها قبل زيادة عدد الصفقات.");
+ if(data.partial.length)recommendations.push("راجع الصفقات ذات الالتزام الجزئي وحدد الشرط الذي لم يكتمل.");
+ if(data.flagged.length)recommendations.push("ظهرت حالات نفسية سلبية في "+data.flagged.length+" صفقة؛ قارن نتائجها بنتائج التداول الهادئ.");
+ if(data.missing.length)recommendations.push("أكمل حقلي الالتزام والحالة النفسية في "+data.missing.length+" صفقة لتحسين دقة التحليل.");
+ if(!recommendations.length&&data.total)recommendations.push("البيانات المسجلة لا تظهر مخالفات أو حالات نفسية سلبية؛ استمر في توثيق كل صفقة.");
+ const rec=$("behaviorRecommendations");rec.innerHTML="";
+ recommendations.forEach(item=>{const li=document.createElement("li");li.textContent=item;rec.appendChild(li)});
+}
+
 async function calculateAnalytics(){
   if(!accounts.length){
     const auth=await db.auth.getUser();
@@ -368,6 +422,7 @@ function renderSelectedAnalytics(){
  renderDetailedAnalytics(rows);
  renderAnalyticsBreakdown("analyticsMarketBreakdown",analyticsGroup(rows,"symbol"),currency);
  renderAnalyticsBreakdown("analyticsSessionBreakdown",analyticsGroup(rows,"trading_session"),currency);
+ renderBehaviorAnalysis(rows);
  $("analyticsSummary").textContent=account
   ?"الحساب: "+account.account_name+" · الصفقات المغلقة: "+metrics.total+" · صافي النتيجة: "+tradingMoney(metrics.net,currency)+" · معامل الربحية: "+(Number.isFinite(metrics.profitFactor)?metrics.profitFactor.toFixed(2):"∞")+" · متوسط التوقع: "+tradingMoney(metrics.expectancy,currency)
   :"أضف حساب تداول وصفقات لعرض التحليلات التفصيلية.";
