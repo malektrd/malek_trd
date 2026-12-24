@@ -168,19 +168,34 @@ async function loadTradingAccounts(){
 
  if(authError||!auth.user)return;
 
- const {data,error}=await db
-  .from("trading_accounts")
-  .select("id,account_name,broker,platform,account_type,currency,initial_balance,created_at")
-  .eq("user_id",auth.user.id)
-  .order("created_at",{ascending:false});
+ const [accountsResult,transactionsResult]=await Promise.all([
+  db
+   .from("trading_accounts")
+   .select("id,account_name,broker,platform,account_type,currency,initial_balance,created_at")
+   .eq("user_id",auth.user.id)
+   .order("created_at",{ascending:false}),
+  db
+   .from("account_transactions")
+   .select("id,account_id,transaction_type,amount,transaction_date,notes,created_at")
+   .eq("user_id",auth.user.id)
+   .order("transaction_date",{ascending:false})
+ ]);
 
- if(error){
-  $("accountsList").textContent="تعذر تحميل الحسابات: "+error.message;
+ if(accountsResult.error){
+  $("accountsList").textContent="تعذر تحميل الحسابات: "+accountsResult.error.message;
   return;
  }
 
- accounts=data||[];
+ accounts=accountsResult.data||[];
+ accountTransactions=transactionsResult.error?[]:(transactionsResult.data||[]);
  renderAccounts();
+
+ const ledger=$("accountTransactionsList");
+ if(transactionsResult.error){
+  if(ledger)ledger.textContent="تعذر تحميل الحركات: "+transactionsResult.error.message;
+ }else{
+  renderAccountTransactions();
+ }
 }
 
 function openAccountForm(){
