@@ -1,3 +1,26 @@
+async function settleAiQuota(context, action) {
+  try {
+    const response = await fetch(`${context.supabaseUrl}/rest/v1/rpc/${action}`, {
+      method: "POST",
+      headers: {
+        apikey: context.supabaseKey,
+        Authorization: `Bearer ${context.accessToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ p_request_id: context.requestId, p_internal_secret: context.internalSecret }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) {
+      console.error("MALEK AI quota settlement failed:", action, response.status);
+      return false;
+    }
+    return (await response.json()) === true;
+  } catch (error) {
+    console.error("MALEK AI quota settlement error:", action, error?.name || "UnknownError");
+    return false;
+  }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -10,6 +33,7 @@ module.exports = async function handler(req, res) {
     return res.status(413).json({ error: "Request is too large" });
   }
 
+  let pendingQuota = null;
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -159,10 +183,20 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    // Atomic, server-side quota. The RPC derives the user from auth.uid(),
-    // so clients cannot spend another user's quota or choose a user id.
+    // Reserve quota before provider calls. Failed provider requests are refunded
+    // through a server-secret protected RPC; abandoned reservations expire safely.
+    const internalQuotaSecret = process.env.AI_QUOTA_INTERNAL_SECRET;
+    if (!internalQuotaSecret) {
+      console.error("MALEK AI quota settlement configuration missing");
+      return res.status(500).json({ error: "Server configuration is incomplete" });
+    }
+    const quotaContext = {
+      supabaseUrl, supabaseKey, accessToken,
+      requestId: require("crypto").randomUUID(),
+      internalSecret: internalQuotaSecret
+    };
     const quotaResponse = await fetch(
-      `${supabaseUrl}/rest/v1/rpc/consume_ai_chat_quota`,
+      `${supabaseUrl}/rest/v1/rpc/reserve_ai_chat_quota`,
       {
         method: "POST",
         headers: {
@@ -170,13 +204,16 @@ module.exports = async function handler(req, res) {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json"
         },
-        body: "{}",
+        body: JSON.stringify({
+          p_request_id: quotaContext.requestId,
+          p_internal_secret: quotaContext.internalSecret
+        }),
         signal: AbortSignal.timeout(8000)
       }
     );
 
     if (!quotaResponse.ok) {
-      console.error("MALEK AI quota check failed:", quotaResponse.status);
+      console.error("MALEK AI quota reservation failed:", quotaResponse.status);
       return res.status(503).json({ error: "AI service is temporarily unavailable. Please try again shortly." });
     }
 
@@ -188,6 +225,7 @@ module.exports = async function handler(req, res) {
         error: "You have reached the MALEK AI usage limit. Please try again later."
       });
     }
+    pendingQuota = quotaContext;
 
     const geminiPayload = {
       systemInstruction: {
@@ -255,28 +293,101 @@ ${journalContext ? JSON.stringify(journalContext) : "Journal data could not be r
       }
     }
 
-    if (!geminiResponse?.ok) {
+    let answer = "";
+    if (geminiResponse?.ok) {
+      const geminiData = await geminiResponse.json();
+      answer = (geminiData.candidates?.[0]?.content?.parts || [])
+        .map(part => part.text || "")
+        .join("\n")
+        .trim();
+      if (!answer) console.error("Gemini returned an empty response");
+    } else {
       console.error("Gemini providers unavailable; last status:", providerStatus);
+    }
+
+    // OpenAI Responses API is the secondary provider. The same private journal
+    // context and attachment are passed without storing the response server-side.
+    if (!answer && process.env.OPENAI_API_KEY) {
+      try {
+        const openAiContent = parts.map(part => {
+          if (typeof part.text === "string") {
+            return { type: "input_text", text: part.text };
+          }
+          const inline = part.inline_data;
+          if (!inline?.data || !inline?.mime_type) return null;
+          const dataUrl = `data:${inline.mime_type};base64,${inline.data}`;
+          if (inline.mime_type.startsWith("image/")) {
+            return { type: "input_image", image_url: dataUrl, detail: "auto" };
+          }
+          const extensions = {
+            "application/pdf": "pdf",
+            "text/plain": "txt",
+            "text/csv": "csv"
+          };
+          const extension = extensions[inline.mime_type];
+          return extension ? {
+            type: "input_file",
+            filename: `attachment.${extension}`,
+            file_data: dataUrl
+          } : null;
+        }).filter(Boolean);
+
+        const openAiResponse = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${process.env.OPENAI_API_KEY}`
+          },
+          body: JSON.stringify({
+            model: "gpt-6.3-astra",
+            instructions: geminiPayload.systemInstruction.parts[0].text,
+            input: [{ role: "user", content: openAiContent }],
+            max_output_tokens: 1000,
+            store: false
+          }),
+          signal: AbortSignal.timeout(20000)
+        });
+
+        if (openAiResponse.ok) {
+          const openAiData = await openAiResponse.json();
+          answer = (openAiData.output || [])
+            .filter(item => item.type === "message")
+            .flatMap(item => item.content || [])
+            .filter(item => item.type === "output_text")
+            .map(item => item.text || "")
+            .join("\n")
+            .trim();
+        } else {
+          console.error("OpenAI fallback failed:", openAiResponse.status);
+        }
+      } catch (openAiError) {
+        console.error("OpenAI fallback request failed:", openAiError?.name || "UnknownError");
+      }
+    }
+
+    if (!answer) {
+      await settleAiQuota(pendingQuota, "refund_ai_chat_quota");
+      pendingQuota = null;
       return res.status(502).json({
-        error: providerStatus === 429
-          ? "خدمة MALEK AI مزدحمة مؤقتاً. انتظر قليلاً ثم أعد المحاولة."
-          : "واجه MALEK AI بطئاً مؤقتاً في مزوّد الذكاء الاصطناعي. لم يتم حذف سجل صفقاتك؛ أعد المحاولة بعد قليل."
+        error: "تعذر على مزوّدي MALEK AI إكمال الطلب حالياً. لم تُحتسب هذه المحاولة من حصتك؛ حاول مجدداً بعد قليل."
       });
     }
 
-    const geminiData = await geminiResponse.json();
-    const answer = (geminiData.candidates?.[0]?.content?.parts || [])
-      .map(part => part.text || "")
-      .join("\n")
-      .trim();
-
-    if (!answer) {
-      console.error("Gemini returned an empty response");
-      return res.status(502).json({ error: "The AI returned an empty response" });
+    const quotaCommitted = await settleAiQuota(pendingQuota, "commit_ai_chat_quota");
+    if (!quotaCommitted) {
+      console.error("MALEK AI answer generated but quota settlement was not confirmed");
+      return res.status(503).json({
+        error: "تم إعداد الرد، لكن تعذر تأكيد الحصة بشكل آمن. أعد المحاولة بعد قليل."
+      });
     }
+    pendingQuota = null;
 
     return res.status(200).json({ answer });
   } catch (error) {
+    if (pendingQuota) {
+      await settleAiQuota(pendingQuota, "refund_ai_chat_quota");
+      pendingQuota = null;
+    }
     const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
     console.error("MALEK AI request failed:", error?.name || "UnknownError");
     return res.status(timedOut ? 504 : 500).json({
