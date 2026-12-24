@@ -228,6 +228,15 @@ async function openTradeForm(existingTrade=null){
         </div>
 
         <div>
+          <label>حالة الصفقة</label>
+          <select name="status">
+            <option value="open">مفتوحة</option>
+            <option value="closed">مغلقة</option>
+          </select>
+          <small class="field-hint">يمكنك حفظ الصفقة مفتوحة ثم تسجيل سعر الخروج والنتيجة عند إغلاقها.</small>
+        </div>
+
+        <div>
           <label>تاريخ ووقت الدخول (توقيت الرياض)</label>
           <input name="opened_at" type="datetime-local" required>
         </div>
@@ -254,7 +263,7 @@ async function openTradeForm(existingTrade=null){
 
         <div>
           <label>سعر الخروج</label>
-          <input name="exit_price" type="number" step="any" min="0.00000001" required value="${existingTrade?.exit_price??""}">
+          <input name="exit_price" type="number" step="any" min="0.00000001" value="${existingTrade?.exit_price??""}">
         </div>
 
         <div>
@@ -265,7 +274,7 @@ async function openTradeForm(existingTrade=null){
         <div>
           <label>صافي الربح أو الخسارة بعد التكاليف</label>
           <small class="field-hint">أدخل النتيجة الصافية كما تظهر في سجل الوسيط؛ العمولة والسواب للتوثيق ولا يُخصمان تلقائياً.</small>
-          <input name="profit_loss" type="number" step="any" required value="${existingTrade?.profit_loss??""}">
+          <input name="profit_loss" type="number" step="any" value="${existingTrade?.profit_loss??""}">
         </div>
 
         <div>
@@ -393,6 +402,24 @@ async function openTradeForm(existingTrade=null){
   if(existingTrade?.account_id) selector.value=existingTrade.account_id;
   const setSelect=(name,value)=>{ if(value) form.elements[name].value=value; };
   const form=$("tradeEntry");
+  const initialStatus=existingTrade
+    ? ((String(existingTrade.status||"").toLowerCase()==="closed" || (existingTrade.closed_at && existingTrade.exit_price!=null)) ? "closed" : "open")
+    : "open";
+  form.elements.status.value=initialStatus;
+  const syncTradeStatusFields=()=>{
+    const isClosed=form.elements.status.value==="closed";
+    form.elements.exit_price.required=isClosed;
+    form.elements.profit_loss.required=isClosed;
+    form.elements.exit_price.disabled=!isClosed;
+    form.elements.profit_loss.disabled=!isClosed;
+    if(!isClosed){
+      form.elements.exit_price.value="";
+      form.elements.profit_loss.value="";
+    }
+  };
+  form.elements.status.addEventListener("change",syncTradeStatusFields);
+  syncTradeStatusFields();
+
   const formatRiyadhDateTime=(date)=>{
     const parts=new Intl.DateTimeFormat("en-GB",{
       timeZone:"Asia/Riyadh",
@@ -421,6 +448,7 @@ async function openTradeForm(existingTrade=null){
     form.elements.opened_at.value=opened && !Number.isNaN(opened.getTime())
       ? formatRiyadhDateTime(opened)
       : formatRiyadhDateTime(new Date());
+    form.elements.direction.value=String(existingTrade.direction||"buy").toLowerCase()==="sell"?"Sell":"Buy";
     ["setup_type","liquidity_type","trading_session","plan_adherence","emotional_state"].forEach(name=>setSelect(name,existingTrade[name]));
   } else {
     form.elements.opened_at.value=formatRiyadhDateTime(new Date());
@@ -493,9 +521,10 @@ async function openTradeForm(existingTrade=null){
       opened_at:openedAt,
 
       entry_price:Number(fd.get("entry_price")),
-      exit_price:Number(fd.get("exit_price")),
+      exit_price:fd.get("status")==="closed" ? optionalNumber("exit_price") : null,
       volume:Number(fd.get("volume")),
-      profit_loss:Number(fd.get("profit_loss")),
+      profit_loss:fd.get("status")==="closed" ? optionalNumber("profit_loss") : 0,
+      status:String(fd.get("status")),
 
       stop_loss:optionalNumber("stop_loss"),
       take_profit:optionalNumber("take_profit"),
@@ -514,8 +543,9 @@ async function openTradeForm(existingTrade=null){
       trade_notes:String(fd.get("trade_notes")).trim()||null,
       chart_url:String(fd.get("chart_url")).trim()||null,
 
-      status:"closed",
-      closed_at:new Date().toISOString()
+      closed_at:fd.get("status")==="closed"
+        ? (existingTrade?.closed_at || new Date().toISOString())
+        : null
     };
 
     const numericFields=[
@@ -540,11 +570,11 @@ async function openTradeForm(existingTrade=null){
       !payload.symbol||
       !Number.isFinite(payload.entry_price)||
       payload.entry_price<=0||
-      !Number.isFinite(payload.exit_price)||
-      payload.exit_price<=0||
+      (payload.status==="closed" && (!Number.isFinite(payload.exit_price)||payload.exit_price<=0))||
       !Number.isFinite(payload.volume)||
       payload.volume<=0||
-      !Number.isFinite(payload.profit_loss)||
+      (payload.status==="closed" && !Number.isFinite(payload.profit_loss))||
+      !["open","closed"].includes(payload.status)||
       invalidNumber||
       (payload.risk_percent!==null&&
        (payload.risk_percent<0||payload.risk_percent>100))||
