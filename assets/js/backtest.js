@@ -466,8 +466,8 @@ function btRender(){
   const loaded=Boolean(manualBt?.bars?.length);
   btSetDisabled(!loaded);
   if(!loaded){
-    document.getElementById("btFileMeta").textContent=manualBt?.fileName||btText("ارفع CSV لبيانات OHLC. يبقى الملف محليًا في هذا المتصفح ولا يُرفع إلى خادم الموقع.","Upload an OHLC CSV. The file stays in this browser and is not uploaded to the site server.");
-    document.getElementById("btChart").innerHTML='<div class="bt-chart-empty">'+btText("ارفع ملف CSV لبدء المحاكاة اليدوية.","Upload a CSV file to begin manual replay.")+"</div>";
+    document.getElementById("btFileMeta").textContent=manualBt?.fileName||btText("اختر الأداة والتاريخ ثم حمّل بيانات جلسة الري بلاي.","Choose an instrument and date, then load replay data.");
+    document.getElementById("btChart").innerHTML='<div class="bt-chart-empty">'+btText("اختر التاريخ وحمّل بيانات التيك لبدء الري بلاي.","Choose a date and load tick data to begin replay.")+"</div>";
     document.getElementById("btTradeRows").replaceChildren();
     document.getElementById("btOpenPositions").replaceChildren();
     document.getElementById("btTradeCount").textContent="0";document.getElementById("btWinRate").textContent="—";document.getElementById("btNet").textContent="—";document.getElementById("btDrawdown").textContent="—";
@@ -524,11 +524,11 @@ function btRenderOpenPositions(){
   const host=document.getElementById("btOpenPositions");host.replaceChildren();
   const open=manualBt.trades.filter(trade=>trade.status==="open");
   if(!open.length){const empty=document.createElement("p");empty.className="bt-muted";empty.textContent=btText("لا توجد صفقات مفتوحة.","No open positions.");host.appendChild(empty);return}
-  const current=btGetCurrentBar();
+  const current=btGetCurrentBar(),quote=btCurrentQuote();
   open.forEach(trade=>{
     const row=document.createElement("article");row.className="bt-position";
     const details=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small"),button=document.createElement("button");
-    const unrealized=(current.close-trade.entry)*(trade.side==="long"?1:-1)*trade.quantity-trade.fee;
+    const mark=quote?(trade.side==="long"?quote.bid:quote.ask):current.close;const unrealized=(mark-trade.entry)*(trade.side==="long"?1:-1)*trade.quantity-trade.fee;
     title.textContent=(trade.side==="long"?btText("شراء","Long"):btText("بيع","Short"))+" · "+btCurrency(trade.quantity)+" "+btText("وحدة","units");
     meta.textContent=btText("دخول ","Entry ")+btCurrency(trade.entry)+(trade.stop!==null?" · "+btText("وقف ","Stop ")+btCurrency(trade.stop):"")+(trade.target!==null?" · "+btText("هدف ","Target ")+btCurrency(trade.target):"")+" · "+btText("عائم ","Open P/L ")+btCurrency(unrealized);
     button.type="button";button.className="secondary";button.textContent=btText("إغلاق يدوي","Close manually");button.addEventListener("click",()=>btCloseTrade(trade.id));
