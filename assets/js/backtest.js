@@ -566,7 +566,7 @@ async function btNewSession(){
   if(manualBt?.trades?.length&&!confirm(btText("سيتم مسح صفقات هذه الجلسة المحفوظة في هذا المتصفح. هل تريد بدء جلسة جديدة؟","This clears the trades saved for this session in this browser. Start a new session?")))return;
   btStopPlayback();
   if(manualBt?.userId)await btStoreDelete("sessions",manualBt.userId);
-  const firstIndex=Math.min(80,Math.max(0,(manualBt?.bars?.length||1)-1));
+  const firstIndex=manualBt?.sourceType==="ticks"?0:Math.min(80,Math.max(0,(manualBt?.bars?.length||1)-1));
   manualBt={...manualBt,cursor:firstIndex,startIndex:firstIndex,trades:[],loaded:true};
   document.getElementById("btFile").value="";
   const start=document.getElementById("btStart");
