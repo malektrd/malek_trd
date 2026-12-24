@@ -188,7 +188,12 @@ async function openTradeForm(existingTrade=null){
     .select("id,account_id,transaction_type,amount,transaction_date,notes,created_at")
     .eq("user_id",auth.user.id)
     .order("transaction_date",{ascending:false});
-  if(!movementError)accountTransactions=movementRows||[];
+  if(movementError){
+    alert("تعذر تحميل سجل الإيداعات والسحوبات. لن يتم فتح نموذج الصفقة حتى لا تُحسب المخاطرة على رصيد غير مكتمل.");
+    return;
+  }
+  accountTransactions=movementRows||[];
+  accountTransactionsLoaded=true;
 
   if($("tradeForm"))return;
 
