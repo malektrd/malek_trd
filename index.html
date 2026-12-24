@@ -312,9 +312,14 @@
   </section>
 
   <section class="panel bt-replay-panel" aria-label="التحكم بتقدم الشموع">
-    <div class="bt-replay-top"><div><span data-bt-ar="الوقت الظاهر" data-bt-en="Visible time">الوقت الظاهر</span><strong id="btCurrentTime">—</strong></div><div><span data-bt-ar="السعر الوسطي" data-bt-en="Mid price">السعر الوسطي</span><strong id="btCurrentPrice">—</strong></div><div><span data-bt-ar="السبريد الحالي" data-bt-en="Current spread">السبريد الحالي</span><strong id="btSpread">—</strong></div></div>
     <div class="bt-replay-controls"><button type="button" id="btPlay" disabled>▶ تشغيل</button><button type="button" class="secondary" id="btNext" disabled data-bt-ar="الشمعة التالية ←" data-bt-en="Next candle →">الشمعة التالية ←</button><label><span data-bt-ar="السرعة" data-bt-en="Speed">السرعة</span><select id="btSpeed" disabled><option value="1">1×</option><option value="4">4×</option><option value="10">10×</option></select></label><div class="bt-progress-wrap"><progress id="btProgress" max="100" value="0">0%</progress><span id="btProgressLabel">0%</span></div></div>
-    <div id="btChart" class="bt-chart" aria-live="off"><div class="bt-chart-empty">حمّل يومًا تاريخيًا للبدء.</div></div>
+    <div class="bt-chart-stage">
+      <div id="btChart" class="bt-chart" aria-live="off"><div class="bt-chart-empty">حمّل يومًا تاريخيًا للبدء.</div></div>
+      <div class="bt-trade-toolbar" aria-label="أوامر السوق"><span data-bt-ar="تنفيذ سريع" data-bt-en="Quick order">تنفيذ سريع</span><button type="button" id="btQuickBuy" class="bt-quick-buy" disabled data-bt-ar="شراء" data-bt-en="Buy">شراء</button><button type="button" id="btQuickSell" class="bt-quick-sell" disabled data-bt-ar="بيع" data-bt-en="Sell">بيع</button></div>
+      <div id="btTradeLines" class="bt-trade-lines" aria-label="مستويات الصفقة المفتوحة"></div>
+      <div class="bt-chart-hint" data-bt-ar="اسحب خط الوقف أو الهدف لتعديل المستوى. الدخول يُثبت بسعر التنفيذ." data-bt-en="Drag the stop or target line to adjust it. Entry is fixed at the fill price.">اسحب خط الوقف أو الهدف لتعديل المستوى. الدخول يُثبت بسعر التنفيذ.</div>
+    </div>
+    <div class="bt-replay-top"><div><span data-bt-ar="الوقت الظاهر" data-bt-en="Visible time">الوقت الظاهر</span><strong id="btCurrentTime">—</strong></div><div><span data-bt-ar="السعر الوسطي" data-bt-en="Mid price">السعر الوسطي</span><strong id="btCurrentPrice">—</strong></div><div><span data-bt-ar="السبريد الحالي" data-bt-en="Current spread">السبريد الحالي</span><strong id="btSpread">—</strong></div></div>
   </section>
 
   <section class="panel bt-order-panel">
