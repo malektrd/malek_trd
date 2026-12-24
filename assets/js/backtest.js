@@ -184,6 +184,8 @@ function btBind(){
   document.getElementById("btPlay").addEventListener("click",btTogglePlayback);
   document.getElementById("btSpeed").addEventListener("change",()=>{if(manualBtTimer){clearInterval(manualBtTimer);manualBtTimer=null;btStartPlayback()}});
   document.getElementById("btOpen").addEventListener("click",btOpenTrade);
+  document.getElementById("btQuickBuy").addEventListener("click",()=>btQuickTrade("long"));
+  document.getElementById("btQuickSell").addEventListener("click",()=>btQuickTrade("short"));
   document.getElementById("btApplyStart").addEventListener("click",btApplyStart);
   document.getElementById("btExport").addEventListener("click",btExportCsv);
   document.getElementById("btNewSession").addEventListener("click",btNewSession);
@@ -354,6 +356,7 @@ function btRenderProfessionalChart(){
   btProfessionalSeries.setData(visible);
   const chartKey=(manualBt.symbol||"")+"|"+(manualBt.marketDate||"")+"|"+(manualBt.timeframe||1);if(btProfessionalChartKey!==chartKey){btProfessionalChart.timeScale().fitContent();btProfessionalChartKey=chartKey}
   btProfessionalSeries.setMarkers((manualBt.trades||[]).filter(t=>t.entryTime&&t.entryIndex<=manualBt.cursor).map(t=>({time:Math.floor(t.entryTime/1000),position:t.side==="long"?"belowBar":"aboveBar",color:t.side==="long"?"#16c79a":"#ff647c",shape:t.side==="long"?"arrowUp":"arrowDown",text:t.status==="open"?btText("دخول","Entry"):btText("منتهي","Closed")})));
+  btSyncTradeOverlay();
 }
 async function btHandleFile(event){
   const file=event.target.files?.[0];
@@ -438,6 +441,51 @@ function btStopPlayback(){
   if(manualBtTimer){clearInterval(manualBtTimer);manualBtTimer=null}
   const play=document.getElementById("btPlay");
   if(play)play.textContent=btText("▶ تشغيل","▶ Play");
+}
+function btQuickTrade(side){
+  if(!manualBt?.bars?.length)return;
+  document.getElementById("btSide").value=side;
+  btSyncEntryQuote();
+  const entry=Number(document.getElementById("btEntry").value);
+  const recent=manualBt.bars.slice(Math.max(0,manualBt.cursor-13),manualBt.cursor+1);
+  const atr=recent.reduce((sum,candle)=>sum+Math.max(candle.high-candle.low,Math.abs(candle.high-(candle.close||entry)),Math.abs(candle.low-(candle.close||entry))),0)/Math.max(1,recent.length);
+  const distance=Math.max(atr,manualBt.symbol==="USTECH"?0.25:0.01);
+  document.getElementById("btStop").value=(side==="long"?entry-distance:entry+distance).toFixed(2);
+  document.getElementById("btTarget").value=(side==="long"?entry+distance*2:entry-distance*2).toFixed(2);
+  btOpenTrade();
+}
+function btSyncTradeOverlay(){
+  const host=document.getElementById("btTradeLines"),stage=document.querySelector(".bt-chart-stage");
+  if(!host||!stage)return;
+  host.replaceChildren();
+  const trade=[...(manualBt?.trades||[])].reverse().find(item=>item.status==="open"&&item.entryIndex<=manualBt.cursor);
+  if(!trade||!btProfessionalSeries)return;
+  const levels=[{key:"entry",price:trade.entry,label:btText("الدخول","Entry"),kind:"entry"},{key:"stop",price:trade.stop,label:btText("وقف","Stop"),kind:"stop"},{key:"target",price:trade.target,label:btText("هدف","Target"),kind:"target"}];
+  for(const level of levels){
+    if(!Number.isFinite(Number(level.price)))continue;
+    const y=btProfessionalSeries.priceToCoordinate(Number(level.price));
+    if(y===null||!Number.isFinite(y))continue;
+    const line=document.createElement("div");line.className="bt-trade-line is-"+level.kind;line.style.top=y+"px";
+    const label=document.createElement("span");label.className="bt-trade-line-label";label.textContent=level.label+" · "+Number(level.price).toFixed(2);line.appendChild(label);
+    if(level.kind!=="entry"){
+      const handle=document.createElement("button");handle.type="button";handle.className="bt-trade-line-handle";handle.setAttribute("aria-label",btText("اسحب لتعديل "+level.label,"Drag to adjust "+level.label));
+      handle.addEventListener("pointerdown",event=>{
+        event.preventDefault();event.stopPropagation();handle.setPointerCapture(event.pointerId);
+        const move=e=>{
+          const rect=stage.getBoundingClientRect(),price=btProfessionalSeries?.coordinateToPrice(e.clientY-rect.top);
+          if(!Number.isFinite(price))return;
+          if(trade.side==="long"&&((level.key==="stop"&&price>=trade.entry)||(level.key==="target"&&price<=trade.entry)))return;
+          if(trade.side==="short"&&((level.key==="stop"&&price<=trade.entry)||(level.key==="target"&&price>=trade.entry)))return;
+          trade[level.key]=price;line.style.top=btProfessionalSeries.priceToCoordinate(price)+"px";label.textContent=level.label+" · "+price.toFixed(2);
+          const input=document.getElementById(level.key==="stop"?"btStop":"btTarget");if(input)input.value=price.toFixed(2);
+        };
+        const done=()=>{handle.removeEventListener("pointermove",move);handle.removeEventListener("pointerup",done);handle.removeEventListener("pointercancel",done);btSave();btRender()};
+        handle.addEventListener("pointermove",move);handle.addEventListener("pointerup",done);handle.addEventListener("pointercancel",done);
+      });
+      line.appendChild(handle);
+    }
+    host.appendChild(line);
+  }
 }
 function btOpenTrade(){
   if(!manualBt?.bars?.length)return;
