@@ -1326,14 +1326,14 @@ html[data-theme="light"] #dashboard footer{border-color:#d7e4e5!important}
 
 /* Final typography and compact theme-control refinement. */
 html,body,#dashboard{
- font-family:Inter,"SF Pro Display","SF Pro Text","Segoe UI",Tahoma,Arial,sans-serif!important;
+ font-family:"Inter","IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif!important;
  -webkit-font-smoothing:antialiased;
  -moz-osx-font-smoothing:grayscale;
  text-rendering:optimizeLegibility;
  font-kerning:normal;
 }
 html[lang="ar"] body,html[lang="ar"] #dashboard{
- font-family:"SF Arabic","Geeza Pro","Noto Sans Arabic",Tahoma,Arial,sans-serif!important;
+ font-family:"IBM Plex Sans Arabic","Inter","Segoe UI",Tahoma,Arial,sans-serif!important;
 }
 #dashboard .theme-toggle{
  min-height:34px!important;
