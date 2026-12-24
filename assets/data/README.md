@@ -1,6 +1,6 @@
 # Historical replay data
 
-This project loads only the selected UTC day from public Parquet partitions on Hugging Face. The multi-year tick archives are intentionally not committed into the Git repository or the static deployment bundle; together they are several gigabytes.
+This project reads the selected month's public Parquet partitions from Hugging Face, then filters and retains the chosen UTC day in the browser. The full multi-year tick archives are intentionally not committed into the Git repository or static deployment bundle; together they are several gigabytes.
 
 - XAU/USD: [CarlosSilva1/xauusd-ticks](https://huggingface.co/datasets/CarlosSilva1/xauusd-ticks)
 - USTECH CFD (Nasdaq 100 spot/CFD feed; not CME E-mini NQ futures): [CarlosSilva1/ustech-ticks](https://huggingface.co/datasets/CarlosSilva1/ustech-ticks)
