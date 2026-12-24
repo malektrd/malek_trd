@@ -30,7 +30,7 @@ function renderAccounts(){
     const summary=document.createElement("div");
     summary.className="account-performance-grid";
     [
-      ["الرصيد الحالي",tradingMoney(performance.currentBalance,currency)],
+      ["الرصيد الحالي",performance.balanceAvailable?tradingMoney(performance.currentBalance,currency):"غير متاح — تعذر تحميل الحركات"],
       ["صافي التداول",tradingMoney(performance.net,currency)],
       ["الإيداعات",tradingMoney(performance.deposits,currency)],
       ["السحوبات",tradingMoney(performance.withdrawals,currency)],
@@ -47,7 +47,7 @@ function renderAccounts(){
     });
     const note=document.createElement("small");
     note.className="account-balance-note";
-    note.textContent="الرصيد المحسوب = الرصيد الأولي + صافي الصفقات المغلقة + الإيداعات − السحوبات.";
+    note.textContent=performance.balanceAvailable?"الرصيد المحسوب = الرصيد الأولي + صافي الصفقات المغلقة + الإيداعات − السحوبات.":"لا يمكن تأكيد الرصيد الحالي حتى ينجح تحميل سجل الإيداعات والسحوبات.";
     summary.appendChild(note);
     item.appendChild(summary);
 
@@ -182,12 +182,14 @@ async function loadTradingAccounts(){
  ]);
 
  if(accountsResult.error){
+  accountTransactionsLoaded=false;
   $("accountsList").textContent="تعذر تحميل الحسابات: "+accountsResult.error.message;
   return;
  }
 
  accounts=accountsResult.data||[];
- accountTransactions=transactionsResult.error?[]:(transactionsResult.data||[]);
+ accountTransactionsLoaded=!transactionsResult.error;
+ accountTransactions=accountTransactionsLoaded?(transactionsResult.data||[]):[];
  renderAccounts();
 
  const ledger=$("accountTransactionsList");

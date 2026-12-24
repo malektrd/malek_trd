@@ -32,7 +32,8 @@ function getAccountMetrics(account,rows=trades,excludeTradeId=null){
   const metrics=getTradeMetrics(closed);
   const initial=Number(account?.initial_balance)||0;
   const net=metrics.net;
-  const movements=(Array.isArray(accountTransactions)?accountTransactions:[]).filter(t=>t.account_id===account?.id);
+  const balanceAvailable=accountTransactionsLoaded===true;
+  const movements=balanceAvailable?(Array.isArray(accountTransactions)?accountTransactions:[]).filter(t=>t.account_id===account?.id):[];
   const deposits=movements.filter(t=>t.transaction_type==="deposit").reduce((sum,t)=>sum+Number(t.amount||0),0);
   const withdrawals=movements.filter(t=>t.transaction_type==="withdrawal").reduce((sum,t)=>sum+Number(t.amount||0),0);
   return {
@@ -40,7 +41,8 @@ function getAccountMetrics(account,rows=trades,excludeTradeId=null){
     openTrades:accountTrades.filter(t=>!isClosedTrade(t)).length,
     initialBalance:initial,
     deposits,withdrawals,
-    currentBalance:initial+net+deposits-withdrawals,
+    currentBalance:balanceAvailable?initial+net+deposits-withdrawals:null,
+    balanceAvailable,
     returnPercent:initial>0?net/initial*100:0
   };
 }
@@ -392,10 +394,13 @@ async function calculateAnalytics(){
     selector.disabled=!accounts.length;
     selector.onchange=()=>renderSelectedAnalytics();
   }
+  accountTransactionsLoaded=false;
+  accountTransactions=[];
   const auth=await db.auth.getUser();
-  if(auth.data.user){
+  if(!auth.error&&auth.data.user){
     const result=await db.from("account_transactions").select("id,account_id,transaction_type,amount,transaction_date,created_at").eq("user_id",auth.data.user.id);
-    if(!result.error)accountTransactions=result.data||[];
+    accountTransactionsLoaded=!result.error;
+    accountTransactions=accountTransactionsLoaded?(result.data||[]):[];
   }
   renderSelectedAnalytics();
 }
