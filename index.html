@@ -53,7 +53,7 @@
  <button data-page="accounts"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M7 15h4"/></svg><span class="nav-label">حسابات التداول</span></button>
  <button data-page="trades"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5.5A2 2 0 0 1 7 3.5Z"/><path d="M14 3.5V8h4M8 12h8M8 16h5"/></svg><span class="nav-label">سجل الصفقات</span></button>
  <button data-page="analytics"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19.5V4.5M4 19.5h16"/><path d="m7 15 4-4 3 2 5-6"/></svg><span class="nav-label">تحليل الأداء</span></button>
- <button data-page="bot" class="bot-nav"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 2.2 6.9 6.9 2.3-6.9 2.2-2.2 7-2.3-7-6.9-2.2 6.9-2.3Z"/></svg><span class="nav-label">MALEK AI BOT</span></button>
+ 
 <button data-page="notes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5V8h4M8 12h8M8 16h8"/></svg><span class="nav-label">ملاحظاتي</span></button> <button id="logoutBtn" class="secondary"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="logout-label">تسجيل الخروج</span></button>
 <div class="social-links">
   <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer">
@@ -263,33 +263,6 @@
 </section>
 
 
-<!-- MALEK AI BOT -->
-<section id="page-bot" class="page">
- <div class="bot-page-heading">
-  <div><div class="bot-eyebrow">AUTOMATED TRADING • CONTROL CENTER</div><h2>MALEK AI BOT</h2><p>لوحة مراقبة وإدارة بوت التداول المتصل بـ MT5 وTelegram.</p></div>
-  <span class="bot-connection-pill"><i></i> بانتظار ربط الخادم</span>
- </div>
- <div class="bot-notice"><strong>الربط الفعلي مطلوب</strong><span>واجهة التحكم جاهزة، لكن لم يتم توصيل جسر البوت v3.17 بخادم API آمن بعد. لن نعرض حالة اتصال أو أداء غير حقيقي، ولن تتاح أوامر التشغيل قبل اكتمال الربط.</span></div>
- <div class="bot-status-grid">
-  <article class="bot-status-card"><span class="bot-status-icon">◈</span><small>MetaTrader 5</small><strong>غير متصل بالمنصة</strong><em>MT5 Bridge</em></article>
-  <article class="bot-status-card"><span class="bot-status-icon">✧</span><small>AI Analysis</small><strong>بانتظار الاتصال</strong><em>Groq • M1 / M5 / M30</em></article>
-  <article class="bot-status-card"><span class="bot-status-icon">➤</span><small>Telegram</small><strong>بانتظار فحص الاتصال</strong><em>Signals channel</em></article>
-  <article class="bot-status-card"><span class="bot-status-icon">⌁</span><small>Trading Mode</small><strong>متوقف بأمان</strong><em>Demo-first protection</em></article>
- </div>
- <div class="bot-main-grid">
-  <div class="panel bot-control-panel">
-   <div class="bot-section-title"><div><h3>التحكم بالتشغيل</h3><p>لن يتم تفعيل الأوامر إلا بعد التحقق من اتصال الخادم.</p></div><span class="bot-lock">🔒 محمي</span></div>
-   <div class="bot-actions"><button type="button" disabled>▶ تشغيل البوت</button><button type="button" class="bot-stop" disabled>■ إيقاف البوت</button></div>
-   <p class="bot-safe-note">التداول الحقيقي غير مفعّل. مرحلة الربط والاختبار ستكون على حساب FTMO Demo فقط.</p>
-  </div>
-  <div class="panel bot-config-panel">
-   <div class="bot-section-title"><div><h3>إعدادات الاستراتيجية</h3><p>الإعدادات المقترحة التي سيجري ربطها بجسر البوت.</p></div></div>
-   <div class="bot-config-list"><div><span>الأسواق</span><b>XAUUSD • NASDAQ</b></div><div><span>الفريمات</span><b>M1 • M5 • M30</b></div><div><span>محرك التحليل</span><b>Groq AI</b></div><div><span>قناة التنبيهات</span><b>Telegram</b></div><div><span>بيئة الاختبار</span><b>FTMO Demo</b></div></div>
-  </div>
- </div>
- <div class="panel bot-log-panel"><div class="bot-section-title"><div><h3>سجل نشاط البوت</h3><p>ستظهر هنا الإشارات وحالة التنفيذ بعد توصيل API.</p></div><span class="bot-empty-tag">لا توجد بيانات مباشرة بعد</span></div><div class="bot-empty-state">✧<strong>بانتظار أول اتصال</strong><span>سيتم عرض نبض الخادم، آخر إشارة، نتيجة التحليل، وأوامر MT5 بعد اكتمال الربط.</span></div></div>
-</section>
-
 <section id="page-profile" class="page profile-page">
 <div class="profile-page-heading"><div><span class="profile-kicker">ACCOUNT CENTER • MALEK TRD</span><h2 data-ar="مركز حساب المتداول" data-en="Trader account center">مركز حساب المتداول</h2><p data-ar="إدارة هويتك وإعداداتك واشتراكاتك من مكان واحد." data-en="Manage your identity, settings and subscriptions in one place.">إدارة هويتك وإعداداتك واشتراكاتك من مكان واحد.</p></div><span class="profile-secure-pill">● <span data-ar="حساب آمن" data-en="Secure account">حساب آمن</span></span></div>
 <div class="profile-hero-card"><div class="profile-avatar-large"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.7-3.3 3.1-5 6.5-5s5.8 1.7 6.5 5"/></svg></div><div class="profile-hero-info"><span class="profile-kicker">TRADER PROFILE</span><h3 id="profileDisplayName">المتداول</h3><p id="profileDisplayEmail">—</p><span class="profile-member-since" id="profileMemberSince">عضو في MALEK TRD</span></div><span class="profile-account-status">● <span data-ar="نشط" data-en="Active">نشط</span></span></div>
@@ -338,7 +311,7 @@
 <script src="/assets/js/trades.js?v=20261223-ledger3"></script>
 <script src="/assets/js/analytics.js?v=20261223-pro2"></script>
 <script src="/assets/js/calendar.js?v=20261223-cal3"></script>
-<script src="/assets/js/bot-dashboard.js"></script>
+
 <script src="/assets/js/profile.js?v=20261222-3"></script>
 
 
