@@ -276,12 +276,15 @@ async function btLoadMarketData(){
     if(!ticks){
       const repo=market==="USTECH"?"CarlosSilva1/ustech-ticks":"CarlosSilva1/xauusd-ticks";
       const [year,month]=date.split("-");
-      const api="https://huggingface.co/api/datasets/"+repo+"/tree/main?recursive=true&expand=false&limit=1000";
-      const listing=await fetch(api,{headers:{Accept:"application/json"},cache:"force-cache"});
+      // List only the selected month folder. A recursive listing from the repository
+      // root is capped at 1,000 entries and can omit older months entirely.
+      const folder="year="+year+"/month="+month;
+      const api="https://huggingface.co/api/datasets/"+repo+"/tree/main/"+folder+"?recursive=true&expand=false&limit=5000";
+      const listing=await fetch(api,{headers:{Accept:"application/json"},cache:"no-cache"});
       if(!listing.ok)throw new Error("HF_LIST_"+listing.status);
       const entries=await listing.json();
-      const folder="year="+year+"/month="+month;
-      const files=entries.filter(item=>item.type==="file"&&item.path?.startsWith(folder+"/")&&item.path.endsWith(".parquet")).sort((a,b)=>a.path.localeCompare(b.path));
+      if(!Array.isArray(entries))throw new Error("HF_BAD_INDEX");
+      const files=entries.filter(item=>item.type==="file"&&item.path?.endsWith(".parquet")).sort((a,b)=>a.path.localeCompare(b.path));
       if(!files.length)throw new Error("NO_PARQUET_PARTS");
       const parquet=await btGetParquetModule();
       const wantedDay=Date.parse(date+"T00:00:00Z"),nextDay=wantedDay+86400000,rows=[];
@@ -315,7 +318,7 @@ async function btLoadMarketData(){
     await btSave();btRender();
     btStatus(btText("تم تحميل جلسة اليوم. التنفيذ يتحقق من تسلسل أسعار Bid/Ask المخفي حتى وقت الري بلاي.","Replay day loaded. Order fills follow the hidden bid/ask tick sequence up to replay time."),"success");
   }catch(error){
-    const messages={HF_LIST_401:btText("تعذر الوصول إلى فهرس البيانات.","Could not access the data index."),NO_PARQUET_PARTS:btText("لا توجد ملفات لهذا الشهر في المصدر.","No data files were listed for this month."),NO_TICKS_FOR_DATE:btText("لا توجد تيكات متاحة في التاريخ المختار.","No ticks are available for that date."),TOO_FEW_BARS:btText("البيانات لا تكوّن شموعًا كافية.","Not enough data to build candles.")};
+    const messages={HF_LIST_401:btText("مصدر البيانات يتطلب صلاحية وصول.","The data source requires access authorization."),HF_LIST_403:btText("مصدر البيانات رفض الطلب. حاول لاحقًا.","The data source rejected the request. Try again later."),HF_LIST_404:btText("لم يُعثر على مجلد بيانات هذا الشهر في المصدر.","The selected month's data folder was not found."),HF_LIST_429:btText("طلبات كثيرة على مصدر البيانات. انتظر قليلًا ثم أعد المحاولة.","The data source is rate-limiting requests. Wait briefly and retry."),HF_BAD_INDEX:btText("أعاد مصدر البيانات فهرسًا غير صالح.","The data source returned an invalid index."),NO_PARQUET_PARTS:btText("لا توجد ملفات لهذا الشهر في المصدر.","No data files were listed for this month."),NO_TICKS_FOR_DATE:btText("لا توجد تيكات متاحة في التاريخ المختار.","No ticks are available for that date."),TOO_FEW_BARS:btText("البيانات لا تكوّن شموعًا كافية.","Not enough data to build candles.")};
     btStatus(messages[error?.message]||btText("تعذر تحميل بيانات التيك. تحقق من الاتصال ثم أعد المحاولة.","Could not load tick data. Check your connection and try again."),"error");
     document.getElementById("btLoadProgress").hidden=true;
   }finally{manualBtBusy=false;button.disabled=false}
