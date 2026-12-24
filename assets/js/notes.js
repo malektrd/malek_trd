@@ -28,7 +28,10 @@ $("saveNoteBtn").addEventListener("click",async()=>{
  const btn=$("saveNoteBtn");btn.disabled=true;btn.textContent="جارٍ الحفظ...";let uploadedPath=null;
  try{
   const {data:auth,error:authError}=await db.auth.getUser();if(authError||!auth.user)throw new Error("يرجى تسجيل الدخول مجدداً.");
-  if(file){if(file.size>10*1024*1024)throw new Error("حجم الملف يتجاوز 10MB.");const safeName=file.name.replace(/[^\w.\-]/g,"_");uploadedPath=auth.user.id+"/"+Date.now()+"-"+safeName;const {error}=await db.storage.from("trading-notes").upload(uploadedPath,file,{upsert:false});if(error)throw error;}
+  if(file){
+   const allowedTypes=new Set(["image/jpeg","image/png","image/webp","application/pdf","text/plain","text/csv","application/vnd.ms-excel","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.ms-powerpoint","application/vnd.openxmlformats-officedocument.presentationml.presentation"]);
+   if(!allowedTypes.has(file.type))throw new Error("نوع الملف غير مدعوم. استخدم صورة أو PDF أو TXT أو CSV أو ملف Office.");
+   if(file.size>10*1024*1024)throw new Error("حجم الملف يتجاوز 10MB.");const safeName=file.name.replace(/[^\w.\-]/g,"_");uploadedPath=auth.user.id+"/"+Date.now()+"-"+safeName;const {error}=await db.storage.from("trading-notes").upload(uploadedPath,file,{upsert:false});if(error)throw error;}
   const {error}=await db.from("trading_notes").insert({user_id:auth.user.id,content:content||("ملف مرفق: "+file.name),file_name:file?.name||null,file_path:uploadedPath,file_type:file?.type||null});if(error)throw error;
   $("noteInput").value="";$("noteFile").value="";$("noteFileName").textContent="لا يوجد ملف مرفق";await loadNotes();
  }catch(error){if(uploadedPath)await db.storage.from("trading-notes").remove([uploadedPath]);alert("تعذر حفظ الملاحظة: "+(error?.message||"خطأ غير معروف"));}
