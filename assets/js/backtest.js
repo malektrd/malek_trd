@@ -159,7 +159,7 @@ function btSaveSource(file){
   return btStorePut("sources",{userId:manualBt.userId,fileName:file.name,file,lastModified:file.lastModified,updatedAt:Date.now()});
 }
 function btSetDisabled(disabled){
-  ["btStart","btApplyStart","btNext","btPlay","btSpeed","btSide","btEntry","btQuantity","btStop","btTarget","btFee","btOpen","btExport"].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=disabled});
+  ["btStart","btApplyStart","btNext","btPlay","btSpeed","btSide","btEntry","btQuantity","btStop","btTarget","btFee","btOpen","btExport","btQuickBuy","btQuickSell"].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=disabled});
 }
 function btSetLanguage(){
   const root=document.getElementById("page-backtest");
