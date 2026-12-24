@@ -180,6 +180,15 @@ function btBind(){
   document.getElementById("btSymbol").addEventListener("change",()=>{if(manualBt){manualBt.symbol=document.getElementById("btSymbol").value.trim()||"XAUUSD";btSave()}});
   document.getElementById("btCapital").addEventListener("change",()=>{if(manualBt){const value=Number(document.getElementById("btCapital").value);if(Number.isFinite(value)&&value>0){manualBt.capital=value;btSave();btRender()}}});
 }
+async function btLoadBundledSample(){
+  const response=await fetch("/assets/data/xauusd_1m_sample.csv.gz.b64",{cache:"force-cache"});
+  if(!response.ok)throw new Error(btText("تعذّر تحميل عينة البيانات المدمجة.","Could not load the bundled sample."));
+  if(typeof DecompressionStream==="undefined")throw new Error(btText("المتصفح لا يدعم تجهيز العينة المدمجة. حدّث المتصفح.","This browser cannot unpack the bundled sample. Please update it."));
+  const encoded=(await response.text()).trim();
+  const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const csv=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return new File([csv],"XAUUSD_1m_sample.csv",{type:"text/csv"});
+}
 async function initializeManualBacktest(){
   btBind();
   if(manualBt?.loaded){btRender();return}
@@ -189,16 +198,16 @@ async function initializeManualBacktest(){
     const userId=data?.session?.user?.id;
     if(error||!userId)throw new Error(btText("يلزم تسجيل الدخول لاستخدام المحاكي.","Sign in to use the replay workspace."));
     const saved=await btStoreGet("sessions",userId);
-    const source=await btStoreGet("sources",userId);
-    manualBt={userId,loaded:true,bars:[],fileName:"",symbol:saved?.symbol||"XAUUSD",capital:Number(saved?.capital)||10000,cursor:0,startIndex:0,trades:Array.isArray(saved?.trades)?saved.trades:[]};
-    if(source?.file){
-      const parsed=btParseCsv(await source.file.text());
-      manualBt.bars=parsed.bars;
-      manualBt.fileName=source.fileName||"";
-      manualBt.cursor=Math.min(Math.max(0,Number(saved?.cursor)||0),manualBt.bars.length-1);
-      manualBt.startIndex=Math.min(Math.max(0,Number(saved?.startIndex)||0),manualBt.bars.length-1);
-    }
-    btStatus(source?.file?btText("استُعيدت جلسة المحاكاة من هذا المتصفح.","Restored your replay session from this browser."):"",source?.file?"success":"info");
+    let source=await btStoreGet("sources",userId);
+    const bundled=!source?.file;
+    if(bundled){const file=await btLoadBundledSample();source={file,fileName:file.name};await btSaveSource(file)}
+    const parsed=btParseCsv(await source.file.text());
+    const firstIndex=Math.min(80,parsed.bars.length-1);
+    manualBt={userId,loaded:true,bars:parsed.bars,fileName:source.fileName||"XAUUSD_1m_sample.csv",symbol:saved?.symbol||"XAUUSD",capital:Number(saved?.capital)||10000,cursor:Math.min(Math.max(0,Number(saved?.cursor)||firstIndex),parsed.bars.length-1),startIndex:Math.min(Math.max(0,Number(saved?.startIndex)||firstIndex),parsed.bars.length-1),trades:Array.isArray(saved?.trades)?saved.trades:[]};
+    const start=document.getElementById("btStart");
+    start.min=new Date(parsed.bars[0].time).toISOString().slice(0,10);start.max=new Date(parsed.bars.at(-1).time).toISOString().slice(0,10);
+    if(!saved?.startIndex)start.value=new Date(parsed.bars[firstIndex].time).toISOString().slice(0,10);
+    btStatus(bundled?btText("عينة XAUUSD المدمجة جاهزة. يمكنك بدء المحاكاة فورًا.","Bundled XAUUSD sample is ready. You can start replaying now."):btText("استُعيدت جلسة المحاكاة من هذا المتصفح.","Restored your replay session from this browser."),"success");
     btRender();
   }catch(error){btStatus(error?.message||btText("تعذّر تهيئة المحاكي.","Could not initialize the replay workspace."),"error");btSetDisabled(true)}
 }
@@ -405,11 +414,14 @@ function btExportCsv(){
   const url=URL.createObjectURL(blob),anchor=document.createElement("a");anchor.href=url;anchor.download="malektrd-manual-backtest.csv";anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function btNewSession(){
-  if(manualBt?.fileName&&!confirm(btText("سيتم حذف ملف البيانات وصفقات المحاكاة المحفوظة في هذا المتصفح. هل تريد بدء جلسة جديدة؟","This removes the replay file and saved trades from this browser. Start a new session?")))return;
+  if(manualBt?.trades?.length&&!confirm(btText("سيتم مسح صفقات هذه الجلسة المحفوظة في هذا المتصفح. هل تريد بدء جلسة جديدة؟","This clears the trades saved for this session in this browser. Start a new session?")))return;
   btStopPlayback();
-  if(manualBt?.userId){await btStoreDelete("sessions",manualBt.userId);await btStoreDelete("sources",manualBt.userId)}
-  manualBt={...manualBt,bars:[],fileName:"",cursor:0,startIndex:0,trades:[],loaded:true};
-  document.getElementById("btFile").value="";document.getElementById("btStart").value="";
-  btStatus(btText("الجلسة الجديدة جاهزة. ارفع ملف CSV للبدء.","A new session is ready. Upload a CSV file to begin."),"success");btRender();
+  if(manualBt?.userId)await btStoreDelete("sessions",manualBt.userId);
+  const firstIndex=Math.min(80,Math.max(0,(manualBt?.bars?.length||1)-1));
+  manualBt={...manualBt,cursor:firstIndex,startIndex:firstIndex,trades:[],loaded:true};
+  document.getElementById("btFile").value="";
+  const start=document.getElementById("btStart");
+  if(manualBt.bars?.length)start.value=new Date(manualBt.bars[firstIndex].time).toISOString().slice(0,10);
+  btStatus(btText("الجلسة الجديدة جاهزة باستخدام البيانات الحالية.","New session is ready with the current data."),"success");btRender();
 }
 document.addEventListener("DOMContentLoaded",()=>{if(document.getElementById("page-backtest"))btBind()},{once:true});
