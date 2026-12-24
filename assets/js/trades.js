@@ -419,7 +419,15 @@ async function openTradeForm(existingTrade=null){
       form.elements.profit_loss.value="";
     }
   };
-  form.elements.status.addEventListener("change",syncTradeStatusFields);
+  form.elements.status.addEventListener("change",()=>{
+    const reopening=existingTrade &&
+      (String(existingTrade.status||"").toLowerCase()==="closed" || (existingTrade.closed_at && existingTrade.exit_price!=null)) &&
+      form.elements.status.value==="open";
+    if(reopening && !confirm("إعادة فتح الصفقة ستمسح سعر الخروج والربح أو الخسارة المسجلين. هل تريد المتابعة؟")){
+      form.elements.status.value="closed";
+    }
+    syncTradeStatusFields();
+  });
   syncTradeStatusFields();
 
   const formatRiyadhDateTime=(date)=>{
