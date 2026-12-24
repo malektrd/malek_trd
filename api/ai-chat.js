@@ -39,7 +39,7 @@ module.exports = async function handler(req, res) {
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const geminiKey = process.env.GEMINI_API_KEY;
 
-    if (!supabaseUrl || !supabaseKey || !geminiKey) {
+    if (!supabaseUrl || !supabaseKey || (!geminiKey && !process.env.OPENAI_API_KEY)) {
       console.error("MALEK AI configuration missing");
       return res.status(500).json({ error: "Server configuration is incomplete" });
     }
@@ -266,7 +266,7 @@ ${journalContext ? JSON.stringify(journalContext) : "Journal data could not be r
     let geminiResponse = null;
     let providerStatus = 0;
 
-    for (const model of modelCandidates) {
+    if (geminiKey) for (const model of modelCandidates) {
       try {
         geminiResponse = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
