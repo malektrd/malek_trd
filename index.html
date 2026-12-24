@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/styles.css?v=20261224-backtest1">
+<link rel="stylesheet" href="/assets/css/styles.css?v=20261224-proreplay1">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -55,6 +55,7 @@
  <button class="active" data-page="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="nav-label">لوحة التحكم</span></button>
  <button data-page="accounts"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M7 15h4"/></svg><span class="nav-label">حسابات التداول</span></button>
  <button data-page="trades"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5.5A2 2 0 0 1 7 3.5Z"/><path d="M14 3.5V8h4M8 12h8M8 16h5"/></svg><span class="nav-label">سجل الصفقات</span></button>
+  <button data-page="backtest" aria-label="محاكي الباك تست"><svg class="nav-icon replay-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18V6M9 18V9M14 18V4M19 18v-7"/><path d="m16 6 3-3 3 3"/></svg><span class="nav-label">محاكي الباك تست</span></button>
   <button data-page="analytics"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19.5V4.5M4 19.5h16"/><path d="m7 15 4-4 3 2 5-6"/></svg><span class="nav-label">تحليل الأداء</span></button>
  
 <button data-page="notes"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5V8h4M8 12h8M8 16h8"/></svg><span class="nav-label">ملاحظاتي</span></button> <button id="logoutBtn" class="secondary"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span class="logout-label">تسجيل الخروج</span></button>
@@ -283,19 +284,27 @@
 <!-- Manual Backtest -->
 <section id="page-backtest" class="page manual-backtest">
   <div class="bt-page-heading">
-    <div><span class="bt-eyebrow">MANUAL MARKET REPLAY</span><h2 data-bt-ar="محاكي الباك تست اليدوي" data-bt-en="Manual backtest replay">محاكي الباك تست اليدوي</h2><p data-bt-ar="شغّل الشموع التاريخية بنفسك وسجّل قراراتك يدويًا." data-bt-en="Replay historical candles and record your decisions manually.">شغّل الشموع التاريخية بنفسك وسجّل قراراتك يدويًا.</p></div>
+    <div><span class="bt-eyebrow">MANUAL MARKET REPLAY</span><h2 data-bt-ar="استوديو الري بلاي" data-bt-en="Replay Studio">استوديو الري بلاي</h2><p data-bt-ar="راجع السوق خطوة بخطوة، ونفّذ صفقات محاكاة على تدفق أسعار تاريخي." data-bt-en="Review historical price action step by step and place simulated trades.">راجع السوق خطوة بخطوة، ونفّذ صفقات محاكاة على تدفق أسعار تاريخي.</p></div>
     <div class="bt-heading-actions"><button type="button" class="secondary" id="btExport" disabled data-bt-ar="تصدير الصفقات CSV" data-bt-en="Export trades CSV">تصدير الصفقات CSV</button><button type="button" class="secondary" id="btNewSession" data-bt-ar="جلسة جديدة" data-bt-en="New session">جلسة جديدة</button></div>
   </div>
 
-  <section class="panel bt-source-panel" aria-labelledby="btSourceTitle">
-    <div><h3 id="btSourceTitle" data-bt-ar="بيانات السعر" data-bt-en="Price data">بيانات السعر</h3><p data-bt-ar="تبدأ المحاكاة بعينة XAUUSD المدمجة تلقائيًا. يمكنك اختيار ملف OHLC بصيغة CSV بدلًا منها؛ ويظل ملفك محليًا في هذا المتصفح." data-bt-en="Replay starts automatically with the bundled XAUUSD sample. You can choose another OHLC CSV; your file stays in this browser.">تبدأ المحاكاة بعينة XAUUSD المدمجة تلقائيًا. يمكنك اختيار ملف OHLC بصيغة CSV بدلًا منها؛ ويظل ملفك محليًا في هذا المتصفح.</p><small class="bt-source-credit">مصدر العينة: <a href="https://github.com/getdata-finance/xauusd-1m-ohlcv-metals-historical-data" target="_blank" rel="noopener noreferrer">GetData Finance</a> · <a href="https://github.com/getdata-finance/xauusd-1m-ohlcv-metals-historical-data/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a> · بيانات مصدر خارجي</small></div>
-    <label class="bt-file-picker"><span data-bt-ar="اختيار ملف CSV" data-bt-en="Choose CSV file">اختيار ملف CSV</span><input id="btFile" type="file" accept=".csv,text/csv" aria-label="رفع ملف بيانات OHLC بصيغة CSV"></label>
-    <div id="btFileMeta" class="bt-file-meta" role="status">ارفع CSV لبيانات OHLC. يبقى الملف محليًا في هذا المتصفح ولا يُرفع إلى خادم الموقع.</div>
+  <section class="panel bt-source-panel bt-market-source" aria-labelledby="btSourceTitle">
+    <div class="bt-market-heading"><div><h3 id="btSourceTitle" data-bt-ar="مصادر السوق" data-bt-en="Market data">مصادر السوق</h3><p data-bt-ar="بيانات تيك تاريخية Bid/Ask. يُقرأ ملف الشهر الذي يقع فيه التاريخ المختار، ثم تُصفّى تيكات اليوم داخل المتصفح وتُحوّل إلى شموع الري بلاي." data-bt-en="Historical bid/ask ticks. The selected month files are read, then the chosen day is filtered and aggregated in your browser for replay.">بيانات تيك تاريخية Bid/Ask. تُحمّل فترة اليوم المختار عند الطلب، ثم تُحوّل داخل المتصفح إلى شموع الري بلاي.</p></div><span class="bt-data-badge"><i></i> CC BY 4.0</span></div>
+    <div class="bt-market-picker">
+      <label><span data-bt-ar="الأداة" data-bt-en="Instrument">الأداة</span><select id="btMarket"><option value="XAUUSD">XAUUSD · Gold</option><option value="USTECH">USTECH CFD · Nasdaq 100</option></select></label>
+      <label><span data-bt-ar="التاريخ (UTC)" data-bt-en="Date (UTC)">التاريخ (UTC)</span><input id="btMarketDate" type="date" value="2025-06-02" min="2021-05-24" max="2026-05-24"></label>
+      <label><span data-bt-ar="الإطار" data-bt-en="Timeframe">الإطار</span><select id="btTimeframe"><option value="1">1 دقيقة</option><option value="5">5 دقائق</option><option value="15">15 دقيقة</option><option value="30">30 دقيقة</option></select></label>
+      <button type="button" id="btLoadMarketData" class="bt-load-market"><span aria-hidden="true">↻</span><span data-bt-ar="تحميل جلسة اليوم" data-bt-en="Load replay day">تحميل جلسة اليوم</span></button>
+    </div>
+    <div class="bt-source-credit bt-attribution">المصدر: <a href="https://huggingface.co/datasets/CarlosSilva1/xauusd-ticks" target="_blank" rel="noopener noreferrer">XAU/USD Tick Data</a> · <a href="https://huggingface.co/datasets/CarlosSilva1/ustech-ticks" target="_blank" rel="noopener noreferrer">USTECH CFD Tick Data</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Carlos Silva · بحسب وصف الناشر: Dukascopy عبر Tickstory.</div>
+    <details class="bt-custom-data"><summary data-bt-ar="استخدام ملف OHLC خاص بدل المصدر المدمج" data-bt-en="Use a custom OHLC file instead">استخدام ملف OHLC خاص بدل المصدر المدمج</summary><label class="bt-file-picker"><span data-bt-ar="اختيار ملف CSV" data-bt-en="Choose CSV file">اختيار ملف CSV</span><input id="btFile" type="file" accept=".csv,text/csv" aria-label="رفع ملف بيانات OHLC بصيغة CSV"></label></details>
+    <div id="btFileMeta" class="bt-file-meta" role="status">اختر الأداة والتاريخ ثم حمّل جلسة الري بلاي.</div>
     <div id="btStatus" class="bt-status" role="status" aria-live="polite"></div>
+    <div id="btLoadProgress" class="bt-load-progress" hidden><progress max="100" value="0"></progress><span>0%</span></div>
   </section>
 
   <section class="panel bt-settings-panel" aria-label="إعدادات المحاكاة">
-    <label><span data-bt-ar="السوق" data-bt-en="Market">السوق</span><input id="btSymbol" type="text" maxlength="20" value="XAUUSD" autocomplete="off"></label>
+    <label><span data-bt-ar="السوق" data-bt-en="Market">السوق</span><input id="btSymbol" type="text" maxlength="20" value="XAUUSD" autocomplete="off" readonly></label>
     <label><span data-bt-ar="رأس المال الافتراضي" data-bt-en="Starting balance">رأس المال الافتراضي</span><input id="btCapital" type="number" min="0.01" step="0.01" value="10000" inputmode="decimal"></label>
     <label><span data-bt-ar="بداية المحاكاة (UTC)" data-bt-en="Replay start (UTC)">بداية المحاكاة (UTC)</span><input id="btStart" type="date" disabled></label>
     <button type="button" class="secondary" id="btApplyStart" disabled data-bt-ar="تطبيق البداية" data-bt-en="Apply start">تطبيق البداية</button>
@@ -303,13 +312,13 @@
   </section>
 
   <section class="panel bt-replay-panel" aria-label="التحكم بتقدم الشموع">
-    <div class="bt-replay-top"><div><span data-bt-ar="الوقت الظاهر" data-bt-en="Visible time">الوقت الظاهر</span><strong id="btCurrentTime">—</strong></div><div><span data-bt-ar="الإغلاق" data-bt-en="Close">الإغلاق</span><strong id="btCurrentPrice">—</strong></div></div>
+    <div class="bt-replay-top"><div><span data-bt-ar="الوقت الظاهر" data-bt-en="Visible time">الوقت الظاهر</span><strong id="btCurrentTime">—</strong></div><div><span data-bt-ar="السعر الوسطي" data-bt-en="Mid price">السعر الوسطي</span><strong id="btCurrentPrice">—</strong></div><div><span data-bt-ar="السبريد الحالي" data-bt-en="Current spread">السبريد الحالي</span><strong id="btSpread">—</strong></div></div>
     <div class="bt-replay-controls"><button type="button" id="btPlay" disabled>▶ تشغيل</button><button type="button" class="secondary" id="btNext" disabled data-bt-ar="الشمعة التالية ←" data-bt-en="Next candle →">الشمعة التالية ←</button><label><span data-bt-ar="السرعة" data-bt-en="Speed">السرعة</span><select id="btSpeed" disabled><option value="1">1×</option><option value="4">4×</option><option value="10">10×</option></select></label><div class="bt-progress-wrap"><progress id="btProgress" max="100" value="0">0%</progress><span id="btProgressLabel">0%</span></div></div>
-    <div id="btChart" class="bt-chart" aria-live="off"><div class="bt-chart-empty">ارفع ملف CSV لبدء المحاكاة اليدوية.</div></div>
+    <div id="btChart" class="bt-chart" aria-live="off"><div class="bt-chart-empty">حمّل يومًا تاريخيًا للبدء.</div></div>
   </section>
 
   <section class="panel bt-order-panel">
-    <div class="bt-section-heading"><div><h3 data-bt-ar="تسجيل صفقة يدوية" data-bt-en="Record a manual trade">تسجيل صفقة يدوية</h3><p data-bt-ar="الدخول على السعر الذي تحدده. الوقف والهدف يُفحصان عند تقدم الشموع." data-bt-en="Enter at your chosen price. Stops and targets are checked as replay advances.">الدخول على السعر الذي تحدده. الوقف والهدف يُفحصان عند تقدم الشموع.</p></div></div>
+    <div class="bt-section-heading"><div><h3 data-bt-ar="تسجيل صفقة يدوية" data-bt-en="Record a manual trade">تسجيل صفقة يدوية</h3><p data-bt-ar="تُنفّذ أوامر السوق على سعر Ask للشراء وBid للبيع، وتُراقب مستويات الخروج على تسلسل التيك." data-bt-en="Market entries use Ask for longs and Bid for shorts. Exit levels follow the underlying tick sequence.">الدخول على السعر الذي تحدده. الوقف والهدف يُفحصان عند تقدم الشموع.</p></div></div>
     <div class="bt-order-grid">
       <label><span data-bt-ar="الاتجاه" data-bt-en="Side">الاتجاه</span><select id="btSide" disabled><option value="long">شراء / Long</option><option value="short">بيع / Short</option></select></label>
       <label><span data-bt-ar="سعر الدخول" data-bt-en="Entry price">سعر الدخول</span><input id="btEntry" type="number" step="any" inputmode="decimal" disabled></label>
@@ -317,7 +326,7 @@
       <label><span data-bt-ar="وقف الخسارة (اختياري)" data-bt-en="Stop loss (optional)">وقف الخسارة (اختياري)</span><input id="btStop" type="number" step="any" inputmode="decimal" disabled></label>
       <label><span data-bt-ar="الهدف (اختياري)" data-bt-en="Target (optional)">الهدف (اختياري)</span><input id="btTarget" type="number" step="any" inputmode="decimal" disabled></label>
       <label><span data-bt-ar="تكلفة الصفقة كاملة" data-bt-en="Round-trip trade cost">تكلفة الصفقة كاملة</span><input id="btFee" type="number" min="0" step="0.01" value="0" inputmode="decimal" disabled></label>
-      <button type="button" id="btOpen" disabled data-bt-ar="فتح صفقة وهمية" data-bt-en="Open simulated trade">فتح صفقة وهمية</button>
+      <button type="button" id="btOpen" disabled data-bt-ar="شراء / بيع سوق" data-bt-en="Buy / Sell market">شراء / بيع سوق</button>
     </div>
   </section>
 
@@ -331,7 +340,7 @@
 
   <section class="panel bt-open-panel"><div class="bt-section-heading"><h3 data-bt-ar="الصفقات المفتوحة" data-bt-en="Open positions">الصفقات المفتوحة</h3></div><div id="btOpenPositions"><p class="bt-muted">لا توجد صفقات مفتوحة.</p></div></section>
   <section class="panel bt-journal-panel"><div class="bt-section-heading"><div><h3 data-bt-ar="سجل جلسة المحاكاة" data-bt-en="Replay session journal">سجل جلسة المحاكاة</h3><p data-bt-ar="هذا سجل محاكاة منفصل عن سجل صفقات التداول الحقيقي." data-bt-en="This replay journal is separate from your real trade journal.">هذا سجل محاكاة منفصل عن سجل صفقات التداول الحقيقي.</p></div></div><div class="table-wrap"><table><thead><tr><th data-bt-ar="وقت الدخول" data-bt-en="Entry time">وقت الدخول</th><th data-bt-ar="الاتجاه" data-bt-en="Side">الاتجاه</th><th data-bt-ar="الدخول" data-bt-en="Entry">الدخول</th><th data-bt-ar="الخروج" data-bt-en="Exit">الخروج</th><th data-bt-ar="الحجم" data-bt-en="Size">الحجم</th><th data-bt-ar="الصافي" data-bt-en="P/L">الصافي</th><th data-bt-ar="الحالة / السبب" data-bt-en="Status / reason">الحالة / السبب</th></tr></thead><tbody id="btTradeRows"><tr><td colspan="7" class="bt-empty-cell">سجّل أول صفقة أثناء تحريك الشموع لتظهر هنا.</td></tr></tbody></table></div></section>
-  <p class="bt-disclaimer" data-bt-ar="محاكاة تاريخية فقط. النتائج تتأثر بمصدر الأسعار والفجوات والسبريد والتنفيذ، ولا تمثل تنفيذًا حقيقيًا أو ضمانًا للأداء." data-bt-en="Historical simulation only. Results depend on the price source, gaps, spread, and execution assumptions; they are not live execution or a performance guarantee.">محاكاة تاريخية فقط. النتائج تتأثر بمصدر الأسعار والفجوات والسبريد والتنفيذ، ولا تمثل تنفيذًا حقيقيًا أو ضمانًا للأداء.</p>
+  <p class="bt-disclaimer" data-bt-ar="محاكاة تاريخية باستخدام تيكات Bid/Ask. تبقى جودة النتيجة مرتبطة بمصدر الوسيط، والعمولة والانزلاق التي تضبطها. لا يوجد تنفيذ حقيقي." data-bt-en="Historical simulation only. Results depend on the price source, gaps, spread, and execution assumptions; they are not live execution or a performance guarantee.">محاكاة تاريخية فقط. النتائج تتأثر بمصدر الأسعار والفجوات والسبريد والتنفيذ، ولا تمثل تنفيذًا حقيقيًا أو ضمانًا للأداء.</p>
 </section>
 
 <!-- Notes -->
@@ -370,7 +379,8 @@
 <script src="/assets/js/calendar.js?v=20261223-cal3"></script>
 
 <script src="/assets/js/profile.js?v=20261222-3"></script>
-<script src="/assets/js/backtest.js?v=20261224-manual1"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js" crossorigin="anonymous"></script>
+<script src="/assets/js/backtest.js?v=20261224-proreplay1"></script>
 
 
 <!-- MALEK AI — Avatar Assistant -->

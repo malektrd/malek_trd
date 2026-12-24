@@ -103,7 +103,7 @@ const translations={
   dashboard:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", bot:"MALEK AI BOT", notes:"ملاحظاتي", backtest:"الباك تست اليدوي",
+  analytics:"تحليل الأداء", bot:"MALEK AI BOT", notes:"ملاحظاتي", backtest:"استوديو الري بلاي",
   logout:"تسجيل الخروج", profile:"الملف الشخصي", profileShortcut:"حسابي"
  },
  en:{
@@ -118,7 +118,7 @@ const translations={
   analytics:"Performance Analytics",
   bot:"MALEK AI BOT",
   notes:"My Notes",
-  backtest:"Manual Backtest",
+  backtest:"Replay Studio",
   logout:"Logout", profile:"My Profile", profileShortcut:"Profile"
  }
 };
@@ -141,9 +141,9 @@ const publicCopy={
   footer:["من نحن","الخدمات","اتصل بنا","سياسة الخصوصية"],authBack:"← العودة للرئيسية",
   authDesc:"منصة ذكاء وتحليل التداول — إحدى منتجات JAMACO",
   title:"مرحباً بك في MALEK TRD",email:"البريد الإلكتروني",password:"كلمة المرور",signup:"إنشاء حساب جديد",login:"تسجيل الدخول",
-  dashboard:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",backtest:"الباك تست اليدوي",
+  dashboard:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",backtest:"استوديو الري بلاي",
   logout:"تسجيل الخروج",profile:"الملف الشخصي",profileShortcut:"حسابي",
-  pageTitles:{home:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",backtest:"الباك تست اليدوي",profile:"مركز الحساب"}
+  pageTitles:{home:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",backtest:"استوديو الري بلاي",profile:"مركز الحساب"}
  },
  en:{
   nav:["About","Subscriptions","Market Analysis","Courses","Tools","Strategy","Home"],
@@ -162,9 +162,9 @@ const publicCopy={
   footer:["About","Services","Contact","Privacy Policy"],authBack:"← Back to home",
   authDesc:"Trading intelligence and market analysis — a JAMACO product",
   title:"Welcome to MALEK TRD",email:"Email address",password:"Password",signup:"Create account",login:"Log in",
-  dashboard:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",backtest:"Manual Backtest",
+  dashboard:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",backtest:"Replay Studio",
   logout:"Log out",profile:"My profile",profileShortcut:"Profile",
-  pageTitles:{home:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",backtest:"Manual Backtest",profile:"Account center"}
+  pageTitles:{home:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",backtest:"Replay Studio",profile:"Account center"}
  }
 };
 

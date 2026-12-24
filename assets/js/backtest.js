@@ -7,6 +7,12 @@ let manualBt = null;
 let manualBtBound = false;
 let manualBtBusy = false;
 let manualBtTimer = null;
+let btProfessionalChart = null;
+let btProfessionalSeries = null;
+let btProfessionalChartKey = "";
+let btChartResizeObserver = null;
+let btParquetModulePromise = null;
+const btRemoteDayCache = new Map();
 
 function btEnglish(){return document.documentElement.lang==="en"}
 function btText(ar,en){return btEnglish()?en:ar}
@@ -145,7 +151,7 @@ function btCurrency(value){
 }
 function btSave(){
   if(!manualBt?.userId)return Promise.resolve();
-  const record={userId:manualBt.userId,fileName:manualBt.fileName,symbol:manualBt.symbol,capital:manualBt.capital,cursor:manualBt.cursor,startIndex:manualBt.startIndex,trades:manualBt.trades,updatedAt:Date.now()};
+  const record={userId:manualBt.userId,fileName:manualBt.fileName,symbol:manualBt.symbol,capital:manualBt.capital,cursor:manualBt.cursor,startIndex:manualBt.startIndex,sourceType:manualBt.sourceType||"csv",marketDate:manualBt.marketDate||"",timeframe:manualBt.timeframe||1,trades:manualBt.trades,updatedAt:Date.now()};
   return btStorePut("sessions",record).catch(error=>btStatus(btText("تعذر حفظ الجلسة على هذا المتصفح: ","Could not save this session in this browser: ")+(error.message||"") ,"error"));
 }
 function btSaveSource(file){
@@ -170,6 +176,10 @@ function btBind(){
   manualBtBound=true;
   document.addEventListener("app-language-change",btSetLanguage);
   document.getElementById("btFile").addEventListener("change",btHandleFile);
+  document.getElementById("btLoadMarketData").addEventListener("click",btLoadMarketData);
+  document.getElementById("btMarket").addEventListener("change",()=>{document.getElementById("btSymbol").value=document.getElementById("btMarket").value==="USTECH"?"USTECH":"XAUUSD";btUpdateMarketDateRange()});
+  document.getElementById("btTimeframe").addEventListener("change",btChangeTimeframe);
+  document.getElementById("btSide").addEventListener("change",btSyncEntryQuote);
   document.getElementById("btNext").addEventListener("click",()=>btAdvance());
   document.getElementById("btPlay").addEventListener("click",btTogglePlayback);
   document.getElementById("btSpeed").addEventListener("change",()=>{if(manualBtTimer){clearInterval(manualBtTimer);manualBtTimer=null;btStartPlayback()}});
@@ -192,24 +202,158 @@ async function btLoadBundledSample(){
 async function initializeManualBacktest(){
   btBind();
   if(manualBt?.loaded){btRender();return}
-  btStatus(btText("جارٍ تجهيز مساحة المحاكاة...","Preparing your replay workspace..."));
+  btStatus(btText("جارٍ تجهيز مساحة الري بلاي...","Preparing your replay workspace..."));
   try{
     const {data,error}=await db.auth.getSession();
     const userId=data?.session?.user?.id;
-    if(error||!userId)throw new Error(btText("يلزم تسجيل الدخول لاستخدام المحاكي.","Sign in to use the replay workspace."));
+    if(error||!userId)throw new Error(btText("يلزم تسجيل الدخول لاستخدام محاكي الري بلاي.","Sign in to use the replay workspace."));
     const saved=await btStoreGet("sessions",userId);
-    let source=await btStoreGet("sources",userId);
-    const bundled=!source?.file;
-    if(bundled){const file=await btLoadBundledSample();source={file,fileName:file.name};await btSaveSource(file)}
-    const parsed=btParseCsv(await source.file.text());
-    const firstIndex=Math.min(80,parsed.bars.length-1);
-    manualBt={userId,loaded:true,bars:parsed.bars,fileName:source.fileName||"XAUUSD_1m_sample.csv",symbol:saved?.symbol||"XAUUSD",capital:Number(saved?.capital)||10000,cursor:Math.min(Math.max(0,Number(saved?.cursor)||firstIndex),parsed.bars.length-1),startIndex:Math.min(Math.max(0,Number(saved?.startIndex)||firstIndex),parsed.bars.length-1),trades:Array.isArray(saved?.trades)?saved.trades:[]};
-    const start=document.getElementById("btStart");
-    start.min=new Date(parsed.bars[0].time).toISOString().slice(0,10);start.max=new Date(parsed.bars.at(-1).time).toISOString().slice(0,10);
-    if(!saved?.startIndex)start.value=new Date(parsed.bars[firstIndex].time).toISOString().slice(0,10);
-    btStatus(bundled?btText("عينة XAUUSD المدمجة جاهزة. يمكنك بدء المحاكاة فورًا.","Bundled XAUUSD sample is ready. You can start replaying now."):btText("استُعيدت جلسة المحاكاة من هذا المتصفح.","Restored your replay session from this browser."),"success");
+    const source=await btStoreGet("sources",userId);
+    manualBt={userId,loaded:true,bars:[],ticks:[],fileName:"",symbol:saved?.symbol||"XAUUSD",capital:Number(saved?.capital)||10000,cursor:0,startIndex:0,trades:Array.isArray(saved?.trades)?saved.trades:[],sourceType:saved?.sourceType||"ticks",marketDate:saved?.marketDate||"",timeframe:Number(saved?.timeframe)||1};
+    if(source?.file){
+      const parsed=btParseCsv(await source.file.text());
+      manualBt.bars=parsed.bars;manualBt.fileName=source.fileName||"";
+      manualBt.cursor=Math.min(Math.max(0,Number(saved?.cursor)||0),manualBt.bars.length-1);
+      manualBt.startIndex=Math.min(Math.max(0,Number(saved?.startIndex)||0),manualBt.bars.length-1);
+      manualBt.sourceType="csv";
+    }
+    document.getElementById("btMarket").value=manualBt.symbol==="USTECH"?"USTECH":"XAUUSD";
+    document.getElementById("btMarketDate").value=manualBt.marketDate||"2025-06-02";btUpdateMarketDateRange();
+    document.getElementById("btTimeframe").value=String(manualBt.timeframe||1);
+    document.getElementById("btSymbol").value=manualBt.symbol;
+    btStatus(source?.file?btText("استُعيد ملف CSV من هذا المتصفح.","Restored your CSV from this browser."):btText("اختر السوق والتاريخ ثم حمّل بيانات اليوم لبدء الري بلاي.","Choose a market and date, then load that day to begin replay."),source?.file?"success":"info");
     btRender();
-  }catch(error){btStatus(error?.message||btText("تعذّر تهيئة المحاكي.","Could not initialize the replay workspace."),"error");btSetDisabled(true)}
+    if(!source?.file&&saved?.sourceType==="ticks"&&saved?.marketDate)await btLoadMarketData();
+  }catch(error){btStatus(error?.message||btText("تعذّر تهيئة الري بلاي.","Could not initialize replay."),"error");btSetDisabled(true)}
+}
+function btUpdateMarketDateRange(){
+  const market=document.getElementById("btMarket")?.value||"XAUUSD",date=document.getElementById("btMarketDate");
+  if(!date)return;
+  date.min=market==="USTECH"?"2021-05-25":"2021-05-24";
+  date.max="2026-05-24";
+  if(date.value&&((date.min&&date.value<date.min)||(date.max&&date.value>date.max)))date.value="2025-06-02";
+}
+function btCurrentQuote(){
+  if(!manualBt?.ticks?.length||!manualBt?.bars?.length)return null;
+  const bar=manualBt.bars[manualBt.cursor],index=Number(bar?.tickEnd);
+  const tick=manualBt.ticks[index];
+  return tick?{...tick,mid:(tick.bid+tick.ask)/2}:null;
+}
+function btSetLoadProgress(value,label){
+  const host=document.getElementById("btLoadProgress"),bar=host?.querySelector("progress"),text=host?.querySelector("span");
+  if(!host||!bar||!text)return;
+  host.hidden=false;bar.value=Math.max(0,Math.min(100,value));text.textContent=label||Math.round(bar.value)+"%";
+}
+function btBuildTickBars(ticks,minutes){
+  const duration=Number(minutes)*60000,bars=[];
+  ticks.forEach((tick,index)=>{
+    const time=Math.floor(tick.time/duration)*duration,mid=(tick.bid+tick.ask)/2;
+    let bar=bars.at(-1);
+    if(!bar||bar.time!==time){bar={time,open:mid,high:mid,low:mid,close:mid,tickStart:index,tickEnd:index};bars.push(bar)}
+    else{bar.high=Math.max(bar.high,mid);bar.low=Math.min(bar.low,mid);bar.close=mid;bar.tickEnd=index}
+  });
+  return bars;
+}
+async function btGetParquetModule(){
+  if(!btParquetModulePromise)btParquetModulePromise=import("https://cdn.jsdelivr.net/npm/hyparquet@1.35.3/src/hyparquet.min.js");
+  return btParquetModulePromise;
+}
+async function btLoadMarketData(){
+  if(!manualBt?.userId)return;
+  const market=document.getElementById("btMarket").value;
+  const date=document.getElementById("btMarketDate").value;
+  const timeframe=Number(document.getElementById("btTimeframe").value)||1;
+  if(!date){btStatus(btText("اختر تاريخًا صالحًا.","Choose a valid date."),"error");return}
+  const restoring=manualBt.sourceType==="ticks"&&manualBt.marketDate===date&&manualBt.symbol===market;const priorTrades=restoring?(manualBt.trades||[]):[];const priorCursor=restoring?Number(manualBt.cursor)||0:0;if(manualBt.trades?.length&&!restoring&&!confirm(btText("تحميل جلسة أخرى سيمسح سجل الصفقات الحالي. متابعة؟","Loading another replay day will clear the current trade journal. Continue?")))return;
+  const cacheKey=market+"|"+date;
+  const button=document.getElementById("btLoadMarketData");
+  button.disabled=true;btSetLoadProgress(2,btText("الاتصال بمصدر البيانات...","Connecting to data source..."));
+  manualBtBusy=true;
+  try{
+    let ticks=btRemoteDayCache.get(cacheKey);
+    if(!ticks){
+      const repo=market==="USTECH"?"CarlosSilva1/ustech-ticks":"CarlosSilva1/xauusd-ticks";
+      const [year,month]=date.split("-");
+      const api="https://huggingface.co/api/datasets/"+repo+"/tree/main?recursive=true&expand=false&limit=1000";
+      const listing=await fetch(api,{headers:{Accept:"application/json"},cache:"force-cache"});
+      if(!listing.ok)throw new Error("HF_LIST_"+listing.status);
+      const entries=await listing.json();
+      const folder="year="+year+"/month="+month;
+      const files=entries.filter(item=>item.type==="file"&&item.path?.startsWith(folder+"/")&&item.path.endsWith(".parquet")).sort((a,b)=>a.path.localeCompare(b.path));
+      if(!files.length)throw new Error("NO_PARQUET_PARTS");
+      const parquet=await btGetParquetModule();
+      const wantedDay=Date.parse(date+"T00:00:00Z"),nextDay=wantedDay+86400000,rows=[];
+      for(let fileIndex=0;fileIndex<files.length;fileIndex++){
+        const item=files[fileIndex],path=item.path.split("/").map(encodeURIComponent).join("/");
+        const url="https://huggingface.co/datasets/"+repo+"/resolve/main/"+path;
+        const remote=await parquet.asyncBufferFromUrl({url,byteLength:Number(item.size)||undefined});
+        const part=await parquet.parquetReadObjects({file:remote,columns:["timestamp","bid_price","ask_price"]});
+        for(const row of part){
+          let stamp=row.timestamp instanceof Date?row.timestamp.getTime():Number(row.timestamp);
+          if(!Number.isFinite(stamp))continue;
+          if(stamp>=wantedDay&&stamp<nextDay){
+            const bid=Number(row.bid_price),ask=Number(row.ask_price);
+            if(Number.isFinite(bid)&&Number.isFinite(ask)&&bid>0&&ask>=bid)rows.push({time:stamp,bid,ask});
+          }
+        }
+        btSetLoadProgress(10+70*((fileIndex+1)/files.length),btText("قراءة جزء "+(fileIndex+1)+" من "+files.length,"Reading part "+(fileIndex+1)+" of "+files.length));
+      }
+      rows.sort((a,b)=>a.time-b.time);
+      if(rows.length<2)throw new Error("NO_TICKS_FOR_DATE");
+      ticks=rows;btRemoteDayCache.set(cacheKey,ticks);
+    }
+    const bars=btBuildTickBars(ticks,timeframe);
+    if(bars.length<2)throw new Error("TOO_FEW_BARS");
+    manualBt={...manualBt,bars,ticks,fileName:market+" · "+date+" · "+ticks.length.toLocaleString()+" ticks",symbol:market==="USTECH"?"USTECH":"XAUUSD",timeframe,marketDate:date,sourceType:"ticks",cursor:Math.min(priorCursor,bars.length-1),startIndex:0,trades:priorTrades};
+    document.getElementById("btSymbol").value=manualBt.symbol;
+    const start=document.getElementById("btStart");
+    start.min=date;start.max=date;start.value=date;
+    document.getElementById("btEntry").value=btCurrency((ticks[0].bid+ticks[0].ask)/2);
+    btSetLoadProgress(100,btEnglish()?ticks.length.toLocaleString()+" bid/ask ticks ready":"تم تجهيز "+ticks.length.toLocaleString("ar-SA-u-nu-latn")+" تيك Bid/Ask");
+    await btSave();btRender();
+    btStatus(btText("تم تحميل جلسة اليوم. التنفيذ يتحقق من تسلسل أسعار Bid/Ask المخفي حتى وقت الري بلاي.","Replay day loaded. Order fills follow the hidden bid/ask tick sequence up to replay time."),"success");
+  }catch(error){
+    const messages={HF_LIST_401:btText("تعذر الوصول إلى فهرس البيانات.","Could not access the data index."),NO_PARQUET_PARTS:btText("لا توجد ملفات لهذا الشهر في المصدر.","No data files were listed for this month."),NO_TICKS_FOR_DATE:btText("لا توجد تيكات متاحة في التاريخ المختار.","No ticks are available for that date."),TOO_FEW_BARS:btText("البيانات لا تكوّن شموعًا كافية.","Not enough data to build candles.")};
+    btStatus(messages[error?.message]||btText("تعذر تحميل بيانات التيك. تحقق من الاتصال ثم أعد المحاولة.","Could not load tick data. Check your connection and try again."),"error");
+    document.getElementById("btLoadProgress").hidden=true;
+  }finally{manualBtBusy=false;button.disabled=false}
+}
+function btChangeTimeframe(){
+  if(!manualBt?.ticks?.length)return;
+  if(manualBt.trades?.length&&!confirm(btText("تغيير الإطار يعيد الجلسة إلى بدايتها ويمسح صفقاتها. متابعة؟","Changing timeframe restarts the replay and clears its trades. Continue?"))){document.getElementById("btTimeframe").value=String(manualBt.timeframe||1);return}
+  manualBt.timeframe=Number(document.getElementById("btTimeframe").value)||1;
+  manualBt.bars=btBuildTickBars(manualBt.ticks,manualBt.timeframe);manualBt.cursor=0;manualBt.startIndex=0;manualBt.trades=[];
+  btSave();btRender();
+}
+function btCheckTick(tick){
+  manualBt.trades.filter(trade=>trade.status==="open").forEach(trade=>{
+    const isLong=trade.side==="long",exitPrice=isLong?tick.bid:tick.ask;
+    const stop=trade.stop===null?false:(isLong?exitPrice<=trade.stop:exitPrice>=trade.stop);
+    const target=trade.target===null?false:(isLong?exitPrice>=trade.target:exitPrice<=trade.target);
+    if(!stop&&!target)return;
+    const reason=stop?btText("وقف الخسارة حسب تيك السعر","Stop loss on bid/ask tick"):btText("الهدف حسب تيك السعر","Target on bid/ask tick");
+    btTradeResult(trade,tick,reason,exitPrice);
+  });
+}
+function btSyncEntryQuote(){
+  const quote=btCurrentQuote();if(!quote)return;
+  const side=document.getElementById("btSide").value;
+  document.getElementById("btEntry").value=(side==="long"?quote.ask:quote.bid).toFixed(2);
+}
+function btRenderProfessionalChart(){
+  const container=document.getElementById("btChart");
+  if(!manualBt?.bars?.length){if(btProfessionalChart){btProfessionalChart.remove();btProfessionalChart=null;btProfessionalSeries=null;btProfessionalChartKey=""}container.replaceChildren(btBuildChart());return}
+  if(!window.LightweightCharts){container.replaceChildren(btBuildChart());return}
+  if(!btProfessionalChart||!container.querySelector("canvas")){
+    container.replaceChildren();
+    btProfessionalChart=LightweightCharts.createChart(container,{autoSize:true,layout:{background:{color:"#0b1220"},textColor:"#a9b5c8",fontFamily:"Inter,Arial,sans-serif"},grid:{vertLines:{color:"rgba(148,163,184,.08)"},horzLines:{color:"rgba(148,163,184,.08)"}},rightPriceScale:{borderColor:"rgba(148,163,184,.18)"},timeScale:{borderColor:"rgba(148,163,184,.18)",timeVisible:true,secondsVisible:false},crosshair:{mode:LightweightCharts.CrosshairMode.Normal}});
+    btProfessionalSeries=btProfessionalChart.addCandlestickSeries({upColor:"#16c79a",downColor:"#ff647c",borderUpColor:"#16c79a",borderDownColor:"#ff647c",wickUpColor:"#16c79a",wickDownColor:"#ff647c"});btProfessionalChartKey="";
+    if("ResizeObserver"in window){btChartResizeObserver=new ResizeObserver(()=>btProfessionalChart?.applyOptions({width:container.clientWidth,height:Math.max(380,container.clientHeight)}));btChartResizeObserver.observe(container)}
+  }
+  const visible=manualBt.bars.slice(Math.max(0,manualBt.cursor-299),manualBt.cursor+1).map(bar=>({time:Math.floor(bar.time/1000),open:bar.open,high:bar.high,low:bar.low,close:bar.close}));
+  btProfessionalSeries.setData(visible);
+  const chartKey=(manualBt.symbol||"")+"|"+(manualBt.marketDate||"")+"|"+(manualBt.timeframe||1);if(btProfessionalChartKey!==chartKey){btProfessionalChart.timeScale().fitContent();btProfessionalChartKey=chartKey}
+  btProfessionalSeries.setMarkers((manualBt.trades||[]).filter(t=>t.entryTime&&t.entryIndex<=manualBt.cursor).map(t=>({time:Math.floor(t.entryTime/1000),position:t.side==="long"?"belowBar":"aboveBar",color:t.side==="long"?"#16c79a":"#ff647c",shape:t.side==="long"?"arrowUp":"arrowDown",text:t.status==="open"?btText("دخول","Entry"):btText("منتهي","Closed")})));
 }
 async function btHandleFile(event){
   const file=event.target.files?.[0];
@@ -221,7 +365,7 @@ async function btHandleFile(event){
   try{
     const parsed=btParseCsv(await file.text());
     const day=new Date(parsed.bars[Math.min(80,parsed.bars.length-1)].time).toISOString().slice(0,10);
-    manualBt.bars=parsed.bars;manualBt.fileName=file.name;manualBt.symbol=document.getElementById("btSymbol").value.trim()||"XAUUSD";manualBt.cursor=Math.min(80,parsed.bars.length-1);manualBt.startIndex=manualBt.cursor;manualBt.capital=Number(document.getElementById("btCapital").value)||10000;manualBt.trades=[];
+    manualBt.bars=parsed.bars;manualBt.ticks=[];manualBt.sourceType="csv";manualBt.fileName=file.name;manualBt.symbol=document.getElementById("btSymbol").value.trim()||"XAUUSD";manualBt.cursor=Math.min(80,parsed.bars.length-1);manualBt.startIndex=manualBt.cursor;manualBt.capital=Number(document.getElementById("btCapital").value)||10000;manualBt.trades=[];
     const start=document.getElementById("btStart");start.min=new Date(parsed.bars[0].time).toISOString().slice(0,10);start.max=new Date(parsed.bars.at(-1).time).toISOString().slice(0,10);start.value=day;
     await btSaveSource(file);await btSave();
     btStatus(btEnglish()?parsed.bars.length.toLocaleString("en-US")+" candles validated. Bad rows: "+parsed.invalid+"; duplicate times: "+parsed.duplicates+".":"تم التحقق من "+parsed.bars.length.toLocaleString("ar-SA-u-nu-latn")+" شمعة. صفوف غير صالحة: "+parsed.invalid+"؛ طوابع مكررة: "+parsed.duplicates+".","success");
@@ -264,9 +408,14 @@ function btCheckStops(bar){
 }
 function btAdvance(){
   if(!manualBt?.bars?.length||manualBtBusy)return;
-  if(manualBt.cursor>=manualBt.bars.length-1){btStopPlayback();btStatus(btText("وصلت إلى نهاية البيانات.","You reached the end of the data."));return}
-  manualBt.cursor++;
-  btCheckStops(manualBt.bars[manualBt.cursor]);
+  if(manualBt.cursor>=manualBt.bars.length-1){btStopPlayback();btStatus(btText("وصلت إلى نهاية بيانات الجلسة.","You reached the end of this replay day."));return}
+  const nextIndex=manualBt.cursor+1,nextBar=manualBt.bars[nextIndex];
+  if(manualBt.ticks?.length){
+    const previous=manualBt.bars[manualBt.cursor];
+    const first=Math.max(0,Number(previous.tickEnd)+1),last=Number(nextBar.tickEnd);
+    for(let i=first;i<=last;i++){const tick=manualBt.ticks[i];if(tick)btCheckTick(tick)}
+  }else btCheckStops(nextBar);
+  manualBt.cursor=nextIndex;
   btSave();btRender();
 }
 function btTogglePlayback(){
@@ -300,7 +449,7 @@ function btOpenTrade(){
   if((stop!==null&&!Number.isFinite(stop))||(target!==null&&!Number.isFinite(target))){btStatus(btText("تحقق من الوقف والهدف.","Check the stop and target."),"error");return}
   if(side==="long"&&((stop!==null&&stop>=entry)||(target!==null&&target<=entry))){btStatus(btText("للشراء يجب أن يكون الوقف دون الدخول والهدف فوقه.","For a long, the stop must be below entry and the target above it."),"error");return}
   if(side==="short"&&((stop!==null&&stop<=entry)||(target!==null&&target>=entry))){btStatus(btText("للبيع يجب أن يكون الوقف فوق الدخول والهدف دونه.","For a short, the stop must be above entry and the target below it."),"error");return}
-  manualBt.trades.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),side,entry,quantity,stop,target,fee,entryTime:bar.time,entryIndex:manualBt.cursor,status:"open"});
+  const quote=btCurrentQuote();const fill=quote?(side==="long"?quote.ask:quote.bid):entry;manualBt.trades.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),side,entry:fill,quantity,stop,target,fee,entryTime:quote?.time||bar.time,entryIndex:manualBt.cursor,status:"open"});
   document.getElementById("btStop").value="";document.getElementById("btTarget").value="";
   btSave();btRender();btStatus(btText("تم تسجيل صفقة محاكاة.","Replay trade recorded."),"success");
 }
@@ -308,7 +457,7 @@ function btCloseTrade(id){
   const trade=manualBt?.trades?.find(item=>item.id===id&&item.status==="open");
   const bar=btGetCurrentBar();
   if(!trade||!bar)return;
-  btTradeResult(trade,bar,btText("إغلاق يدوي","Manual close"),bar.close);
+  const quote=btCurrentQuote();const fill=quote?(trade.side==="long"?quote.bid:quote.ask):bar.close;btTradeResult(trade,quote||bar,btText("إغلاق يدوي","Manual close"),fill);
   btSave();btRender();btStatus(btText("تم إغلاق الصفقة على إغلاق الشمعة الظاهرة.","Trade closed at the visible candle's close."),"success");
 }
 function btRender(){
@@ -317,8 +466,8 @@ function btRender(){
   const loaded=Boolean(manualBt?.bars?.length);
   btSetDisabled(!loaded);
   if(!loaded){
-    document.getElementById("btFileMeta").textContent=manualBt?.fileName||btText("ارفع CSV لبيانات OHLC. يبقى الملف محليًا في هذا المتصفح ولا يُرفع إلى خادم الموقع.","Upload an OHLC CSV. The file stays in this browser and is not uploaded to the site server.");
-    document.getElementById("btChart").innerHTML='<div class="bt-chart-empty">'+btText("ارفع ملف CSV لبدء المحاكاة اليدوية.","Upload a CSV file to begin manual replay.")+"</div>";
+    document.getElementById("btFileMeta").textContent=manualBt?.fileName||btText("اختر الأداة والتاريخ ثم حمّل بيانات جلسة الري بلاي.","Choose an instrument and date, then load replay data.");
+    document.getElementById("btChart").innerHTML='<div class="bt-chart-empty">'+btText("اختر التاريخ وحمّل بيانات التيك لبدء الري بلاي.","Choose a date and load tick data to begin replay.")+"</div>";
     document.getElementById("btTradeRows").replaceChildren();
     document.getElementById("btOpenPositions").replaceChildren();
     document.getElementById("btTradeCount").textContent="0";document.getElementById("btWinRate").textContent="—";document.getElementById("btNet").textContent="—";document.getElementById("btDrawdown").textContent="—";
@@ -329,14 +478,14 @@ function btRender(){
   document.getElementById("btCapital").value=manualBt.capital;
   document.getElementById("btFileMeta").textContent=manualBt.fileName+" · "+manualBt.bars.length.toLocaleString()+" "+btText("شمعة","candles")+" · "+btDateLabel(manualBt.bars[0].time)+" — "+btDateLabel(manualBt.bars.at(-1).time);
   document.getElementById("btCurrentTime").textContent=btDateLabel(bar.time);
-  document.getElementById("btCurrentPrice").textContent=btCurrency(bar.close);
-  document.getElementById("btEntry").value=Number(bar.close).toFixed(2);
+  document.getElementById("btCurrentPrice").textContent=btCurrency(btCurrentQuote()?.mid??bar.close);const quote=btCurrentQuote();document.getElementById("btSpread").textContent=quote?btCurrency(quote.ask-quote.bid):"—";
+  document.getElementById("btEntry").value=(()=>{const q=btCurrentQuote();return(q?(document.getElementById("btSide").value==="long"?q.ask:q.bid):bar.close).toFixed(2)})();
   const progress=manualBt.bars.length>1?Math.round((manualBt.cursor/(manualBt.bars.length-1))*100):0;
   const progressBar=document.getElementById("btProgress");
   progressBar.value=progress;progressBar.textContent=progress+"%";
   document.getElementById("btProgressLabel").textContent=btEnglish()?progress+"% · "+(manualBt.cursor+1).toLocaleString()+" / "+manualBt.bars.length.toLocaleString():progress+"% · "+(manualBt.cursor+1).toLocaleString("ar-SA-u-nu-latn")+" / "+manualBt.bars.length.toLocaleString("ar-SA-u-nu-latn");
   document.getElementById("btPlay").textContent=manualBtTimer?btText("⏸ إيقاف","⏸ Pause"):btText("▶ تشغيل","▶ Play");
-  document.getElementById("btChart").replaceChildren(btBuildChart());
+  btRenderProfessionalChart();
   btRenderOpenPositions();btRenderSummary();btRenderTrades();
 }
 function btBuildChart(){
@@ -375,11 +524,11 @@ function btRenderOpenPositions(){
   const host=document.getElementById("btOpenPositions");host.replaceChildren();
   const open=manualBt.trades.filter(trade=>trade.status==="open");
   if(!open.length){const empty=document.createElement("p");empty.className="bt-muted";empty.textContent=btText("لا توجد صفقات مفتوحة.","No open positions.");host.appendChild(empty);return}
-  const current=btGetCurrentBar();
+  const current=btGetCurrentBar(),quote=btCurrentQuote();
   open.forEach(trade=>{
     const row=document.createElement("article");row.className="bt-position";
     const details=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small"),button=document.createElement("button");
-    const unrealized=(current.close-trade.entry)*(trade.side==="long"?1:-1)*trade.quantity-trade.fee;
+    const mark=quote?(trade.side==="long"?quote.bid:quote.ask):current.close;const unrealized=(mark-trade.entry)*(trade.side==="long"?1:-1)*trade.quantity-trade.fee;
     title.textContent=(trade.side==="long"?btText("شراء","Long"):btText("بيع","Short"))+" · "+btCurrency(trade.quantity)+" "+btText("وحدة","units");
     meta.textContent=btText("دخول ","Entry ")+btCurrency(trade.entry)+(trade.stop!==null?" · "+btText("وقف ","Stop ")+btCurrency(trade.stop):"")+(trade.target!==null?" · "+btText("هدف ","Target ")+btCurrency(trade.target):"")+" · "+btText("عائم ","Open P/L ")+btCurrency(unrealized);
     button.type="button";button.className="secondary";button.textContent=btText("إغلاق يدوي","Close manually");button.addEventListener("click",()=>btCloseTrade(trade.id));
