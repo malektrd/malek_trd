@@ -183,6 +183,8 @@ async function openTradeForm(existingTrade=null){
     return;
   }
 
+  accountTransactionsLoaded=false;
+  accountTransactions=[];
   const {data:movementRows,error:movementError}=await db
     .from("account_transactions")
     .select("id,account_id,transaction_type,amount,transaction_date,notes,created_at")
