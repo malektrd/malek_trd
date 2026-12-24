@@ -394,8 +394,10 @@ async function calculateAnalytics(){
     selector.disabled=!accounts.length;
     selector.onchange=()=>renderSelectedAnalytics();
   }
+  accountTransactionsLoaded=false;
+  accountTransactions=[];
   const auth=await db.auth.getUser();
-  if(auth.data.user){
+  if(!auth.error&&auth.data.user){
     const result=await db.from("account_transactions").select("id,account_id,transaction_type,amount,transaction_date,created_at").eq("user_id",auth.data.user.id);
     accountTransactionsLoaded=!result.error;
     accountTransactions=accountTransactionsLoaded?(result.data||[]):[];
