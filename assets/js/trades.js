@@ -423,7 +423,7 @@ async function openTradeForm(existingTrade=null){
     const reopening=existingTrade &&
       (String(existingTrade.status||"").toLowerCase()==="closed" || (existingTrade.closed_at && existingTrade.exit_price!=null)) &&
       form.elements.status.value==="open";
-    if(reopening && !confirm("إعادة فتح الصفقة ستمسح سعر الخروج والربح أو الخسارة المسجلين. هل تريد المتابعة؟")){
+    if(reopening && !confirm(document.documentElement.lang==="en"?"Reopening this trade will clear its recorded exit price and realized P/L. Continue?":"إعادة فتح الصفقة ستمسح سعر الخروج والربح أو الخسارة المسجلين. هل تريد المتابعة؟")){
       form.elements.status.value="closed";
     }
     syncTradeStatusFields();
