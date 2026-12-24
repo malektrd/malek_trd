@@ -289,7 +289,7 @@
   </div>
 
   <section class="panel bt-source-panel bt-market-source" aria-labelledby="btSourceTitle">
-    <div class="bt-market-heading"><div><h3 id="btSourceTitle" data-bt-ar="مصادر السوق" data-bt-en="Market data">مصادر السوق</h3><p data-bt-ar="بيانات تيك تاريخية Bid/Ask. تُحمّل فترة اليوم المختار عند الطلب، ثم تُحوّل داخل المتصفح إلى شموع الري بلاي." data-bt-en="Historical bid/ask tick data. Only the selected date is loaded, then aggregated in your browser for replay.">بيانات تيك تاريخية Bid/Ask. تُحمّل فترة اليوم المختار عند الطلب، ثم تُحوّل داخل المتصفح إلى شموع الري بلاي.</p></div><span class="bt-data-badge"><i></i> CC BY 4.0</span></div>
+    <div class="bt-market-heading"><div><h3 id="btSourceTitle" data-bt-ar="مصادر السوق" data-bt-en="Market data">مصادر السوق</h3><p data-bt-ar="بيانات تيك تاريخية Bid/Ask. يُقرأ ملف الشهر الذي يقع فيه التاريخ المختار، ثم تُصفّى تيكات اليوم داخل المتصفح وتُحوّل إلى شموع الري بلاي." data-bt-en="Historical bid/ask ticks. The selected month files are read, then the chosen day is filtered and aggregated in your browser for replay.">بيانات تيك تاريخية Bid/Ask. تُحمّل فترة اليوم المختار عند الطلب، ثم تُحوّل داخل المتصفح إلى شموع الري بلاي.</p></div><span class="bt-data-badge"><i></i> CC BY 4.0</span></div>
     <div class="bt-market-picker">
       <label><span data-bt-ar="الأداة" data-bt-en="Instrument">الأداة</span><select id="btMarket"><option value="XAUUSD">XAUUSD · Gold</option><option value="USTECH">USTECH CFD · Nasdaq 100</option></select></label>
       <label><span data-bt-ar="التاريخ (UTC)" data-bt-en="Date (UTC)">التاريخ (UTC)</span><input id="btMarketDate" type="date" value="2025-06-02" min="2021-05-24" max="2026-05-24"></label>
@@ -304,7 +304,7 @@
   </section>
 
   <section class="panel bt-settings-panel" aria-label="إعدادات المحاكاة">
-    <label><span data-bt-ar="السوق" data-bt-en="Market">السوق</span><input id="btSymbol" type="text" maxlength="20" value="XAUUSD" autocomplete="off"></label>
+    <label><span data-bt-ar="السوق" data-bt-en="Market">السوق</span><input id="btSymbol" type="text" maxlength="20" value="XAUUSD" autocomplete="off" readonly></label>
     <label><span data-bt-ar="رأس المال الافتراضي" data-bt-en="Starting balance">رأس المال الافتراضي</span><input id="btCapital" type="number" min="0.01" step="0.01" value="10000" inputmode="decimal"></label>
     <label><span data-bt-ar="بداية المحاكاة (UTC)" data-bt-en="Replay start (UTC)">بداية المحاكاة (UTC)</span><input id="btStart" type="date" disabled></label>
     <button type="button" class="secondary" id="btApplyStart" disabled data-bt-ar="تطبيق البداية" data-bt-en="Apply start">تطبيق البداية</button>
