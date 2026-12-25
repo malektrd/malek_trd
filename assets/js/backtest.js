@@ -279,7 +279,7 @@ async function btLoadMarketData(){
       // List only the selected month folder. A recursive listing from the repository
       // root is capped at 1,000 entries and can omit older months entirely.
       const folder="year="+year+"/month="+month;
-      const api="https://huggingface.co/api/datasets/"+repo+"/tree/main/"+folder+"?recursive=true&expand=false&limit=5000";
+      const api="https://huggingface.co/api/datasets/"+repo+"/tree/main/"+folder+"?recursive=true&expand=false&limit=1000";
       const listing=await fetch(api,{headers:{Accept:"application/json"},cache:"no-cache"});
       if(!listing.ok)throw new Error("HF_LIST_"+listing.status);
       const entries=await listing.json();
