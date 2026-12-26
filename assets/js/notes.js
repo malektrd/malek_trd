@@ -17,7 +17,7 @@ function renderNotes(){
   const date=document.createElement("time");date.className="note-date";date.textContent=new Date(note.created_at).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"});
   const remove=document.createElement("button");remove.type="button";remove.className="note-delete";remove.textContent="حذف";remove.addEventListener("click",()=>deleteNote(note));top.append(date,remove);
   const content=document.createElement("div");content.className="note-content";content.textContent=note.content;card.append(top,content);
-  if(note.file_path){const link=document.createElement("a");link.className="note-file-link";link.href="#";link.textContent="📎 "+(note.file_name||"ملف مرفق");link.addEventListener("click",async e=>{e.preventDefault();const {data,error}=await db.storage.from("trading-notes").createSignedUrl(note.file_path,60);if(error){alert("تعذر فتح الملف: "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");});card.appendChild(link);}
+  if(note.file_path){const link=document.createElement("a");link.className="note-file-link";link.href="#";link.textContent=(note.file_name||"ملف مرفق");link.addEventListener("click",async e=>{e.preventDefault();const {data,error}=await db.storage.from("trading-notes").createSignedUrl(note.file_path,60);if(error){alert("تعذر فتح الملف: "+error.message);return;}window.open(data.signedUrl,"_blank","noopener");});card.appendChild(link);}
   list.appendChild(card);
  });
 }
