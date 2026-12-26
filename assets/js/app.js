@@ -156,7 +156,7 @@ const publicCopy={
   markets:["DXY · Dollar Index","NASDAQ · Nasdaq","XAUUSD · Gold","XAGUSD · Silver"],
   features:[["Professional Courses","From beginner to advanced"],["Daily Market Analysis","Gold and Nasdaq"],["MALEK TRD Strategy","ICT + MSS + Liquidity"],["Smart AI Tools","Support better decisions"]],
   aboutEyebrow:"JAMACO • TRADING SOLUTIONS",aboutTitle:"What is MALEK TRD?",
-  aboutBody:"A JAMACO product: an integrated platform built to help you analyze markets, make informed trading decisions, and improve your performance through a clear, practical process.",
+  aboutBody:"An integrated trading platform built to help you analyze markets, make informed trading decisions, and improve your performance through a clear, practical process.",
   checks:["Professional market analysis","Tools and supporting signals","Continuous skill development"],
   servicesTitle:"Platform Services & Products",
   services:[["Subscriptions","Flexible plans for market analysis and live opportunities."],["Trading Tools","Professional indicators and add-ons for TradingView."],["Training Courses","A structured program to develop your trading skills."],["MALEK TRD Strategy","Learn the strategy and its risk-management rules."]],
@@ -175,7 +175,7 @@ function applyPublicLanguage(language){
  const t=publicCopy[language]||publicCopy.ar;
  const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value};
  document.querySelectorAll("#publicHeader .site-nav a").forEach((el,i)=>{if(t.nav[i])el.textContent=t.nav[i]});
- set("#publicHeader .brand small",language==="en"?"TRADING GROUP":"جماكو");
+ set("#publicHeader .brand small","TRADING INTELLIGENCE");
  set(".hero-copy .eyebrow",t.eyebrow);
  const heroTitle=document.querySelector(".hero-copy h1");if(heroTitle)heroTitle.innerHTML=t.heroTitle+"<br><span>MALEK TRD</span>";
  set(".hero-copy h2",t.heroSubtitle);set(".hero-copy p",t.heroBody);
