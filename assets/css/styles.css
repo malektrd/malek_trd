@@ -1959,3 +1959,20 @@ html{font-variant-numeric:lining-nums tabular-nums}
 @keyframes christmas-fall{from{transform:translate3d(0,-5vh,0) rotate(0)}to{transform:translate3d(18px,110vh,0) rotate(220deg)}}
 @media(max-width:600px){.christmas-seasonal{top:8px;padding:8px 11px;gap:8px}.christmas-seasonal-copy small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.christmas-flake{animation:none;display:none}}
+
+
+/* Refined translucent Christmas ribbon and decorative sleigh */
+.christmas-seasonal{position:fixed;z-index:1200;inset:0 0 auto;width:100%;height:48px;max-width:none;transform:none;display:flex;justify-content:center;align-items:center;padding:0 16px;border:0;border-bottom:1px solid rgba(220,197,139,.16);border-radius:0;background:linear-gradient(90deg,rgba(8,18,29,.12),rgba(15,39,34,.22),rgba(8,18,29,.12));box-shadow:0 3px 18px rgba(0,0,0,.06);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);pointer-events:none}
+.christmas-seasonal-inner{display:flex;align-items:center;justify-content:center;gap:12px;max-width:100%;padding:0 12px}
+.christmas-seasonal-icon{font-size:15px;color:rgba(232,207,145,.9)}
+.christmas-seasonal-copy{display:flex;align-items:center;gap:10px;min-width:0}
+.christmas-seasonal-copy strong{font:700 10px/1 Inter,Arial,sans-serif;letter-spacing:.2em;color:rgba(246,224,171,.92);white-space:nowrap}
+.christmas-seasonal-copy small{font:500 10px/1 Inter,Arial,sans-serif;color:rgba(232,240,235,.72);white-space:nowrap}
+.christmas-seasonal-tree{font-size:16px;color:rgba(232,207,145,.85)}
+.christmas-sleigh-track{position:fixed;z-index:1202;top:35px;left:0;width:100%;height:30px;overflow:hidden;pointer-events:none;contain:layout paint}
+.christmas-sleigh-track[hidden]{display:none!important}
+.christmas-sleigh{position:absolute;left:-190px;top:0;display:block;white-space:nowrap;font-size:22px;line-height:28px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35));opacity:.88;animation:christmas-sleigh-flight 19s linear infinite}
+@keyframes christmas-sleigh-flight{from{transform:translate3d(-15vw,0,0)}to{transform:translate3d(calc(100vw + 220px),-5px,0)}}
+.christmas-snow{z-index:1100;pointer-events:none}
+@media(max-width:600px){.christmas-seasonal{height:42px;padding:0 8px}.christmas-seasonal-inner{gap:7px;padding:0 5px}.christmas-seasonal-copy{display:grid;gap:3px;text-align:center}.christmas-seasonal-copy strong{font-size:9px}.christmas-seasonal-copy small{font-size:8px}.christmas-sleigh-track{top:34px;height:24px}.christmas-sleigh{font-size:18px;line-height:22px;animation-duration:16s}}
+@media(prefers-reduced-motion:reduce){.christmas-sleigh{animation:none;left:calc(50% - 35px);opacity:.55}.christmas-flake{animation:none;display:none}}
