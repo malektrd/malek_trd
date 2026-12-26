@@ -251,7 +251,7 @@ document.addEventListener("keydown",(event)=>{
 });
 
 // Signup CAPTCHA — Cloudflare Turnstile verified by Supabase Auth.
-const TURNSTILE_SITE_KEY = "";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAHCsqY9529HkDevy";
 let turnstileWidgetId = null, turnstileToken = "", turnstileScriptPromise = null;
 function loadTurnstileApi(){
  if(window.turnstile)return Promise.resolve(window.turnstile);
