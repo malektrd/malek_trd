@@ -1936,3 +1936,11 @@ html{font-variant-numeric:lining-nums tabular-nums}
 .bt-replay-top>div{display:flex;align-items:center;gap:6px;min-width:0}
 .bt-replay-top span{font-size:10px}.bt-replay-top strong{font-size:12px}
 @media(max-width:600px){.bt-trade-toolbar{top:9px;left:9px;gap:5px;padding:5px}.bt-trade-toolbar>span{display:none}.bt-trade-toolbar button{min-width:62px;min-height:34px;padding:6px 10px}.bt-chart-hint{bottom:8px;right:8px}.bt-replay-top{width:100%;justify-content:space-between;gap:4px}.bt-replay-top>div{display:grid;gap:2px}.bt-replay-top strong{font-size:11px}}
+
+
+/* Signup human verification */
+.signup-captcha{margin:16px 0;padding:14px;border:1px solid rgba(148,163,184,.22);border-radius:12px;background:rgba(148,163,184,.06);text-align:start}
+.signup-captcha[hidden]{display:none!important}
+.signup-captcha>label{display:block;margin-bottom:10px;color:var(--text,#e8edf5);font-size:13px;font-weight:700}
+#turnstileWidget{min-height:65px;display:flex;justify-content:flex-start;align-items:center}
+#captchaHint{display:block;margin-top:7px;color:var(--muted,#9aa8b8);font-size:11px;line-height:1.5}
