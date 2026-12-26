@@ -66,7 +66,7 @@ function renderAccounts(){
 
     item.appendChild(editButton);
 
-    if(String(account.platform||"").toLowerCase()==="mt5"){
+    if(/^(mt5|meta ?trader ?5|metatrader5)$/i.test(String(account.platform||"").trim().replace(/[._-]/g," ")) || /\bmt5\b|meta ?trader ?5/i.test(String(account.platform||""))){
       const pairButton=document.createElement("button");
       pairButton.textContent="ربط MT5 للمزامنة التلقائية";
       pairButton.className="secondary";
