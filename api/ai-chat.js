@@ -100,20 +100,24 @@ module.exports = async function handler(req, res) {
       } else {
         const rows = await journalResponse.json();
         const safeRows = Array.isArray(rows) ? rows : [];
-        const wins = safeRows.filter(row => Number(row.profit_loss) > 0);
-        const losses = safeRows.filter(row => Number(row.profit_loss) < 0);
-        const breakeven = safeRows.filter(row => Number(row.profit_loss) === 0);
+        const closedRows = safeRows.filter(row =>
+          String(row.status || "").toLowerCase() === "closed" ||
+          Boolean(row.closed_at && row.exit_price !== null && row.exit_price !== undefined)
+        );
+        const wins = closedRows.filter(row => Number(row.profit_loss) > 0);
+        const losses = closedRows.filter(row => Number(row.profit_loss) < 0);
+        const breakeven = closedRows.filter(row => Number(row.profit_loss) === 0);
         const grossProfit = wins.reduce((sum, row) => sum + Number(row.profit_loss || 0), 0);
         const grossLoss = Math.abs(losses.reduce((sum, row) => sum + Number(row.profit_loss || 0), 0));
-        const countBy = key => safeRows.reduce((result, row) => {
+        const countBy = key => closedRows.reduce((result, row) => {
           const value = row[key] || "غير مسجل";
           result[value] = (result[value] || 0) + 1;
           return result;
         }, {});
-        const riskValues = safeRows.map(row => Number(row.risk_percent)).filter(value => Number.isFinite(value) && value > 0);
+        const riskValues = closedRows.map(row => Number(row.risk_percent)).filter(value => Number.isFinite(value) && value > 0);
         journalContext = {
-          totalTrades: safeRows.length, wins: wins.length, losses: losses.length, breakeven: breakeven.length,
-          winRatePercent: safeRows.length ? Number((wins.length / safeRows.length * 100).toFixed(1)) : 0,
+          totalTrades: closedRows.length, openTrades: safeRows.length - closedRows.length, wins: wins.length, losses: losses.length, breakeven: breakeven.length,
+          winRatePercent: closedRows.length ? Number((wins.length / closedRows.length * 100).toFixed(1)) : 0,
           netProfitLoss: Number((grossProfit - grossLoss).toFixed(2)),
           grossProfit: Number(grossProfit.toFixed(2)), grossLoss: Number(grossLoss.toFixed(2)),
           profitFactor: grossLoss > 0 ? Number((grossProfit / grossLoss).toFixed(2)) : (grossProfit > 0 ? "غير محدود لعدم وجود خسائر" : 0),
