@@ -1976,3 +1976,80 @@ html{font-variant-numeric:lining-nums tabular-nums}
 .christmas-snow{z-index:1100;pointer-events:none}
 @media(max-width:600px){.christmas-seasonal{height:42px;padding:0 8px}.christmas-seasonal-inner{gap:7px;padding:0 5px}.christmas-seasonal-copy{display:grid;gap:3px;text-align:center}.christmas-seasonal-copy strong{font-size:9px}.christmas-seasonal-copy small{font-size:8px}.christmas-sleigh-track{top:34px;height:24px}.christmas-sleigh{font-size:18px;line-height:22px;animation-duration:16s}}
 @media(prefers-reduced-motion:reduce){.christmas-sleigh{animation:none;left:calc(50% - 35px);opacity:.55}.christmas-flake{animation:none;display:none}}
+
+
+/* MALEK TRD — premium emerald & gold brand system */
+:root{
+ --brand-emerald:#087c5c;
+ --brand-emerald-bright:#0aa879;
+ --brand-gold:#c99a3d;
+ --brand-gold-light:#f0d28b;
+ --brand-ink:#101c19;
+ --brand-font:Inter,"IBM Plex Sans Arabic",sans-serif;
+}
+body{font-family:var(--brand-font)}
+.brand{gap:11px;color:var(--brand-ink)!important;text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:43px;height:43px;color:#d8ad59;font-size:0}
+.brand-mark svg{width:100%;height:100%;filter:drop-shadow(0 3px 5px #c99a3d30)}
+.brand-wordmark{font-family:Inter,sans-serif;font-size:20px;font-weight:800;letter-spacing:1.2px;color:inherit}
+.brand-wordmark b,.hero-wordmark b,.footer-brand b{color:var(--brand-gold);font-weight:800}
+.brand-wordmark small{display:block;font-size:8px;letter-spacing:2.3px;color:#74847d;text-align:left;margin-top:2px}
+.site-header{box-shadow:0 8px 28px rgba(24,48,39,.045)}
+.site-nav a{font-weight:600;transition:color .2s ease}
+.site-nav a:hover,.footer-links a:hover{color:var(--brand-emerald-bright)}
+.btn-glow,.primary-cta{background:linear-gradient(115deg,#c99a3d,#f0d28b)!important;color:#211a0d!important;box-shadow:0 8px 22px #c99a3d30!important}
+.btn-glow:hover,.primary-cta:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.hero{min-height:490px;gap:clamp(24px,5vw,70px)}
+.hero-copy .eyebrow{letter-spacing:1px}
+.hero h1 span{background:linear-gradient(100deg,#d7aa52,#f2d58e);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-art{height:410px;border-radius:28px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(ellipse at 50% 40%,#104c3c 0%,#102b24 34%,#111b18 78%)!important;border:1px solid #b28a3d70!important;box-shadow:inset 0 0 65px #d6ad5420,0 24px 70px #071b1640!important}
+.hero-art:before,.hero-art:after{background:linear-gradient(90deg,transparent,#d4a34b,transparent)!important;box-shadow:0 0 25px #d4a34b66!important}
+.hero-emblem{width:min(46%,210px);filter:drop-shadow(0 12px 18px #0005);z-index:1}
+.hero-emblem svg{display:block;width:100%;height:auto}
+.hero-wordmark{font:800 clamp(27px,4vw,43px)/1 Inter,sans-serif;letter-spacing:2px;color:#f7f5ed;z-index:1}
+.hero-tagline{font:500 9px Inter,sans-serif;letter-spacing:3px;color:#d9c99f;z-index:1}
+.floating-tag{background:#101e19eF!important;border-color:#c49a4c80!important;color:#f5e7c3!important;z-index:2}
+.market-pill,.feature-strip,.stat-strip,.service-card{box-shadow:0 10px 28px rgba(19,48,38,.045)}
+.feature i,.service-icon{color:var(--brand-gold)}
+.about-art{display:flex;flex-direction:column;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 55%,#164a39,#10221b 72%)!important;border-color:#bd984e70!important;color:#e0bd73!important}
+.about-monogram{font:800 clamp(65px,10vw,105px)/.9 Inter,sans-serif;letter-spacing:-7px;color:#e4bd70;text-shadow:0 10px 24px #0005}
+.about-monogram span{display:block;font-size:16px;letter-spacing:7px;text-align:center;color:#2ac89a;margin-top:12px}
+.about-art>small{font:500 9px Inter,sans-serif;letter-spacing:3px;color:#d8c99e}
+.join-banner{background:linear-gradient(110deg,#10271f,#183b2e 65%,#1b2c24)!important;border-color:#c19a4d70!important;box-shadow:0 14px 35px #0b241b18}
+.join-banner h2{color:#f8f4e8}
+.site-footer{background:transparent}
+.footer-brand{font:800 18px Inter,sans-serif;letter-spacing:1px;color:var(--brand-ink)}
+.footer-brand small{display:block;font-size:8px;letter-spacing:2px;color:#82918a;margin-top:3px}
+@media(max-width:560px){
+ .brand-mark{width:35px;height:35px}.brand-wordmark{font-size:16px}.brand-wordmark small{font-size:7px}
+ .hero{padding-top:25px}.hero-art{height:290px}.hero-emblem{width:42%}
+ .hero-tagline{font-size:8px;letter-spacing:2px}
+}
+
+/* Default light appearance, with a matching premium dark alternative. */
+html[data-theme="light"]{
+ --bg:#f4f7f5;--panel:#fff;--line:#dce5df;--green:#087c5c;--muted:#687a70;--gold:#c99a3d;
+}
+html[data-theme="light"],html[data-theme="light"] body{background:#f4f7f5!important;color:#172820!important}
+html[data-theme="light"] body{background:linear-gradient(145deg,#fbfcfa 0%,#eef3ef 100%)!important}
+html[data-theme="light"] .site-header,html[data-theme="light"] #publicHeader{background:rgba(251,252,250,.92)!important;border-color:#e1e8e1!important}
+html[data-theme="light"] .site-nav a,html[data-theme="light"] .brand{color:#182b22!important}
+html[data-theme="light"] .brand-wordmark small{color:#74847a!important}
+html[data-theme="light"] .hero p,html[data-theme="light"] .about p{color:#65766c!important}
+html[data-theme="light"] .hero-art{background:radial-gradient(ellipse at 50% 40%,#24513e 0%,#173326 42%,#101d17 100%)!important;border-color:#c29a4c!important}
+html[data-theme="light"] .market-pill,html[data-theme="light"] .feature-strip,html[data-theme="light"] .stat-strip,html[data-theme="light"] .service-card{background:linear-gradient(145deg,#fff,#f5f8f5)!important;border-color:#e0e8e1!important;color:#20352a!important}
+html[data-theme="light"] .market-pill,html[data-theme="light"] .feature strong,html[data-theme="light"] .service-card h3,html[data-theme="light"] .about h2,html[data-theme="light"] .section-heading{color:#20352a!important}
+html[data-theme="light"] .market-pill b{color:#087c5c!important}
+html[data-theme="light"] .feature small,html[data-theme="light"] .service-card p,html[data-theme="light"] .stats .stat small{color:#718077!important}
+html[data-theme="light"] .stats .stat strong{color:#20352a!important}
+html[data-theme="light"] .about-art{background:radial-gradient(ellipse at 50% 55%,#1c4a37,#10251b 72%)!important}
+html[data-theme="light"] .site-footer{background:#edf2ed!important;border-color:#dce5dc!important;color:#607167!important}
+html[data-theme="light"] .footer-brand{color:#1b3025!important}
+html[data-theme="light"] .btn-outline{color:#17694f!important;border-color:#c8d7cb!important;background:#fff!important}
+html[data-theme="light"] .join-banner{background:linear-gradient(110deg,#153b2d,#214b39 65%,#263c2e)!important}
+html[data-theme="light"] .join-banner p{color:#dce8df!important}
+html[data-theme="dark"] .site-header{background:rgba(7,18,14,.94)!important;border-color:#284638!important}
+html[data-theme="dark"] .brand{color:#f2f1e8!important}
+html[data-theme="dark"] .brand-wordmark small{color:#9daea3!important}
+html[data-theme="dark"] .hero-art{background:radial-gradient(ellipse at 50% 40%,#104c3c 0%,#102b24 34%,#111b18 78%)!important}
+html[data-theme="dark"] .market-pill,html[data-theme="dark"] .feature-strip,html[data-theme="dark"] .service-card{background:linear-gradient(145deg,#14251d,#0d1914)!important;border-color:#294436!important}
