@@ -1944,3 +1944,18 @@ html{font-variant-numeric:lining-nums tabular-nums}
 .signup-captcha>label{display:block;margin-bottom:10px;color:var(--text,#e8edf5);font-size:13px;font-weight:700}
 #turnstileWidget{min-height:65px;display:flex;justify-content:flex-start;align-items:center}
 #captchaHint{display:block;margin-top:7px;color:var(--muted,#9aa8b8);font-size:11px;line-height:1.5}
+
+
+/* Temporary Christmas accent — active 26–28 Dec 2026 (Asia/Riyadh) */
+.christmas-seasonal[hidden],.christmas-snow[hidden]{display:none!important}
+.christmas-seasonal{position:fixed;z-index:1200;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:11px;max-width:calc(100vw - 24px);padding:9px 15px;border:1px solid rgba(218,185,112,.42);border-radius:14px;background:linear-gradient(115deg,rgba(8,35,29,.97),rgba(16,48,38,.96));box-shadow:0 8px 30px rgba(0,0,0,.24),0 0 24px rgba(218,185,112,.08);color:#f5f0df;direction:ltr;pointer-events:none;backdrop-filter:blur(12px)}
+.christmas-seasonal-icon{color:#e6c77c;font-size:19px}
+.christmas-seasonal-copy{display:grid;gap:2px;min-width:0}
+.christmas-seasonal-copy strong{font:700 12px/1.2 Inter,Arial,sans-serif;letter-spacing:.08em;color:#f0d99a}
+.christmas-seasonal-copy small{font:500 10px/1.3 Inter,Arial,sans-serif;color:#d6e5dc;white-space:nowrap}
+.christmas-seasonal-tree{font-size:20px;line-height:1}
+.christmas-snow{position:fixed;z-index:1100;inset:0;overflow:hidden;pointer-events:none}
+.christmas-flake{position:absolute;top:-24px;color:rgba(236,246,255,.8);font-size:13px;text-shadow:0 0 8px rgba(255,255,255,.35);animation:christmas-fall 13s linear infinite;will-change:transform}
+@keyframes christmas-fall{from{transform:translate3d(0,-5vh,0) rotate(0)}to{transform:translate3d(18px,110vh,0) rotate(220deg)}}
+@media(max-width:600px){.christmas-seasonal{top:8px;padding:8px 11px;gap:8px}.christmas-seasonal-copy small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.christmas-flake{animation:none;display:none}}
