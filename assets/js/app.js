@@ -89,8 +89,11 @@ function showAuth(mode="login"){
   $("loginTitle").textContent=currentLanguage==="en"?(mode==="signup"?"Create your MALEK TRD account":"Log in to MALEK TRD"):(mode==="signup"?"إنشاء حساب جديد في MALEK TRD":"تسجيل الدخول إلى MALEK TRD");
   $("loginBtn").style.display=mode==="signup"?"none":"block";
   $("signupBtn").style.display=mode==="signup"?"block":"none";
+  const captchaSection=$("signupCaptcha");
+  if(captchaSection)captchaSection.hidden=mode!=="signup";
   $("message").textContent="";
   window.scrollTo({top:0,behavior:"smooth"});
+  if(mode==="signup")prepareSignupCaptcha();
 }
 
 // Language
