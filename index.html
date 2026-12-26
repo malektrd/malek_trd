@@ -18,9 +18,14 @@
 </head>
 <body>
 <div id="christmasSeasonal" class="christmas-seasonal" hidden role="status" aria-label="Merry Christmas">
-  <span class="christmas-seasonal-icon" aria-hidden="true">✦</span>
-  <span class="christmas-seasonal-copy"><strong>Merry Christmas</strong><small>Wishing you clarity, discipline & success</small></span>
-  <span class="christmas-seasonal-tree" aria-hidden="true">🎄</span>
+  <span class="christmas-seasonal-inner">
+    <span class="christmas-seasonal-icon" aria-hidden="true">✦</span>
+    <span class="christmas-seasonal-copy"><strong>MERRY CHRISTMAS</strong><small>Wishing you clarity, discipline & success</small></span>
+    <span class="christmas-seasonal-tree" aria-hidden="true">✧</span>
+  </span>
+</div>
+<div id="christmasSleighTrack" class="christmas-sleigh-track" aria-hidden="true" hidden>
+  <span class="christmas-sleigh">🦌　🦌　🎅🛷</span>
 </div>
 <div id="christmasSnow" class="christmas-snow" aria-hidden="true" hidden></div>
 
@@ -398,8 +403,10 @@
 
   var banner = document.getElementById('christmasSeasonal');
   var snow = document.getElementById('christmasSnow');
-  if (!banner || !snow) return;
+  var sleigh = document.getElementById('christmasSleighTrack');
+  if (!banner || !snow || !sleigh) return;
   banner.hidden = false;
+  sleigh.hidden = false;
   if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     snow.hidden = false;
     for (var i = 0; i < 18; i += 1) {
