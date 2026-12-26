@@ -316,14 +316,22 @@ $("signupBtn").onclick=async()=>{
   return;
  }
 
- showMessage(
-  data.session?
-  (currentLanguage==="en"?"Account created successfully.":"تم إنشاء الحساب بنجاح."):
-  (currentLanguage==="en"?"Check your email to confirm your account.":"تحقق من بريدك الإلكتروني لتأكيد الحساب."),
-  true
- );
-
- if(data.session)await refreshInterface();
+ if(data.session){
+  showMessage(currentLanguage==="en"?"Account created successfully.":"تم إنشاء الحساب بنجاح.",true);
+  await refreshInterface();
+ }else{
+  // Supabase intentionally avoids revealing whether an email is already registered.
+  // Use neutral wording and expose the existing login action without claiming an email was sent.
+  showMessage(
+   currentLanguage==="en"
+    ?"If you have an account with this email, you can log in. If you are signing up for the first time, check your inbox for next steps."
+    :"إذا كان لديك حساب بهذا البريد، يمكنك تسجيل الدخول مباشرة. وإذا كنت تسجل لأول مرة، فتحقق من بريدك الإلكتروني لمعرفة الخطوة التالية.",
+   true
+  );
+  $("loginTitle").textContent=currentLanguage==="en"?"Continue to MALEK TRD":"متابعة إلى MALEK TRD";
+  $("loginBtn").style.display="block";
+  $("signupBtn").style.display="none";
+ }
  } catch(error){ showMessage("تعذر إنشاء الحساب: "+(error?.message||"خطأ غير متوقع")); }
 };
 
