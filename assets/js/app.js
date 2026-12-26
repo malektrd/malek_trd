@@ -90,10 +90,10 @@ function showAuth(mode="login"){
   $("loginBtn").style.display=mode==="signup"?"none":"block";
   $("signupBtn").style.display=mode==="signup"?"block":"none";
   const captchaSection=$("signupCaptcha");
-  if(captchaSection)captchaSection.hidden=mode!=="signup";
+  if(captchaSection)captchaSection.hidden=false;
   $("message").textContent="";
   window.scrollTo({top:0,behavior:"smooth"});
-  if(mode==="signup")prepareSignupCaptcha();
+  prepareSignupCaptcha();
 }
 
 // Language
@@ -272,7 +272,7 @@ function resetSignupCaptcha(){
 }
 async function prepareSignupCaptcha(){
  const section=$("signupCaptcha");if(!section)return;section.hidden=false;resetSignupCaptcha();
- if(!TURNSTILE_SITE_KEY){$("captchaHint").textContent=currentLanguage==="en"?"Verification setup is pending. Sign-up is temporarily unavailable.":"إعداد التحقق البشري لم يكتمل بعد؛ التسجيل متوقف مؤقتاً لحماية الحسابات.";return;}
+ if(!TURNSTILE_SITE_KEY){$("captchaHint").textContent=currentLanguage==="en"?"Human verification is not configured. Authentication is temporarily unavailable.":"إعداد التحقق البشري غير مكتمل؛ تسجيل الدخول وإنشاء الحساب متوقفان مؤقتاً.";return;}
  try{
   const api=await loadTurnstileApi();if(turnstileWidgetId!==null){api.reset(turnstileWidgetId);return;}
   turnstileWidgetId=api.render("#turnstileWidget",{sitekey:TURNSTILE_SITE_KEY,theme:"auto",
@@ -334,7 +334,10 @@ $("loginBtn").onclick=async()=>{
 
  showMessage(currentLanguage==="en"?"Signing in...":"جارٍ تسجيل الدخول...",true);
 
- const {error}=await db.auth.signInWithPassword(credentials);
+ if(!TURNSTILE_SITE_KEY){showMessage(currentLanguage==="en"?"Human verification is not configured yet. Please try again later.":"لم يتم إعداد التحقق البشري بعد. يرجى المحاولة لاحقاً.");return;}
+ if(!turnstileToken){showMessage(currentLanguage==="en"?"Complete the human verification first.":"أكمل التحقق البشري أولاً.");return;}
+ const {error}=await db.auth.signInWithPassword({...credentials,options:{captchaToken:turnstileToken}});
+ resetSignupCaptcha();
 
  if(error){
   showMessage(error.message);
