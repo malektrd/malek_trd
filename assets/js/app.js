@@ -65,7 +65,7 @@ function goPage(page){
  if(page==="accounts")loadTradingAccounts();
  if(page==="trades")loadTrades();
  if(page==="analytics")calculateAnalytics();
- if(page==="backtest"&&typeof initializeManualBacktest==="function")initializeManualBacktest();
+
  if(page==="bot" && typeof loadBotDashboard==="function")loadBotDashboard();
  if(page==="notes")loadNotes();
  if(page==="profile" && typeof loadProfileCenter==="function")loadProfileCenter();
@@ -104,7 +104,7 @@ const translations={
   dashboard:"لوحة التحكم",
   accounts:"حسابات التداول",
   trades:"سجل الصفقات",
-  analytics:"تحليل الأداء", bot:"MALEK AI BOT", notes:"ملاحظاتي", backtest:"استوديو الري بلاي",
+  analytics:"تحليل الأداء", bot:"MALEK AI BOT", notes:"ملاحظاتي",
   logout:"تسجيل الخروج", profile:"الملف الشخصي", profileShortcut:"حسابي"
  },
  en:{
@@ -119,7 +119,6 @@ const translations={
   analytics:"Performance Analytics",
   bot:"MALEK AI BOT",
   notes:"My Notes",
-  backtest:"Replay Studio",
   logout:"Logout", profile:"My Profile", profileShortcut:"Profile"
  }
 };
@@ -142,9 +141,9 @@ const publicCopy={
   footer:["من نحن","الخدمات","اتصل بنا","سياسة الخصوصية"],authBack:"← العودة للرئيسية",
   authDesc:"منصة ذكاء وتحليل التداول — إحدى منتجات JAMACO",
   title:"مرحباً بك في MALEK TRD",email:"البريد الإلكتروني",password:"كلمة المرور",signup:"إنشاء حساب جديد",login:"تسجيل الدخول",
-  dashboard:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",backtest:"استوديو الري بلاي",
+  dashboard:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",
   logout:"تسجيل الخروج",profile:"الملف الشخصي",profileShortcut:"حسابي",
-  pageTitles:{home:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",backtest:"استوديو الري بلاي",profile:"مركز الحساب"}
+  pageTitles:{home:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",profile:"مركز الحساب"}
  },
  en:{
   nav:["About","Subscriptions","Market Analysis","Courses","Tools","Strategy","Home"],
@@ -163,9 +162,9 @@ const publicCopy={
   footer:["About","Services","Contact","Privacy Policy"],authBack:"← Back to home",
   authDesc:"Trading intelligence and market analysis — a JAMACO product",
   title:"Welcome to MALEK TRD",email:"Email address",password:"Password",signup:"Create account",login:"Log in",
-  dashboard:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",backtest:"Replay Studio",
+  dashboard:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",
   logout:"Log out",profile:"My profile",profileShortcut:"Profile",
-  pageTitles:{home:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",backtest:"Replay Studio",profile:"Account center"}
+  pageTitles:{home:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",profile:"Account center"}
  }
 };
 
@@ -208,7 +207,7 @@ function translate(){
  $("languageBtn").textContent=currentLanguage==="ar"?"English":"العربية";
  $("languageBtn").setAttribute("aria-label",currentLanguage==="ar"?"Switch to English":"التبديل إلى العربية");
 
- const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,bot:t.bot,notes:t.notes,backtest:t.backtest};
+ const pageLabels={home:t.dashboard,accounts:t.accounts,trades:t.trades,analytics:t.analytics,bot:t.bot,notes:t.notes};
  document.querySelectorAll("aside button[data-page]").forEach(btn=>{
   const label=pageLabels[btn.dataset.page];
   if(label){const target=btn.querySelector(".notes-nav-label, .nav-label");if(target)target.textContent=label;else btn.textContent=label;}
@@ -251,7 +250,35 @@ document.addEventListener("keydown",(event)=>{
  }
 });
 
-// Authentication
+// Signup CAPTCHA — Cloudflare Turnstile verified by Supabase Auth.
+const TURNSTILE_SITE_KEY = "";
+let turnstileWidgetId = null, turnstileToken = "", turnstileScriptPromise = null;
+function loadTurnstileApi(){
+ if(window.turnstile)return Promise.resolve(window.turnstile);
+ if(turnstileScriptPromise)return turnstileScriptPromise;
+ turnstileScriptPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;
+  script.onload=()=>window.turnstile?resolve(window.turnstile):reject(new Error("Turnstile API unavailable"));
+  script.onerror=()=>reject(new Error("Could not load human verification"));document.head.appendChild(script);
+ });return turnstileScriptPromise;
+}
+function resetSignupCaptcha(){
+ turnstileToken="";const hint=$("captchaHint");
+ if(hint)hint.textContent=currentLanguage==="en"?"Complete the human check to continue.":"أكمل التحقق للمتابعة.";
+ if(turnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(turnstileWidgetId);
+}
+async function prepareSignupCaptcha(){
+ const section=$("signupCaptcha");if(!section)return;section.hidden=false;resetSignupCaptcha();
+ if(!TURNSTILE_SITE_KEY){$("captchaHint").textContent=currentLanguage==="en"?"Verification setup is pending. Sign-up is temporarily unavailable.":"إعداد التحقق البشري لم يكتمل بعد؛ التسجيل متوقف مؤقتاً لحماية الحسابات.";return;}
+ try{
+  const api=await loadTurnstileApi();if(turnstileWidgetId!==null){api.reset(turnstileWidgetId);return;}
+  turnstileWidgetId=api.render("#turnstileWidget",{sitekey:TURNSTILE_SITE_KEY,theme:"auto",
+   callback:token=>{turnstileToken=token;$("captchaHint").textContent=currentLanguage==="en"?"Verification complete.":"تم التحقق بنجاح.";},
+   "expired-callback":()=>resetSignupCaptcha(),
+   "error-callback":()=>{turnstileToken="";$("captchaHint").textContent=currentLanguage==="en"?"Verification failed. Please try again.":"فشل التحقق؛ حاول مرة أخرى.";return true;}
+  });
+ }catch(error){$("captchaHint").textContent=currentLanguage==="en"?"Could not load human verification. Check your connection and retry.":"تعذر تحميل التحقق البشري؛ تحقق من الاتصال ثم أعد المحاولة.";}
+}
 function getCredentials(){
  const email=$("email").value.trim();
  const password=$("password").value;
@@ -276,7 +303,10 @@ $("signupBtn").onclick=async()=>{
 
  showMessage(currentLanguage==="en"?"Creating your account...":"جارٍ إنشاء الحساب...",true);
 
- const {data,error}=await db.auth.signUp(credentials);
+ if(!TURNSTILE_SITE_KEY){showMessage(currentLanguage==="en"?"Human verification is not configured yet. Please try again later.":"لم يتم إعداد التحقق البشري بعد. يرجى المحاولة لاحقاً.");return;}
+ if(!turnstileToken){showMessage(currentLanguage==="en"?"Complete the human verification first.":"أكمل التحقق البشري أولاً.");return;}
+ const {data,error}=await db.auth.signUp({...credentials,options:{captchaToken:turnstileToken}});
+ resetSignupCaptcha();
 
  if(error){
   showMessage(error.message);
