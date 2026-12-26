@@ -2135,7 +2135,6 @@ html[data-theme="light"] #dashboard .theme-toggle:hover{background:#eaf3eb!impor
    MALEK TRD — COMPLETE BRAND SYSTEM
    Emerald / Gold / Charcoal / White
    ========================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 :root{
  --brand-emerald:#0b684a;--brand-emerald-2:#087c5c;--brand-gold:#d4ae37;--brand-gold-soft:#f0d28b;
  --brand-charcoal:#1f1f1f;--brand-white:#f7f7f7;
