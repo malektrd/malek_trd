@@ -585,12 +585,12 @@ async function openTradeForm(existingTrade=null){
       payload.volume<=0||
       (payload.status==="closed" && !Number.isFinite(payload.profit_loss))||
       !["open","closed"].includes(payload.status)||
+      !["buy","sell"].includes(payload.direction)||
       invalidNumber||
       (payload.risk_percent!==null&&
        (payload.risk_percent<0||payload.risk_percent>100))||
       (payload.risk_amount!==null&&payload.risk_amount<0)||
       (payload.commission<0)||
-      (payload.swap<0)||
       (payload.stop_loss!==null&&payload.stop_loss<=0)||
       (payload.take_profit!==null&&payload.take_profit<=0)||
       (payload.direction==="buy"&&payload.stop_loss!==null&&payload.stop_loss>=payload.entry_price)||
