@@ -15,7 +15,8 @@ module.exports = async function handler(req, res) {
     if(!accountRes.ok) return res.status(400).json({error:"Unable to verify account"});
     const rows=await accountRes.json();
     if(!rows[0]||rows[0].user_id!==user.id) return res.status(404).json({error:"Account not found"});
-    if(String(rows[0].platform||"").toLowerCase()!=="mt5") return res.status(400).json({error:"This account is not configured for MT5"});
+    const platform=String(rows[0].platform||"").trim().toLowerCase().replace(/[._-]/g," ").replace(/\s+/g," ");
+    if(!/^(mt5|meta ?trader ?5|metatrader5)$/.test(platform)) return res.status(400).json({error:"This account is not configured for MT5"});
     const token="mtrd_"+crypto.randomBytes(32).toString("base64url"), hash=crypto.createHash("sha256").update(token).digest("hex");
     const save=await fetch(url+"/rest/v1/mt5_device_tokens",{method:"POST",headers:{apikey:key,Authorization:auth,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({user_id:user.id,account_id:accountId,token_hash:hash,token_prefix:token.slice(0,10)}),signal:AbortSignal.timeout(8000)});
     if(!save.ok) return res.status(500).json({error:"Could not create secure pairing token"});
