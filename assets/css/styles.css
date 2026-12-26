@@ -2129,3 +2129,179 @@ html[data-theme="light"] #dashboard .theme-toggle:hover{background:#eaf3eb!impor
  .market-pill{gap:6px;padding:12px 7px;font-size:12px}
  .market-pill .market-icon{width:18px;height:18px;flex-basis:18px}
 }
+
+
+/* =========================================================
+   MALEK TRD — COMPLETE BRAND SYSTEM
+   Emerald / Gold / Charcoal / White
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{
+ --brand-emerald:#0b684a;--brand-emerald-2:#087c5c;--brand-gold:#d4ae37;--brand-gold-soft:#f0d28b;
+ --brand-charcoal:#1f1f1f;--brand-white:#f7f7f7;
+ --font-heading:'Montserrat','IBM Plex Sans Arabic',sans-serif;
+ --font-body:'Inter','IBM Plex Sans Arabic',sans-serif;
+ --dash-green:#0b9b70;--dash-muted:#718078;
+}
+html,body,button,input,select,textarea{font-family:var(--font-body)}
+h1,h2,h3,h4,.section-heading,.hero h1,.hero h2{font-family:var(--font-heading),'IBM Plex Sans Arabic',sans-serif}
+.brand-mark svg,.dashboard-brand-symbol svg{display:block}
+.brand-wordmark b,.hero-wordmark b,.footer-brand b{color:var(--brand-gold)}
+.site-header{background:rgba(12,24,18,.94)!important;border-bottom:1px solid rgba(212,174,55,.28)!important}
+.brand{color:#f7f7f7!important}
+.brand-mark{color:var(--brand-gold)}
+.brand-wordmark{font-family:var(--font-heading),sans-serif;letter-spacing:1.5px}
+.brand-wordmark small{letter-spacing:2.4px;color:#a9b9ae}
+.site-nav a{font-weight:600;letter-spacing:.1px}
+.site-nav a:hover,.footer-links a:hover{color:var(--brand-gold)!important}
+.header-actions .btn-outline{border-color:#31634f!important;color:#f4f7f3!important}
+.btn-glow,.primary-cta{background:linear-gradient(115deg,#bd922c,#e6c65e)!important;color:#211a0b!important;box-shadow:0 9px 25px #d4ae3730!important}
+.hero{min-height:500px}
+.hero-art{background:radial-gradient(ellipse at 50% 42%,#104b36 0%,#0a241b 45%,#07110d 100%)!important;border:1px solid #c49c4570!important;box-shadow:inset 0 0 70px #d4ae3718,0 24px 70px #0007!important}
+.hero-emblem svg{filter:drop-shadow(0 12px 16px #0008)}
+.hero-wordmark{font-family:var(--font-heading),sans-serif;letter-spacing:2px}
+.hero-wordmark b{color:#d4ae37}
+.hero-tagline{font-family:var(--font-body),sans-serif;letter-spacing:2.8px;color:#e0d2a6}
+.floating-tag{background:#101c16eF!important;border:1px solid #d4ae3770!important;color:#f3e7c5!important}
+.market-strip{gap:12px}
+.market-pill,.feature-strip,.stat-strip,.service-card{border-color:#315542!important}
+.market-pill{background:linear-gradient(145deg,#10251a,#0b1b14)!important;color:#f1f5ef!important}
+.market-pill b{color:#d4ae37!important}
+.market-icon{stroke:#d4ae37!important}
+.feature-strip{background:linear-gradient(145deg,#10251a,#0b1b14)!important}
+.feature{border-color:#34533f!important}
+.feature i,.service-icon{color:#d4ae37!important}
+.feature-icon svg,.service-icon svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.service-card{background:linear-gradient(145deg,#13271d,#0c1b14)!important;color:#f5f7f3!important}
+.service-card p{color:#b2c0b5!important}
+.about-art{background:radial-gradient(ellipse at 50% 55%,#174c35,#0b2117 72%)!important;border-color:#c49c4570!important}
+.about-monogram{color:#d4ae37!important}
+.about-art>small{color:#e4d3a0!important}
+.join-banner{background:linear-gradient(110deg,#0b2c1d,#16432d 65%,#1b2c20)!important;border-color:#c49c4570!important}
+.join-banner h2{color:#f8f7ef!important}
+.site-footer{background:#0b1711!important;border-color:#31513d!important;color:#b6c1b8!important}
+.footer-brand{font-family:var(--font-heading),sans-serif;color:#f7f7f7}
+.footer-brand small{letter-spacing:2px}
+.dashboard-brand{display:flex;align-items:center;gap:10px;margin:2px 0 24px;padding:8px 7px;text-decoration:none;color:#f6f7f2;font:800 16px/1.2 var(--font-heading),sans-serif;letter-spacing:.7px}
+.dashboard-brand b{color:var(--brand-gold)}
+.dashboard-brand small{display:block;margin-top:4px;font:500 8px/1.2 var(--font-body),sans-serif;letter-spacing:1.5px;color:#91a398}
+.dashboard-brand-symbol{width:40px;height:40px;flex:0 0 40px}
+#authBox{width:min(94%,620px)!important;max-width:620px!important;margin:clamp(22px,5vh,58px) auto!important;padding:clamp(22px,4vw,42px)!important;border:1px solid #c49c4570!important;border-radius:25px!important;background:linear-gradient(145deg,#10251a,#0b1912)!important;box-shadow:0 24px 75px #0005,inset 0 1px #ffffff10!important;color:#f7f7f7!important}
+#authBox h2{font:800 clamp(25px,4vw,36px)/1.2 var(--font-heading),'IBM Plex Sans Arabic',sans-serif!important;color:#f7f7f7!important;letter-spacing:-.5px}
+#authBox>p{color:#aebdb1!important;line-height:1.8}
+#authBox .auth-back{color:#d4ae37!important;font-weight:700}
+#authBox input{width:100%;min-height:54px;padding:15px 17px!important;border-radius:12px!important;background:#07130d!important;border:1px solid #3b6049!important;color:#f7f7f7!important;font:500 15px var(--font-body)!important}
+#authBox input::placeholder{color:#8d9e92!important}
+#authBox input:focus{border-color:#d4ae37!important;box-shadow:0 0 0 3px #d4ae3720!important}
+#authBox .password-field{position:relative}
+#authBox .password-field button{width:48px!important;min-width:48px!important;background:#10271b!important;color:#d4ae37!important;border:1px solid #3a6048!important;box-shadow:none!important}
+#authBox #loginBtn,#authBox #signupBtn{min-height:52px;border-radius:12px!important;font-weight:800!important}
+#authBox #loginBtn{background:transparent!important;border:1px solid #64816c!important;color:#f7f7f7!important;box-shadow:none!important}
+#authBox #signupBtn{background:linear-gradient(115deg,#bd922c,#e6c65e)!important;color:#211a0b!important}
+#authBox .signup-captcha{border:1px solid #365844!important;background:#0b1a12!important;border-radius:14px!important}
+#authBox .signup-captcha>label{color:#f0e8d1!important}
+#authBox #captchaHint{color:#aebdb1!important}
+#authBox .message{color:#f0d28b}
+#dashboard{background:linear-gradient(145deg,#08130d,#0e1c14)!important;color:#f5f7f3!important}
+#dashboard .layout{background:transparent}
+#dashboard aside{background:linear-gradient(180deg,#0e1d14,#09140e)!important;border-color:#294534!important}
+#dashboard aside button{color:#b4c1b6!important;border-radius:11px!important}
+#dashboard aside button:hover,#dashboard aside button.active{background:linear-gradient(100deg,#153c2a,#173324)!important;color:#e4c45e!important;box-shadow:inset 3px 0 #d4ae37}
+#dashboard main{color:#f3f6f1}
+#dashboard #welcome,#dashboard .page h2,#dashboard .page h3{color:#f4f6ef!important}
+#dashboard .card,#dashboard .panel,#dashboard .account-item,#dashboard .profile-menu{background:linear-gradient(145deg,#13251a,#0c1a12)!important;border:1px solid #31533d!important;color:#eef4ed!important;box-shadow:0 12px 34px #0003!important}
+#dashboard .card small,#dashboard label,#dashboard .page p{color:#aebdb1}
+#dashboard .value{color:#f3d16c!important}
+#dashboard button:not(aside button){border-radius:10px}
+#dashboard input,#dashboard select,#dashboard textarea{background:#07130d!important;color:#f4f7f1!important;border:1px solid #365b43!important;border-radius:10px!important}
+#dashboard input::placeholder,#dashboard textarea::placeholder{color:#8d9e92!important}
+#dashboard input:focus,#dashboard select:focus,#dashboard textarea:focus{border-color:#d4ae37!important;box-shadow:0 0 0 3px #d4ae371c!important}
+#dashboard th{color:#e3c15a!important}
+#dashboard td,#dashboard th{border-color:#294534!important}
+#dashboard .profile-menu{background:#102218!important}
+#dashboard .profile-menu strong{color:#e1c15d!important}
+#dashboard .profile-menu span{color:#e3ebe2!important}
+#dashboard .profile-toggle{border-color:#45664c!important;color:#f2f6ed!important}
+#dashboard .profile-toggle svg{stroke:#d4ae37!important}
+#dashboard .social-links a{color:#d7bd69!important}
+#dashboard .nav-icon{stroke:currentColor}
+#dashboard .top-actions .theme-toggle{background:#14271b!important;border:1px solid #44634b!important;color:#f1e6c3!important}
+#dashboard .theme-toggle:hover{border-color:#d4ae37!important}
+#dashboard .theme-toggle-icon{color:#d4ae37}
+#malekAIToggle{border-color:#d4ae37!important}
+#malekAIWindow{border-color:#45634b!important;background:#0c1b12!important}
+#malekAIWindow .ai-title{color:#e2c15e!important}
+#marketTicker{background:#07130d!important;border-color:#365540!important}
+#marketTicker *{color:inherit}
+.market-icon{fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.service-icon{display:grid;place-items:center}
+html[data-theme="light"]{
+ --bg:#f7f7f7;--panel:#fff;--line:#e3e5df;--green:#0b684a;--muted:#65736b;--gold:#b78b28;
+ color-scheme:light;
+}
+html[data-theme="light"],html[data-theme="light"] body{background:#f7f7f7!important;color:#1f1f1f!important}
+html[data-theme="light"] body{background:linear-gradient(145deg,#fff 0%,#f1f3ef 100%)!important}
+html[data-theme="light"] .site-header,html[data-theme="light"] #publicHeader{background:rgba(250,251,248,.94)!important;border-color:#e1e5dc!important}
+html[data-theme="light"] .brand,html[data-theme="light"] .site-nav a{color:#1f2a22!important}
+html[data-theme="light"] .brand-wordmark small{color:#78847a!important}
+html[data-theme="light"] .header-actions .btn-outline{background:#fff!important;color:#155a41!important;border-color:#cbd7cc!important}
+html[data-theme="light"] .hero h1,html[data-theme="light"] .hero h2,html[data-theme="light"] .about h2,html[data-theme="light"] .section-heading{color:#1f1f1f!important}
+html[data-theme="light"] .hero p,html[data-theme="light"] .about p{color:#68736b!important}
+html[data-theme="light"] .hero-art{background:radial-gradient(ellipse at 50% 42%,#174c35 0%,#0b261a 48%,#07130d 100%)!important;border-color:#c49c4570!important}
+html[data-theme="light"] .market-pill,html[data-theme="light"] .feature-strip,html[data-theme="light"] .service-card{background:linear-gradient(145deg,#fff,#f3f5f0)!important;border-color:#dce4da!important;color:#1f2a22!important}
+html[data-theme="light"] .market-pill{color:#1f2a22!important}
+html[data-theme="light"] .market-pill b{color:#0b684a!important}
+html[data-theme="light"] .feature strong,html[data-theme="light"] .service-card h3{color:#1f2a22!important}
+html[data-theme="light"] .feature small,html[data-theme="light"] .service-card p{color:#6c796f!important}
+html[data-theme="light"] .about-art{background:radial-gradient(ellipse at 50% 55%,#174c35,#0b2117 72%)!important}
+html[data-theme="light"] .join-banner{background:linear-gradient(110deg,#0b2c1d,#16432d 65%,#1b2c20)!important}
+html[data-theme="light"] .site-footer{background:#edf0eb!important;border-color:#dce4da!important;color:#607066!important}
+html[data-theme="light"] .footer-brand{color:#1f1f1f!important}
+html[data-theme="light"] #authBox{background:linear-gradient(145deg,#fff,#f5f6f2)!important;border-color:#dce4da!important;color:#1f1f1f!important;box-shadow:0 20px 65px #1f3a2912!important}
+html[data-theme="light"] #authBox h2{color:#1f1f1f!important}
+html[data-theme="light"] #authBox>p{color:#68736b!important}
+html[data-theme="light"] #authBox input{background:#fff!important;color:#1f1f1f!important;border-color:#d5ddd3!important}
+html[data-theme="light"] #authBox input::placeholder{color:#8b968d!important}
+html[data-theme="light"] #authBox #loginBtn{color:#18563e!important;border-color:#aabcae!important}
+html[data-theme="light"] #authBox .signup-captcha{background:#f2f5f0!important;border-color:#d8e1d5!important}
+html[data-theme="light"] #authBox .signup-captcha>label{color:#34483a!important}
+html[data-theme="light"] #dashboard{background:linear-gradient(145deg,#f7f8f5,#eef2ed)!important;color:#1f2a22!important}
+html[data-theme="light"] #dashboard aside{background:#edf1eb!important;border-color:#dce4da!important}
+html[data-theme="light"] #dashboard aside button{color:#52675a!important}
+html[data-theme="light"] #dashboard aside button:hover,html[data-theme="light"] #dashboard aside button.active{background:#dce9dd!important;color:#0b684a!important;box-shadow:inset 3px 0 #c49a32}
+html[data-theme="light"] .dashboard-brand{color:#1f2a22!important}
+html[data-theme="light"] .dashboard-brand small{color:#78847a!important}
+html[data-theme="light"] #dashboard main,html[data-theme="light"] #dashboard #welcome,html[data-theme="light"] #dashboard .page h2,html[data-theme="light"] #dashboard .page h3{color:#1f2a22!important}
+html[data-theme="light"] #dashboard .card,html[data-theme="light"] #dashboard .panel,html[data-theme="light"] #dashboard .account-item,html[data-theme="light"] #dashboard .profile-menu{background:linear-gradient(145deg,#fff,#f7f8f5)!important;border-color:#dce4da!important;color:#25372b!important;box-shadow:0 10px 28px #1b33200d!important}
+html[data-theme="light"] #dashboard .card small,html[data-theme="light"] #dashboard label,html[data-theme="light"] #dashboard .page p{color:#68776d!important}
+html[data-theme="light"] #dashboard .value{color:#0b684a!important}
+html[data-theme="light"] #dashboard input,html[data-theme="light"] #dashboard select,html[data-theme="light"] #dashboard textarea{background:#fff!important;color:#1f2a22!important;border-color:#d5ddd3!important}
+html[data-theme="light"] #dashboard td,html[data-theme="light"] #dashboard th{border-color:#e2e7df!important;color:#33463a!important}
+html[data-theme="light"] #dashboard th{color:#0b684a!important}
+html[data-theme="light"] #dashboard .profile-menu strong{color:#0b684a!important}
+html[data-theme="light"] #dashboard .profile-menu span{color:#43564a!important}
+html[data-theme="light"] #dashboard .profile-toggle{color:#234432!important;border-color:#cad8cb!important}
+html[data-theme="light"] #dashboard .top-actions .theme-toggle{background:#fff!important;color:#23523b!important;border-color:#d2ddd2!important}
+html[data-theme="light"] #marketTicker{background:#fff!important;border-color:#dce4da!important;color:#1f2a22!important}
+html[data-theme="light"] #malekAIWindow{background:#fff!important;border-color:#dce4da!important;color:#1f2a22!important}
+html[data-theme="light"] #malekAIWindow .ai-title{color:#0b684a!important}
+html[data-theme="light"] .calendar-toolbar,html[data-theme="light"] .calendar-day-detail{background:#f2f5f0!important}
+html[data-theme="light"] .chart-tag{color:#0b684a!important}
+@media(max-width:900px){.dashboard-brand{display:none}}
+@media(max-width:560px){
+ .site-header{gap:8px;padding:10px 14px}
+ .brand-mark{width:34px;height:34px}
+ .brand-wordmark{font-size:15px;letter-spacing:.8px}
+ .brand-wordmark small{font-size:6px;letter-spacing:1.5px}
+ .header-actions{gap:6px}
+ .header-actions button{padding:9px 10px!important;font-size:11px!important}
+ .landing{padding-inline:15px}
+ .hero-art{height:300px}
+ #authBox{width:calc(100% - 24px)!important;margin:20px auto!important;padding:22px 18px!important;border-radius:19px!important}
+ #authBox h2{font-size:25px!important}
+ #authBox>p{font-size:13px!important}
+ #authBox input{min-height:50px!important;font-size:14px!important}
+ #dashboard main{padding:14px!important}
+ #dashboard .card,#dashboard .panel{padding:15px!important}
+}
+@media(prefers-reduced-motion:reduce){.brand-mark svg,.hero-emblem svg{filter:none!important}}
