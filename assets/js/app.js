@@ -12,7 +12,7 @@ const db=window.supabase.createClient(
 const $=id=>document.getElementById(id);
 
 let currentLanguage=(function(){try{return localStorage.getItem("malektrd-language")==="en"?"en":"ar"}catch(_){return "ar"}})();
-let currentTheme=(function(){try{return localStorage.getItem("malektrd-theme")==="light"?"light":"dark"}catch(_){return "dark"}})();
+let currentTheme=(function(){try{return localStorage.getItem("malektrd-theme")==="dark"?"dark":"light"}catch(_){return "light"}})();
 function applyTheme(theme){
  currentTheme=theme==="light"?"light":"dark";
  document.documentElement.dataset.theme=currentTheme;
