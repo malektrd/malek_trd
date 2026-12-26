@@ -12,11 +12,11 @@ const db=window.supabase.createClient(
 const $=id=>document.getElementById(id);
 
 let currentLanguage=(function(){try{return localStorage.getItem("malektrd-language")==="en"?"en":"ar"}catch(_){return "ar"}})();
-let currentTheme=(function(){try{return localStorage.getItem("malektrd-theme-v2")==="dark"?"dark":"light"}catch(_){return "light"}})();
+let currentTheme=(function(){try{return localStorage.getItem("malektrd-theme")==="light"?"light":"dark"}catch(_){return "dark"}})();
 function applyTheme(theme){
  currentTheme=theme==="light"?"light":"dark";
  document.documentElement.dataset.theme=currentTheme;
- try{localStorage.setItem("malektrd-theme-v2",currentTheme)}catch(_){}
+ try{localStorage.setItem("malektrd-theme",currentTheme)}catch(_){}
  const meta=document.querySelector('meta[name="theme-color"]');
  if(meta)meta.setAttribute("content",currentTheme==="light"?"#edf4f5":"#07131a");
  const button=$("themeToggle");
@@ -132,7 +132,7 @@ const publicCopy={
   eyebrow:"منصة ذكية للمتداول الطموح",heroTitle:"مرحباً بك في",heroSubtitle:"منصة ذكاء وتحليل التداول",
   heroBody:"تحليلات احترافية، استراتيجية واضحة، وأدوات ذكية. طوّر مهاراتك في تداول الذهب وناسداك، وتابع أداءك وقراراتك من مكان واحد.",
   start:"ابدأ الآن مجاناً ↗",discover:"اكتشف المنصة ▷",
-  markets:["DXY · مؤشر الدولار","NASDAQ · ناسداك","XAUUSD · الذهب","XAGUSD · الفضة"],
+  markets:["🟢 DXY · مؤشر الدولار","📈 NASDAQ · ناسداك","🟡 XAUUSD · الذهب","⚪ XAGUSD · الفضة"],
   features:[["دورات احترافية","من الصفر إلى الاحتراف"],["تحليلات يومية","للذهب وناسداك"],["استراتيجية MALEK TRD","ICT + MSS + السيولة"],["أدوات ذكية (AI)","لدعم قراراتك"]],
   aboutEyebrow:"JAMACO • حلول التداول",aboutTitle:"ما هو MALEK TRD؟",
   aboutBody:"إحدى منتجات شركة JAMACO، وهي منصة متكاملة تساعدك على تحليل الأسواق، اتخاذ قرارات تداول احترافية، وتطوير أدائك بخطوات عملية وواضحة.",
@@ -142,7 +142,7 @@ const publicCopy={
   stats:[["+15,000","متابع على المنصات"],["+4 سنوات","خبرة في الأسواق"],["متداولون من","العالم العربي والعالمي"],["منهجية واضحة","انضباط وإدارة للمخاطر"]],
   joinTitle:"ابدأ رحلتك في التداول بذكاء",joinBody:"انضم إلى مجتمع MALEK TRD الآن واحصل على تحليلات وأدوات ودعم مستمر.",join:"انضم الآن ↗",
   footer:["من نحن","الخدمات","اتصل بنا","سياسة الخصوصية"],authBack:"← العودة للرئيسية",
-  authDesc:"منصة ذكاء وتحليل التداول — MALEK TRD",
+  authDesc:"منصة ذكاء وتحليل التداول — إحدى منتجات JAMACO",
   title:"مرحباً بك في MALEK TRD",email:"البريد الإلكتروني",password:"كلمة المرور",signup:"إنشاء حساب جديد",login:"تسجيل الدخول",
   dashboard:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",
   logout:"تسجيل الخروج",profile:"الملف الشخصي",profileShortcut:"حسابي",
@@ -153,17 +153,17 @@ const publicCopy={
   eyebrow:"A smarter platform for ambitious traders",heroTitle:"Welcome to",heroSubtitle:"Trading intelligence and market analysis",
   heroBody:"Professional market insights, a structured strategy, and smart tools. Build your skills in Gold and Nasdaq trading, and track your performance in one place.",
   start:"Get started for free ↗",discover:"Explore the platform ▷",
-  markets:["DXY · Dollar Index","NASDAQ · Nasdaq","XAUUSD · Gold","XAGUSD · Silver"],
+  markets:["🟢 DXY · Dollar Index","📈 NASDAQ · Nasdaq","🟡 XAUUSD · Gold","⚪ XAGUSD · Silver"],
   features:[["Professional Courses","From beginner to advanced"],["Daily Market Analysis","Gold and Nasdaq"],["MALEK TRD Strategy","ICT + MSS + Liquidity"],["Smart AI Tools","Support better decisions"]],
   aboutEyebrow:"JAMACO • TRADING SOLUTIONS",aboutTitle:"What is MALEK TRD?",
-  aboutBody:"An integrated trading platform built to help you analyze markets, make informed trading decisions, and improve your performance through a clear, practical process.",
+  aboutBody:"A JAMACO product: an integrated platform built to help you analyze markets, make informed trading decisions, and improve your performance through a clear, practical process.",
   checks:["Professional market analysis","Tools and supporting signals","Continuous skill development"],
   servicesTitle:"Platform Services & Products",
   services:[["Subscriptions","Flexible plans for market analysis and live opportunities."],["Trading Tools","Professional indicators and add-ons for TradingView."],["Training Courses","A structured program to develop your trading skills."],["MALEK TRD Strategy","Learn the strategy and its risk-management rules."]],
   stats:[["+15,000","Social media followers"],["4+ years","Market experience"],["Traders across","The Arab world and beyond"],["Structured process","Focused on discipline and risk management"]],
   joinTitle:"Start trading with greater clarity",joinBody:"Join the MALEK TRD community for market insights, smart tools, and ongoing support.",join:"Join now ↗",
   footer:["About","Services","Contact","Privacy Policy"],authBack:"← Back to home",
-  authDesc:"Trading intelligence and market analysis",
+  authDesc:"Trading intelligence and market analysis — a JAMACO product",
   title:"Welcome to MALEK TRD",email:"Email address",password:"Password",signup:"Create account",login:"Log in",
   dashboard:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",
   logout:"Log out",profile:"My profile",profileShortcut:"Profile",
@@ -175,7 +175,7 @@ function applyPublicLanguage(language){
  const t=publicCopy[language]||publicCopy.ar;
  const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value};
  document.querySelectorAll("#publicHeader .site-nav a").forEach((el,i)=>{if(t.nav[i])el.textContent=t.nav[i]});
- set("#publicHeader .brand small","TRADING INTELLIGENCE");
+ set("#publicHeader .brand small",language==="en"?"TRADING GROUP":"جماكو");
  set(".hero-copy .eyebrow",t.eyebrow);
  const heroTitle=document.querySelector(".hero-copy h1");if(heroTitle)heroTitle.innerHTML=t.heroTitle+"<br><span>MALEK TRD</span>";
  set(".hero-copy h2",t.heroSubtitle);set(".hero-copy p",t.heroBody);
