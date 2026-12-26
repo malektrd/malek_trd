@@ -65,6 +65,32 @@ function renderAccounts(){
     editButton.onclick=()=>openEditAccountForm(account);
 
     item.appendChild(editButton);
+
+    if(/^(mt5|meta ?trader ?5|metatrader5)$/i.test(String(account.platform||"").trim().replace(/[._-]/g," ")) || /\bmt5\b|meta ?trader ?5/i.test(String(account.platform||""))){
+      const pairButton=document.createElement("button");
+      pairButton.textContent="ربط MT5 للمزامنة التلقائية";
+      pairButton.className="secondary";
+      pairButton.onclick=async()=>{
+        pairButton.disabled=true;
+        try{
+          const {data:sessionData,error:sessionError}=await db.auth.getSession();
+          const accessToken=sessionData?.session?.access_token;
+          if(sessionError||!accessToken)throw new Error("يرجى تسجيل الدخول مجدداً.");
+          const response=await fetch("/api/mt5-pair",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+accessToken},body:JSON.stringify({account_id:account.id})});
+          const result=await response.json();
+          if(!response.ok)throw new Error(result.error||"تعذر إنشاء رمز الربط.");
+          const dialog=document.createElement("div");
+          dialog.className="panel section";
+          dialog.innerHTML='<h3>رمز ربط MT5 — يظهر مرة واحدة</h3><p>انسخ الرمز وضعه في إعدادات MALEK TRD ReadOnly Sync داخل MT5. لا تشاركه مع أي شخص.</p><textarea readonly rows="3" style="width:100%"></textarea><p>في MT5 أضف https://malektrd.vercel.app إلى قائمة WebRequest المسموحة.</p><button type="button" class="secondary">إغلاق</button>';
+          dialog.querySelector("textarea").value=result.token;
+          dialog.querySelector("button").onclick=()=>dialog.remove();
+          $("page-accounts").prepend(dialog);
+          if(navigator.clipboard?.writeText)navigator.clipboard.writeText(result.token).catch(()=>{});
+        }catch(error){alert(error.message||"تعذر الربط.");}
+        finally{pairButton.disabled=false;}
+      };
+      item.appendChild(pairButton);
+    }
     list.appendChild(item);
   });
 }
