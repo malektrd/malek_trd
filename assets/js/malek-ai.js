@@ -128,7 +128,7 @@ async function sendMalekAIMessage(prefilledMessage) {
   malekAISend.disabled = true;
   document.querySelectorAll("#malekAIBox [data-ai-prompt]").forEach(button => button.disabled = true);
 
-  appendAIMessage(message + (malekAIAttachment ? "\\n📎 " + malekAIAttachment.name : ""), "ai-user-message");
+  appendAIMessage(message + (malekAIAttachment ? "\\n" + malekAIAttachment.name : ""), "ai-user-message");
   const loading = appendAIMessage("أراجع سؤالك وأجهّز الرد...", "ai-assistant-message ai-loading");
   setMalekAIState("is-thinking", "أفكر في سؤالك...");
 

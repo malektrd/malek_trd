@@ -142,7 +142,7 @@ const publicCopy={
   stats:[["+15,000","متابع على المنصات"],["+4 سنوات","خبرة في الأسواق"],["متداولون من","العالم العربي والعالمي"],["منهجية واضحة","انضباط وإدارة للمخاطر"]],
   joinTitle:"ابدأ رحلتك في التداول بذكاء",joinBody:"انضم إلى مجتمع MALEK TRD الآن واحصل على تحليلات وأدوات ودعم مستمر.",join:"انضم الآن ↗",
   footer:["من نحن","الخدمات","اتصل بنا","سياسة الخصوصية"],authBack:"← العودة للرئيسية",
-  authDesc:"منصة ذكاء وتحليل التداول — إحدى منتجات JAMACO",
+  authDesc:"منصة ذكاء وتحليل التداول — MALEK TRD",
   title:"مرحباً بك في MALEK TRD",email:"البريد الإلكتروني",password:"كلمة المرور",signup:"إنشاء حساب جديد",login:"تسجيل الدخول",
   dashboard:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",
   logout:"تسجيل الخروج",profile:"الملف الشخصي",profileShortcut:"حسابي",
@@ -156,14 +156,14 @@ const publicCopy={
   markets:["DXY · Dollar Index","NASDAQ · Nasdaq","XAUUSD · Gold","XAGUSD · Silver"],
   features:[["Professional Courses","From beginner to advanced"],["Daily Market Analysis","Gold and Nasdaq"],["MALEK TRD Strategy","ICT + MSS + Liquidity"],["Smart AI Tools","Support better decisions"]],
   aboutEyebrow:"JAMACO • TRADING SOLUTIONS",aboutTitle:"What is MALEK TRD?",
-  aboutBody:"A JAMACO product: an integrated platform built to help you analyze markets, make informed trading decisions, and improve your performance through a clear, practical process.",
+  aboutBody:"An integrated trading platform built to help you analyze markets, make informed trading decisions, and improve your performance through a clear, practical process.",
   checks:["Professional market analysis","Tools and supporting signals","Continuous skill development"],
   servicesTitle:"Platform Services & Products",
   services:[["Subscriptions","Flexible plans for market analysis and live opportunities."],["Trading Tools","Professional indicators and add-ons for TradingView."],["Training Courses","A structured program to develop your trading skills."],["MALEK TRD Strategy","Learn the strategy and its risk-management rules."]],
   stats:[["+15,000","Social media followers"],["4+ years","Market experience"],["Traders across","The Arab world and beyond"],["Structured process","Focused on discipline and risk management"]],
   joinTitle:"Start trading with greater clarity",joinBody:"Join the MALEK TRD community for market insights, smart tools, and ongoing support.",join:"Join now ↗",
   footer:["About","Services","Contact","Privacy Policy"],authBack:"← Back to home",
-  authDesc:"Trading intelligence and market analysis — a JAMACO product",
+  authDesc:"Trading intelligence and market analysis",
   title:"Welcome to MALEK TRD",email:"Email address",password:"Password",signup:"Create account",login:"Log in",
   dashboard:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",
   logout:"Log out",profile:"My profile",profileShortcut:"Profile",
@@ -175,7 +175,7 @@ function applyPublicLanguage(language){
  const t=publicCopy[language]||publicCopy.ar;
  const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value};
  document.querySelectorAll("#publicHeader .site-nav a").forEach((el,i)=>{if(t.nav[i])el.textContent=t.nav[i]});
- set("#publicHeader .brand small",language==="en"?"TRADING GROUP":"جماكو");
+ set("#publicHeader .brand small","TRADING INTELLIGENCE");
  set(".hero-copy .eyebrow",t.eyebrow);
  const heroTitle=document.querySelector(".hero-copy h1");if(heroTitle)heroTitle.innerHTML=t.heroTitle+"<br><span>MALEK TRD</span>";
  set(".hero-copy h2",t.heroSubtitle);set(".hero-copy p",t.heroBody);
