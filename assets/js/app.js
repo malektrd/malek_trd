@@ -12,11 +12,11 @@ const db=window.supabase.createClient(
 const $=id=>document.getElementById(id);
 
 let currentLanguage=(function(){try{return localStorage.getItem("malektrd-language")==="en"?"en":"ar"}catch(_){return "ar"}})();
-let currentTheme=(function(){try{return localStorage.getItem("malektrd-theme")==="dark"?"dark":"light"}catch(_){return "light"}})();
+let currentTheme=(function(){try{return localStorage.getItem("malektrd-theme-v2")==="dark"?"dark":"light"}catch(_){return "light"}})();
 function applyTheme(theme){
  currentTheme=theme==="light"?"light":"dark";
  document.documentElement.dataset.theme=currentTheme;
- try{localStorage.setItem("malektrd-theme",currentTheme)}catch(_){}
+ try{localStorage.setItem("malektrd-theme-v2",currentTheme)}catch(_){}
  const meta=document.querySelector('meta[name="theme-color"]');
  if(meta)meta.setAttribute("content",currentTheme==="light"?"#edf4f5":"#07131a");
  const button=$("themeToggle");
@@ -132,7 +132,7 @@ const publicCopy={
   eyebrow:"منصة ذكية للمتداول الطموح",heroTitle:"مرحباً بك في",heroSubtitle:"منصة ذكاء وتحليل التداول",
   heroBody:"تحليلات احترافية، استراتيجية واضحة، وأدوات ذكية. طوّر مهاراتك في تداول الذهب وناسداك، وتابع أداءك وقراراتك من مكان واحد.",
   start:"ابدأ الآن مجاناً ↗",discover:"اكتشف المنصة ▷",
-  markets:["🟢 DXY · مؤشر الدولار","📈 NASDAQ · ناسداك","🟡 XAUUSD · الذهب","⚪ XAGUSD · الفضة"],
+  markets:["DXY · مؤشر الدولار","NASDAQ · ناسداك","XAUUSD · الذهب","XAGUSD · الفضة"],
   features:[["دورات احترافية","من الصفر إلى الاحتراف"],["تحليلات يومية","للذهب وناسداك"],["استراتيجية MALEK TRD","ICT + MSS + السيولة"],["أدوات ذكية (AI)","لدعم قراراتك"]],
   aboutEyebrow:"JAMACO • حلول التداول",aboutTitle:"ما هو MALEK TRD؟",
   aboutBody:"إحدى منتجات شركة JAMACO، وهي منصة متكاملة تساعدك على تحليل الأسواق، اتخاذ قرارات تداول احترافية، وتطوير أدائك بخطوات عملية وواضحة.",
@@ -153,7 +153,7 @@ const publicCopy={
   eyebrow:"A smarter platform for ambitious traders",heroTitle:"Welcome to",heroSubtitle:"Trading intelligence and market analysis",
   heroBody:"Professional market insights, a structured strategy, and smart tools. Build your skills in Gold and Nasdaq trading, and track your performance in one place.",
   start:"Get started for free ↗",discover:"Explore the platform ▷",
-  markets:["🟢 DXY · Dollar Index","📈 NASDAQ · Nasdaq","🟡 XAUUSD · Gold","⚪ XAGUSD · Silver"],
+  markets:["DXY · Dollar Index","NASDAQ · Nasdaq","XAUUSD · Gold","XAGUSD · Silver"],
   features:[["Professional Courses","From beginner to advanced"],["Daily Market Analysis","Gold and Nasdaq"],["MALEK TRD Strategy","ICT + MSS + Liquidity"],["Smart AI Tools","Support better decisions"]],
   aboutEyebrow:"JAMACO • TRADING SOLUTIONS",aboutTitle:"What is MALEK TRD?",
   aboutBody:"A JAMACO product: an integrated platform built to help you analyze markets, make informed trading decisions, and improve your performance through a clear, practical process.",
