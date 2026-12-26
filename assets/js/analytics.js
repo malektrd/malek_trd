@@ -286,20 +286,29 @@ function analyticsAccountRows(){
   return account?trades.filter(t=>t.account_id===account.id):[];
 }
 function calculateDrawdown(account,rows){
-  if(!account)return {amount:0,percent:0};
+  if(!account)return {amount:null,percent:null,available:false};
+  if(accountTransactionsLoaded!==true)return {amount:null,percent:null,available:false};
   const events=[];
-  getClosedTrades(rows).forEach(t=>events.push({date:new Date(t.closed_at||t.created_at||t.opened_at||0).getTime(),kind:"trade",value:Number(t.profit_loss)||0}));
-  (accountTransactions||[]).filter(t=>t.account_id===account.id).forEach(t=>events.push({date:new Date(t.transaction_date||t.created_at||0).getTime(),kind:t.transaction_type,value:Number(t.amount)||0}));
+  getClosedTrades(rows).forEach(t=>{
+    const date=new Date(t.closed_at||t.created_at||t.opened_at||0).getTime();
+    if(Number.isFinite(date))events.push({date,kind:"trade",value:Number(t.profit_loss)||0});
+  });
+  (accountTransactions||[]).filter(t=>t.account_id===account.id).forEach(t=>{
+    const date=new Date(t.transaction_date||t.created_at||0).getTime();
+    if(Number.isFinite(date))events.push({date,kind:t.transaction_type,value:Number(t.amount)||0});
+  });
   events.sort((a,b)=>a.date-b.date);
   let balance=Number(account.initial_balance)||0,peak=balance,maxAmount=0,maxPercent=0;
   events.forEach(event=>{
-    balance+=event.kind==="trade"?event.value:event.kind==="deposit"?event.value:-event.value;
+    if(event.kind==="trade")balance+=event.value;
+    else if(event.kind==="deposit")balance+=Math.abs(event.value);
+    else if(event.kind==="withdrawal")balance-=Math.abs(event.value);
     peak=Math.max(peak,balance);
     const dd=Math.max(0,peak-balance);
     maxAmount=Math.max(maxAmount,dd);
     if(peak>0)maxPercent=Math.max(maxPercent,dd/peak*100);
   });
-  return {amount:maxAmount,percent:maxPercent};
+  return {amount:maxAmount,percent:maxPercent,available:true};
 }
 function analyticsGroup(rows,key){
   const map=new Map();
@@ -419,8 +428,8 @@ function renderSelectedAnalytics(){
  $("losingTrades").textContent=losers.length;
  $("averageWin").textContent=tradingMoney(metrics.averageWin,currency);
  $("averageLoss").textContent=tradingMoney(metrics.averageLoss,currency);
- $("maxDrawdown").textContent=tradingMoney(drawdown.amount,currency);
- $("maxDrawdownPercent").textContent=tradingPercent(drawdown.percent);
+ $("maxDrawdown").textContent=drawdown.available?tradingMoney(drawdown.amount,currency):"غير متاح";
+ $("maxDrawdownPercent").textContent=drawdown.available?tradingPercent(drawdown.percent):"غير متاح";
  $("averageRMultiple").textContent=rValues.length?averageR.toFixed(2)+"R":"—";
  $("analyticsTradeCount").textContent=String(metrics.total);
  $("analyticsNet").textContent=tradingMoney(metrics.net,currency);
