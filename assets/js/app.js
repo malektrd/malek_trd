@@ -339,9 +339,13 @@ async function prepareSignupCaptcha(){
     clearCaptchaToken();
     setCaptchaHint(currentLanguage==="en"?"Verification timed out. Please retry.":"انتهت مهلة التحقق؛ حاول مرة أخرى.");
    },
-   "error-callback":()=>{
+   "error-callback":(errorCode)=>{
     clearCaptchaToken();
-    setCaptchaHint(currentLanguage==="en"?"Verification could not complete. Retrying may help; check network access to Cloudflare.":"تعذر إكمال التحقق. حاول مجدداً وتأكد من السماح بالاتصال بخوادم Cloudflare.");
+    const code=String(errorCode||"unknown");
+    console.error("Cloudflare Turnstile widget error:",code);
+    setCaptchaHint(currentLanguage==="en"
+     ? "Cloudflare verification failed (code: "+code+"). Check the widget hostname settings and retry."
+     : "فشل تحقق Cloudflare (رمز الخطأ: "+code+"). نحتاج مراجعة النطاقات المسموح بها في إعدادات Widget.");
     return true;
    }
   });
