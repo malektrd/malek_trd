@@ -1,5 +1,87 @@
 // Trading accounts
 
+async function renderCentralMt5Connection(account,container){
+  const section=document.createElement("section");
+  section.className="panel section mt5-central-connection";
+  const heading=document.createElement("h4");
+  heading.textContent="الربط المركزي الآمن — Investor Password";
+  const description=document.createElement("p");
+  description.textContent="أدخل بيانات المشاهدة فقط. ستُحفظ كلمة المرور مشفرة على الخادم ولا تظهر مجدداً.";
+  const status=document.createElement("p");
+  status.setAttribute("role","status");
+  status.textContent="جارٍ التحقق من حالة الربط...";
+  const form=document.createElement("form");
+  form.hidden=true;
+  form.innerHTML='<label>رقم حساب MT5 (Login)</label><input name="login" inputmode="numeric" autocomplete="off" required pattern="[0-9]{5,16}" maxlength="16"><label>كلمة مرور المستثمر (Investor Password)</label><input name="investor_password" type="password" autocomplete="new-password" required maxlength="256"><label>اسم السيرفر (Server)</label><input name="server" autocomplete="off" required maxlength="100"><small>لا تستخدم كلمة مرور التداول الرئيسية.</small><div class="actions"><button type="submit">حفظ بيانات الربط المشفرة</button><button type="button" class="secondary" data-action="cancel">إلغاء</button></div>';
+  const connect=document.createElement("button");
+  connect.type="button";
+  connect.className="secondary";
+  connect.textContent="إعداد الربط المركزي";
+  const revoke=document.createElement("button");
+  revoke.type="button";
+  revoke.className="secondary";
+  revoke.textContent="إلغاء الربط وحذف بيانات الدخول";
+  revoke.hidden=true;
+  section.append(heading,description,status,connect,form,revoke);
+  container.appendChild(section);
+
+  const authHeaders=async()=>{
+    const {data,error}=await db.auth.getSession();
+    const token=data?.session?.access_token;
+    if(error||!token)throw new Error("يرجى تسجيل الدخول مجدداً.");
+    return {Authorization:"Bearer "+token,"Content-Type":"application/json"};
+  };
+  const refresh=async()=>{
+    try{
+      const response=await fetch("/api/mt5-connection?account_id="+encodeURIComponent(account.id),{headers:await authHeaders(),cache:"no-store"});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"تعذر قراءة حالة الربط.");
+      const c=result.connection;
+      if(c&&!c.revoked_at){
+        status.textContent="الحالة: "+({pending:"بانتظار تشغيل بوابة MT5 المركزية",queued:"في قائمة الانتظار",connecting:"جارٍ الاتصال",connected:"متصل",error:"تعذر الاتصال",revoked:"ملغى"}[c.status]||c.status)+" — الحساب "+c.login+" — السيرفر "+c.server_name;
+        connect.textContent="تحديث بيانات الاتصال";
+        revoke.hidden=false;
+      }else{
+        status.textContent="لم تُضف بيانات ربط مركزية لهذا الحساب بعد.";
+        connect.textContent="إعداد الربط المركزي";
+        revoke.hidden=true;
+      }
+    }catch(error){status.textContent=error.message||"تعذر تحميل حالة الربط.";}
+  };
+  connect.onclick=()=>{form.hidden=!form.hidden;};
+  form.querySelector('[data-action="cancel"]').onclick=()=>{form.reset();form.hidden=true;};
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const submit=form.querySelector('button[type="submit"]');
+    submit.disabled=true;
+    try{
+      const data=new FormData(form);
+      const payload={account_id:account.id,login:String(data.get("login")||"").trim(),investor_password:String(data.get("investor_password")||""),server:String(data.get("server")||"").trim()};
+      const response=await fetch("/api/mt5-connection",{method:"POST",headers:await authHeaders(),body:JSON.stringify(payload)});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"تعذر حفظ بيانات الربط.");
+      form.reset();form.hidden=true;
+      status.textContent="تم حفظ بيانات المستثمر مشفرة. الاتصال الفعلي ينتظر تشغيل خادم MT5 المركزي.";
+      await refresh();
+    }catch(error){status.textContent=error.message||"تعذر حفظ بيانات الربط.";}
+    finally{submit.disabled=false;}
+  };
+  revoke.onclick=async()=>{
+    if(!window.confirm("سيتم إلغاء الربط وحذف كلمة مرور المستثمر المشفرة. هل تريد المتابعة؟"))return;
+    revoke.disabled=true;
+    try{
+      const response=await fetch("/api/mt5-connection",{method:"DELETE",headers:await authHeaders(),body:JSON.stringify({account_id:account.id})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"تعذر إلغاء الربط.");
+      status.textContent="تم إلغاء الربط وحذف بيانات الدخول المشفرة.";
+      await refresh();
+    }catch(error){status.textContent=error.message||"تعذر إلغاء الربط.";}
+    finally{revoke.disabled=false;}
+  };
+  await refresh();
+}
+
+
 function isMt5TradingAccount(account){
   const platform=String(account.platform||"").trim().replace(/[._-]/g," ");
   return /^(mt5|meta ?trader ?5|metatrader5)$/i.test(platform) || /\\bmt5\\b|meta ?trader ?5/i.test(String(account.platform||""));
@@ -59,6 +141,10 @@ function renderAccountCard(account,target,enableMt5Pairing=false){
   editButton.className="secondary";
   editButton.onclick=()=>openEditAccountForm(account);
   item.appendChild(editButton);
+
+  if(enableMt5Pairing){
+    renderCentralMt5Connection(account,item);
+  }
 
   if(enableMt5Pairing){
     const pairButton=document.createElement("button");
