@@ -6,7 +6,7 @@ async function renderCentralMt5Connection(account,container){
   const heading=document.createElement("h4");
   heading.textContent="الربط المركزي الآمن — Investor Password";
   const description=document.createElement("p");
-  description.textContent="أدخل بيانات المشاهدة فقط. ستُحفظ كلمة المرور مشفرة على الخادم ولا تظهر مجدداً.";
+  description.textContent="الربط المركزي متعدد الوسطاء قيد التجهيز. استخدم حالياً خيار ربط MT5 المحلي للقراءة فقط؛ لا تدخل كلمة مرور المستثمر في هذه المرحلة."
   const status=document.createElement("p");
   status.setAttribute("role","status");
   status.textContent="جارٍ التحقق من حالة الربط...";
@@ -16,7 +16,9 @@ async function renderCentralMt5Connection(account,container){
   const connect=document.createElement("button");
   connect.type="button";
   connect.className="secondary";
-  connect.textContent="إعداد الربط المركزي";
+  connect.textContent="الربط المركزي قيد التجهيز";
+  connect.disabled=true;
+  form.hidden=true;
   const revoke=document.createElement("button");
   revoke.type="button";
   revoke.className="secondary";
@@ -84,7 +86,7 @@ async function renderCentralMt5Connection(account,container){
 
 function isMt5TradingAccount(account){
   const platform=String(account.platform||"").trim().replace(/[._-]/g," ");
-  return /^(mt5|meta ?trader ?5|metatrader5)$/i.test(platform) || /\\bmt5\\b|meta ?trader ?5/i.test(String(account.platform||""));
+  return /^(mt5|meta ?trader ?5|metatrader5)$/i.test(platform) || /\bmt5\b|meta ?trader ?5/i.test(String(account.platform||""));
 }
 
 function renderAccountCard(account,target,enableMt5Pairing=false){
