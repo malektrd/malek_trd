@@ -255,32 +255,102 @@ document.addEventListener("keydown",(event)=>{
 
 // Signup CAPTCHA — Cloudflare Turnstile verified by Supabase Auth.
 const TURNSTILE_SITE_KEY = "0x4AAAAAAHCsqY9529HkDevy";
+const TURNSTILE_SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let turnstileWidgetId = null, turnstileToken = "", turnstileScriptPromise = null;
+
 function loadTurnstileApi(){
  if(window.turnstile)return Promise.resolve(window.turnstile);
  if(turnstileScriptPromise)return turnstileScriptPromise;
+
  turnstileScriptPromise=new Promise((resolve,reject)=>{
-  const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;
-  script.onload=()=>window.turnstile?resolve(window.turnstile):reject(new Error("Turnstile API unavailable"));
-  script.onerror=()=>reject(new Error("Could not load human verification"));document.head.appendChild(script);
- });return turnstileScriptPromise;
+  let settled=false;
+  const script=document.createElement("script");
+  const finish=(error)=>{
+   if(settled)return;
+   settled=true;
+   clearTimeout(loadTimeout);
+   if(error){
+    turnstileScriptPromise=null;
+    script.remove();
+    reject(error);
+    return;
+   }
+   if(window.turnstile)resolve(window.turnstile);
+   else{
+    turnstileScriptPromise=null;
+    script.remove();
+    reject(new Error("Turnstile API unavailable after script load"));
+   }
+  };
+  const loadTimeout=window.setTimeout(()=>finish(new Error("Turnstile load timed out")),15000);
+  script.src=TURNSTILE_SCRIPT_URL;
+  script.async=true;
+  script.defer=true;
+  script.onload=()=>finish(null);
+  script.onerror=()=>finish(new Error("Could not load human verification"));
+  document.head.appendChild(script);
+ });
+ return turnstileScriptPromise;
+}
+
+function setCaptchaHint(message){
+ const hint=$("captchaHint");
+ if(hint)hint.textContent=message;
+}
+function clearCaptchaToken(){
+ turnstileToken="";
+ setCaptchaHint(currentLanguage==="en"?"Complete the human check to continue.":"أكمل التحقق للمتابعة.");
 }
 function resetSignupCaptcha(){
- turnstileToken="";const hint=$("captchaHint");
- if(hint)hint.textContent=currentLanguage==="en"?"Complete the human check to continue.":"أكمل التحقق للمتابعة.";
- if(turnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(turnstileWidgetId);
+ clearCaptchaToken();
+ if(turnstileWidgetId!==null&&window.turnstile){
+  try{window.turnstile.reset(turnstileWidgetId);}
+  catch(error){console.warn("Turnstile reset failed:",error);turnstileWidgetId=null;}
+ }
 }
 async function prepareSignupCaptcha(){
- const section=$("signupCaptcha");if(!section)return;section.hidden=false;resetSignupCaptcha();
- if(!TURNSTILE_SITE_KEY){$("captchaHint").textContent=currentLanguage==="en"?"Human verification is not configured. Authentication is temporarily unavailable.":"إعداد التحقق البشري غير مكتمل؛ تسجيل الدخول وإنشاء الحساب متوقفان مؤقتاً.";return;}
+ const section=$("signupCaptcha");
+ if(!section)return;
+ section.hidden=false;
+ clearCaptchaToken();
+
+ if(!TURNSTILE_SITE_KEY){
+  setCaptchaHint(currentLanguage==="en"?"Human verification is not configured. Authentication is temporarily unavailable.":"إعداد التحقق البشري غير مكتمل؛ تسجيل الدخول وإنشاء الحساب متوقفان مؤقتاً.");
+  return;
+ }
  try{
-  const api=await loadTurnstileApi();if(turnstileWidgetId!==null){api.reset(turnstileWidgetId);return;}
-  turnstileWidgetId=api.render("#turnstileWidget",{sitekey:TURNSTILE_SITE_KEY,theme:"auto",
-   callback:token=>{turnstileToken=token;$("captchaHint").textContent=currentLanguage==="en"?"Verification complete.":"تم التحقق بنجاح.";},
-   "expired-callback":()=>resetSignupCaptcha(),
-   "error-callback":()=>{turnstileToken="";$("captchaHint").textContent=currentLanguage==="en"?"Verification failed. Please try again.":"فشل التحقق؛ حاول مرة أخرى.";return true;}
+  const api=await loadTurnstileApi();
+  if(turnstileWidgetId!==null){
+   try{api.reset(turnstileWidgetId);return;}
+   catch(_){turnstileWidgetId=null;}
+  }
+  const container=$("turnstileWidget");
+  if(!container)throw new Error("Turnstile container #turnstileWidget not found");
+  container.replaceChildren();
+  turnstileWidgetId=api.render(container,{
+   sitekey:TURNSTILE_SITE_KEY,
+   theme:"auto",
+   callback:token=>{
+    turnstileToken=token;
+    setCaptchaHint(currentLanguage==="en"?"Verification complete.":"تم التحقق بنجاح.");
+   },
+   "expired-callback":clearCaptchaToken,
+   "timeout-callback":()=>{
+    clearCaptchaToken();
+    setCaptchaHint(currentLanguage==="en"?"Verification timed out. Please retry.":"انتهت مهلة التحقق؛ حاول مرة أخرى.");
+   },
+   "error-callback":()=>{
+    clearCaptchaToken();
+    setCaptchaHint(currentLanguage==="en"?"Verification could not complete. Retrying may help; check network access to Cloudflare.":"تعذر إكمال التحقق. حاول مجدداً وتأكد من السماح بالاتصال بخوادم Cloudflare.");
+    return true;
+   }
   });
- }catch(error){$("captchaHint").textContent=currentLanguage==="en"?"Could not load human verification. Check your connection and retry.":"تعذر تحميل التحقق البشري؛ تحقق من الاتصال ثم أعد المحاولة.";}
+ }catch(error){
+  console.error("Turnstile initialization failed:",error);
+  turnstileWidgetId=null;
+  turnstileScriptPromise=null;
+  setCaptchaHint(currentLanguage==="en"?"Could not load human verification. Use Retry or check your connection.":"تعذر تحميل التحقق البشري. أعد المحاولة أو تحقق من الاتصال.");
+ }
 }
 function getCredentials(){
  const email=$("email").value.trim();
