@@ -21,7 +21,7 @@ async function readUser(req) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const auth = req.headers.authorization || "";
-  if (!url || !anon || !/^Bearer\\s+\\S+$/.test(auth)) return null;
+  if (!url || !anon || !/^Bearer\s+\S+$/.test(auth)) return null;
   const response = await fetch(url + "/auth/v1/user", {
     headers: { apikey: anon, Authorization: auth },
     signal: AbortSignal.timeout(8000)
@@ -38,7 +38,7 @@ async function accountOwned(url, anon, auth, accountId, userId) {
   if (!response.ok) return false;
   const rows = await response.json();
   const row = rows[0];
-  const platform = String(row?.platform || "").trim().toLowerCase().replace(/[._-]/g, " ").replace(/\\s+/g, " ");
+  const platform = String(row?.platform || "").trim().toLowerCase().replace(/[._-]/g, " ").replace(/\s+/g, " ");
   return Boolean(row && row.user_id === userId && /^(mt5|meta ?trader ?5|metatrader5)$/.test(platform));
 }
 
@@ -86,6 +86,10 @@ module.exports = async function handler(req, res) {
         });
       if (!response.ok) return json(res, 503, { error: "Unable to revoke MT5 connection" });
       return json(res, 200, { success: true });
+    }
+
+    if (process.env.MT5_CENTRAL_GATEWAY_ENABLED !== "true") {
+      return json(res, 503, { error: "Central MT5 gateway is not enabled; use the local read-only MT5 pairing flow for now" });
     }
 
     const login = String(req.body?.login || "").trim();
