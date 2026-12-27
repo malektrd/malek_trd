@@ -6,7 +6,10 @@ module.exports = async function handler(req, res) {
   if (Number.isFinite(length) && length > 100000) return res.status(413).json({ error: "Request too large" });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !service) return res.status(503).json({ error: "MT5 sync service is not configured" });
+  if (!url || !service) {
+    console.error("MT5 sync configuration missing:", JSON.stringify({ supabaseUrlPresent: Boolean(url), serviceRoleKeyPresent: Boolean(service) }));
+    return res.status(503).json({ error: "MT5 sync service is not configured" });
+  }
   const token = req.headers["x-malek-device-token"];
   if (typeof token !== "string" || !/^mtrd_[A-Za-z0-9_-]{40,60}$/.test(token)) return res.status(401).json({ error: "Device authentication required" });
   const hash = crypto.createHash("sha256").update(token).digest("hex");
@@ -15,7 +18,14 @@ module.exports = async function handler(req, res) {
   const fail = (message, status = 500) => res.status(status).json({ error: message });
   try {
     const dr = await fetch(url + "/rest/v1/mt5_device_tokens?token_hash=eq." + hash + "&revoked_at=is.null&select=id,user_id,account_id", { headers, signal: AbortSignal.timeout(8000) });
-    if (!dr.ok) return fail("Device verification failed", 503);
+    if (!dr.ok) {
+      const databaseError = await dr.text().catch(() => "");
+      console.error("MT5 device verification query failed:", JSON.stringify({
+        status: dr.status,
+        databaseError: databaseError.slice(0, 500)
+      }));
+      return fail("Device verification failed", 503);
+    }
     const devices = await dr.json(), device = devices[0];
     if (!device) return fail("Invalid or revoked device", 401);
 
