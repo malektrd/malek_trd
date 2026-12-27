@@ -173,9 +173,14 @@
   <h2>حسابات التداول</h2>
   <button id="addAccount">+ إضافة حساب تداول</button>
  </div>
- <div id="accountsList" class="panel">
-  <div class="empty">جارٍ التحميل...</div>
- </div>
+ <section class="panel mt5-integration-panel" id="mt5IntegrationPanel">
+  <div class="account-ledger-heading"><div><h3>ربط حسابات MT5 تلقائياً</h3><p>هذا القسم مخصص للحسابات المتصلة عبر MT5 والمزامنة للقراءة فقط، بشكل مستقل عن الحسابات اليدوية.</p></div><span class="chart-tag">MT5 SYNC</span></div>
+  <div id="mt5AccountsList"><div class="empty">جارٍ تحميل حسابات MT5...</div></div>
+ </section>
+ <section class="panel manual-accounts-panel" id="manualAccountsPanel">
+  <div class="account-ledger-heading"><div><h3>الحسابات اليدوية</h3><p>الحسابات التي تسجل بياناتها ونتائجها يدوياً داخل MALEK TRD.</p></div></div>
+  <div id="accountsList"><div class="empty">جارٍ تحميل الحسابات اليدوية...</div></div>
+ </section>
  <section class="panel account-ledger-panel" id="accountLedgerPanel">
   <div class="account-ledger-heading"><div><h3>حركة رأس المال</h3><p>سجّل الإيداعات والسحوبات لاحتساب رصيد كل حساب بدقة.</p></div><button type="button" id="addAccountTransaction">+ إضافة حركة</button></div>
   <div id="accountTransactionFormHost"></div>
@@ -309,7 +314,7 @@
 
 <script src="/assets/js/app.js?v=20261226-authcaptcha1"></script>
 <script src="/assets/js/notes.js"></script>
-<script src="/assets/js/accounts.js?v=20261223-ledger1"></script>
+<script src="/assets/js/accounts.js?v=20261227-separated-mt5"></script>
 <script src="/assets/js/transactions.js?v=20261223-ledger1"></script>
 <script src="/assets/js/trades.js?v=20261223-ledger3"></script>
 <script src="/assets/js/analytics.js?v=20261223-pro2"></script>
