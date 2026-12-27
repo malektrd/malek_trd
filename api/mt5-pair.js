@@ -31,7 +31,15 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({ user_id: user.id, account_id: accountId, token_hash: tokenHash, token_prefix: token.slice(0, 10) }),
       signal: AbortSignal.timeout(8000)
     });
-    if (!saveResponse.ok) return res.status(500).json({ error: "Could not create secure pairing token" });
+    if (!saveResponse.ok) {
+      const dbError = await saveResponse.text().catch(() => "");
+      console.error("MT5 pairing token insert failed:", JSON.stringify({
+        status: saveResponse.status,
+        statusText: saveResponse.statusText,
+        databaseError: dbError.slice(0, 500)
+      }));
+      return res.status(500).json({ error: "Could not create secure pairing token" });
+    }
 
     const accountUpdate = await fetch(url + "/rest/v1/trading_accounts?id=eq." + encodeURIComponent(accountId), {
       method: "PATCH", headers: { apikey: key, Authorization: auth, "Content-Type": "application/json", Prefer: "return=minimal" },
