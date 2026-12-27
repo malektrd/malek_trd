@@ -2,7 +2,7 @@
 #property version "1.01"
 #property description "MALEK TRD read-only MT5 synchronizer. No trade operations."
 input string PairingToken="";
-input string ApiUrl="https://malektrd.vercel.app/api/mt5-sync";
+input string ApiUrl="https://malektrd-git-feature-mt5-readonly-account-sync-malek-trd.vercel.app/api/mt5-sync";
 input int SyncIntervalSeconds=60;
 input int HistoryDays=30;
 datetime lastSync=0;
@@ -30,7 +30,9 @@ string Deals() {
    bool first=true;
    if(!HistorySelect(TimeCurrent()-HistoryDays*86400,TimeCurrent())) return "[]";
    int total=HistoryDealsTotal();
-   for(int i=0;i<total;i++) {
+   int sent=0;
+   // The current API accepts at most 100 deals per request. Send the newest 100 first.
+   for(int i=total-1;i>=0 && sent<100;i--) {
       ulong ticket=HistoryDealGetTicket(i);
       if(!ticket) continue;
       long entry=HistoryDealGetInteger(ticket,DEAL_ENTRY);
@@ -48,6 +50,7 @@ string Deals() {
       }
       if(!first) out+=",";
       first=false;
+      sent++;
       out+=StringFormat("{\"ticket\":\"%I64u\",\"symbol\":\"%s\",\"direction\":\"%s\",\"entry_price\":%.8f,\"exit_price\":%.8f,\"volume\":%.4f,\"profit_loss\":%.2f,\"commission\":%.2f,\"swap\":%.2f,\"closed_at\":\"%s\"}",
          ticket,Q(HistoryDealGetString(ticket,DEAL_SYMBOL)),type==DEAL_TYPE_SELL?"buy":"sell",
          entryPrice,exitPrice,HistoryDealGetDouble(ticket,DEAL_VOLUME),HistoryDealGetDouble(ticket,DEAL_PROFIT),
