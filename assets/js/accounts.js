@@ -101,6 +101,7 @@ function openEditAccountForm(account){
 
       <div class="actions">
         <button type="submit">حفظ التعديلات</button>
+        <button type="button" class="danger" id="deleteEditAccount">حذف الحساب</button>
         <button type="button" class="secondary" id="cancelEditAccount">إلغاء</button>
       </div>
 
@@ -120,6 +121,75 @@ function openEditAccountForm(account){
   form.elements.initial_balance.value=account.initial_balance??0;
 
   $("cancelEditAccount").onclick=()=>panel.remove();
+
+  $("deleteEditAccount").onclick=async()=>{
+    if(!account?.id)return;
+    const confirmed=confirm(
+      "هل أنت متأكد من حذف حساب التداول «"+(account.account_name||"")+"»؟\\n\\nسيتم حذف الحساب نهائياً. وإذا كانت هناك صفقات أو حركات إيداع وسحب مرتبطة به، فقد تُحذف معها. لا يمكن التراجع عن هذا الإجراء."
+    );
+    if(!confirmed)return;
+
+    const deleteButton=$("deleteEditAccount");
+    deleteButton.disabled=true;
+    deleteButton.textContent="جارٍ الحذف...";
+
+    const {data:auth,error:authError}=await db.auth.getUser();
+    if(authError||!auth.user){
+      $("editAccountMessage").textContent="انتهت الجلسة. يرجى تسجيل الدخول مجدداً.";
+      deleteButton.disabled=false;
+      deleteButton.textContent="حذف الحساب";
+      return;
+    }
+
+    const accountDelete=await db.from("trading_accounts")
+      .delete()
+      .eq("id",account.id)
+      .eq("user_id",auth.user.id);
+
+    if(accountDelete.error){
+      // If related rows prevent deletion, remove only this user's records for this account, then retry.
+      if(accountDelete.error.code!=="23503"){
+        $("editAccountMessage").textContent="تعذر حذف الحساب: "+accountDelete.error.message;
+        deleteButton.disabled=false;
+        deleteButton.textContent="حذف الحساب";
+        return;
+      }
+
+      const tradesDelete=await db.from("trades").delete()
+        .eq("account_id",account.id)
+        .eq("user_id",auth.user.id);
+      if(tradesDelete.error){
+        $("editAccountMessage").textContent="تعذر حذف صفقات الحساب: "+tradesDelete.error.message;
+        deleteButton.disabled=false;
+        deleteButton.textContent="حذف الحساب";
+        return;
+      }
+
+      const ledgerDelete=await db.from("account_transactions").delete()
+        .eq("account_id",account.id)
+        .eq("user_id",auth.user.id);
+      if(ledgerDelete.error){
+        $("editAccountMessage").textContent="تعذر حذف حركات الحساب: "+ledgerDelete.error.message;
+        deleteButton.disabled=false;
+        deleteButton.textContent="حذف الحساب";
+        return;
+      }
+
+      const retry=await db.from("trading_accounts").delete()
+        .eq("id",account.id)
+        .eq("user_id",auth.user.id);
+      if(retry.error){
+        $("editAccountMessage").textContent="حُذفت السجلات المرتبطة، لكن تعذر حذف الحساب نفسه: "+retry.error.message;
+        deleteButton.disabled=false;
+        deleteButton.textContent="حذف الحساب";
+        return;
+      }
+    }
+
+    panel.remove();
+    await loadTradingAccounts();
+    alert("تم حذف الحساب بنجاح.");
+  };
 
   form.onsubmit=async e=>{
     e.preventDefault();
