@@ -1946,3 +1946,7 @@ html{font-variant-numeric:lining-nums tabular-nums}
 #captchaHint{display:block;margin-top:7px;color:var(--muted,#9aa8b8);font-size:11px;line-height:1.5}
 
 
+
+/* Account deletion action */
+#accountForm .actions button.danger{background:#b42336;color:#fff;border:1px solid #ef6675;}
+#accountForm .actions button.danger:hover{background:#8f1d2b;}
