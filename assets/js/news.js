@@ -104,12 +104,131 @@
    state.loading=false;render();
   }
  }
+
+ const eventState={items:[],updatedAt:null,loading:false,error:""};
+ function numericValue(value){
+  if(value===null||value===undefined||value==="")return null;
+  const parsed=Number(String(value).replace(/,/g,"").replace(/%/g,"").trim());
+  return Number.isFinite(parsed)?parsed:null;
+ }
+ function expectedBias(event){
+  const name=String(event.name||event.event||"").toLowerCase();
+  const forecast=numericValue(event.forecast),previous=numericValue(event.previous);
+  if(forecast===null||previous===null||forecast===previous)return {
+   gold:{direction:"neutral",label:"غير محدد",reason:"لا تتوفر مقارنة واضحة بين التوقع والسابق."},
+   nasdaq:{direction:"neutral",label:"غير محدد",reason:"لا تتوفر مقارنة واضحة بين التوقع والسابق."}
+  };
+  const higher=forecast>previous;
+  const inflation=/cpi|pce|inflation|price index|ppi|التضخم|أسعار المستهلك/.test(name);
+  const rates=/interest rate|fed funds|policy rate|rate decision|الفائدة|سعر الفائدة/.test(name);
+  const unemployment=/unemployment rate|jobless rate|معدل البطالة/.test(name);
+  const payroll=/nonfarm|payroll|employment change|jobs report|وظائف|التوظيف/.test(name);
+  const growth=/gdp|retail sales|pmi|ism|industrial production|مبيعات التجزئة|الناتج المحلي|مؤشر مديري/.test(name);
+  let gold="neutral",nasdaq="neutral",reason="";
+  if(inflation||rates){
+   gold=higher?"negative":"positive";nasdaq=gold;
+   reason=inflation?"ارتفاع التضخم المتوقع مقارنة بالسابق قد يدعم توقعات التشدد النقدي؛ والعكس عند تراجعه.":"ارتفاع الفائدة المتوقعة قد يضغط على الأصول؛ وانخفاضها قد يدعمها.";
+  }else if(unemployment){
+   gold=higher?"positive":"negative";nasdaq=higher?"negative":"positive";
+   reason="ارتفاع البطالة المتوقع قد يضغط على شهية المخاطرة ويدعم طلب الملاذات؛ والعكس عند انخفاضها.";
+  }else if(payroll){
+   gold=higher?"negative":"positive";nasdaq="neutral";
+   reason="قوة الوظائف قد ترفع توقعات العوائد فتضغط على الذهب؛ أثرها على ناسداك مختلط ويعتمد على العوائد والنمو.";
+  }else if(growth){
+   gold=higher?"negative":"positive";nasdaq=higher?"positive":"negative";
+   reason="تحسن النمو المتوقع قد يدعم الأسهم ويزيد ضغط العوائد على الذهب؛ والضعف قد يعكس هذه القراءة.";
+  }else{
+   return {
+    gold:{direction:"neutral",label:"غير محدد",reason:"نوع المؤشر لا يسمح باستنتاج اتجاه موثوق من مقارنة التوقع بالسابق."},
+    nasdaq:{direction:"neutral",label:"غير محدد",reason:"نوع المؤشر لا يسمح باستنتاج اتجاه موثوق من مقارنة التوقع بالسابق."}
+   };
+  }
+  const make=(direction)=>({direction,label:direction==="positive"?"إيجابي محتمل":direction==="negative"?"سلبي محتمل":"مختلط",reason});
+  return {gold:make(gold),nasdaq:make(nasdaq)};
+ }
+ function eventTimeLabel(event){
+  const raw=event.time||event.datetime||event.date||event.releaseDate;
+  if(!raw)return "الوقت غير محدد";
+  const date=new Date(raw);
+  if(!Number.isFinite(date.getTime()))return "موعد غير متاح";
+  const dateText=new Intl.DateTimeFormat("ar-SA",{timeZone:"Asia/Riyadh",weekday:"short",day:"numeric",month:"short"}).format(date);
+  const mode=String(event.timeMode||"").toLowerCase();
+  if(["date","notime","tentative"].includes(mode))return dateText+" · الوقت غير مؤكد";
+  return dateText+" · "+new Intl.DateTimeFormat("ar-SA",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:true}).format(date)+" الرياض";
+ }
+ function eventChip(asset,label,bias){
+  const direction=["positive","negative","neutral"].includes(bias.direction)?bias.direction:"neutral";
+  const symbol=direction==="positive"?"↑":direction==="negative"?"↓":"↔";
+  const chip=el("span","news-bias is-"+direction+(direction==="neutral"?"":" is-blinking"),label+" "+symbol+" "+bias.label);
+  chip.title=bias.reason||"تقدير مشروط بمقارنة التوقع مع القراءة السابقة";
+  chip.setAttribute("aria-label",label+": "+bias.label+". "+chip.title);
+  return chip;
+ }
+ function makeEventCard(event){
+  const card=el("article","news-item upcoming-event-item");
+  const top=el("div","news-item-meta");
+  const impact=String(event.importance||event.impact||"").toLowerCase();
+  const impactText=({high:"تأثير مرتفع",medium:"تأثير متوسط",low:"تأثير منخفض"})[impact]||"الأهمية غير محددة";
+  top.append(el("span","news-category",String(event.countryCode||event.country||"US")+" · USD"));
+  top.append(el("span","news-impact "+(impact==="high"?"is-high":impact==="medium"?"is-medium":"is-low"),impactText));
+  const title=el("strong","news-item-title",String(event.name||event.event||"إصدار اقتصادي"));
+  const time=el("div","upcoming-event-time","◷ "+eventTimeLabel(event));
+  const values=el("div","upcoming-event-values");
+  [["السابق",event.previous],["المتوقع",event.forecast]].forEach(([label,value])=>{
+   const item=el("span","upcoming-event-value");
+   item.append(el("small","",label),el("b","",value===null||value===undefined||value===""?"—":String(value)+(event.unit==="percent"?"%":"")));
+   values.append(item);
+  });
+  const sentiment=expectedBias(event);
+  const biases=el("div","news-sentiment");
+  biases.append(eventChip("gold","الذهب",sentiment.gold),eventChip("nasdaq","ناسداك",sentiment.nasdaq));
+  card.append(top,title,time,values,biases);
+  return card;
+ }
+ function renderUpcomingEvents(){
+  const host=$("upcomingEventsFeed");
+  if(!host)return;
+  host.replaceChildren();
+  const now=Date.now();
+  const items=eventState.items.filter(item=>{
+   const raw=item.time||item.datetime||item.date||item.releaseDate;
+   const date=new Date(raw);
+   return !Number.isFinite(date.getTime())||date.getTime()>=now;
+  }).slice(0,24);
+  if(!items.length){
+   host.append(el("div","news-empty",eventState.error||"لا توجد إصدارات قادمة متاحة حالياً."));
+   return;
+  }
+  items.forEach(item=>host.append(makeEventCard(item)));
+  const stamp=$("upcomingEventsUpdated");
+  if(stamp)stamp.textContent=eventState.updatedAt?"تحديث "+dateLabel(eventState.updatedAt):"";
+ }
+ async function loadUpcomingEvents(){
+  if(eventState.loading)return;
+  eventState.loading=true;eventState.error="";
+  const host=$("upcomingEventsFeed");
+  if(host)host.replaceChildren(el("div","news-empty","جارٍ تحميل جدول الإصدارات..."));
+  try{
+   const response=await fetch("https://biquote.io/api/calendar/upcoming?limit=40&countries=US&importance=medium",{headers:{Accept:"application/json"},cache:"no-store"});
+   if(!response.ok)throw new Error("Calendar provider returned "+response.status);
+   const data=await response.json();
+   eventState.items=Array.isArray(data)?data:(Array.isArray(data.events)?data.events:[]);
+   eventState.updatedAt=new Date().toISOString();
+   if(!eventState.items.length)eventState.error="لم يعرض المصدر إصدارات أمريكية قادمة حالياً.";
+  }catch(error){
+   console.error("MALEK TRD economic calendar:",error);
+   eventState.error="تعذر تحميل جدول الأخبار القادمة. حاول التحديث لاحقاً.";
+  }finally{
+   eventState.loading=false;renderUpcomingEvents();
+  }
+ }
+
  document.addEventListener("click",event=>{
   const filter=event.target.closest("[data-news-filter]");
   if(filter){state.filter=filter.dataset.newsFilter;render();}
   const refresh=event.target.closest("[data-news-refresh]");
-  if(refresh){loadMarketNews({force:true});}
+  if(refresh){loadMarketNews({force:true});loadUpcomingEvents();}
  });
- document.addEventListener("DOMContentLoaded",()=>{loadMarketNews();},{once:true});
+ document.addEventListener("DOMContentLoaded",()=>{loadMarketNews();loadUpcomingEvents();},{once:true});
  window.loadMarketNews=loadMarketNews;
 })();
