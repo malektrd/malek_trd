@@ -46,6 +46,74 @@ function classifyAsset(title, fallback) {
   return fallback;
 }
 
+
+function evaluateAssetBias(title, asset) {
+  const text = String(title || "").toLowerCase();
+  const rules = asset === "gold" ? {
+    positive: [
+      /gold (?:prices? )?(?:rises?|gains?|jumps?|surges?|rallies|climbs?|advances?)/,
+      /bullion (?:rises?|gains?|jumps?|surges?)/,
+      /weaker dollar|dollar falls?|dollar slides?|yields? (?:fall|drop|decline)|treasury yields? (?:fall|drop)/,
+      /rate cuts?|cut interest rates?|dovish|easing|lower interest rates?/,
+      /safe haven|geopolitical tensions?|war escalat|military escalation|central bank gold buying/,
+      /الذهب.{0,24}(?:يرتفع|يصعد|يقفز|يكسب|مكاسب|ارتفاع|صعود)/,
+      /(?:ارتفاع|صعود|مكاسب|قفزة).{0,24}الذهب/,
+      /ضعف الدولار|تراجع الدولار|انخفاض العوائد|خفض الفائدة|تيسير نقدي|طلب الملاذ الآمن|تصعيد عسكري|توترات جيوسياسية|شراء البنوك المركزية للذهب/
+    ],
+    negative: [
+      /gold (?:prices? )?(?:falls?|drops?|slides?|declines?|sinks?|retreats?)/,
+      /stronger dollar|dollar strengthens?|dollar gains?|yields? (?:rise|jump|climb)|treasury yields? (?:rise|climb)/,
+      /rate hikes?|hike interest rates?|hawkish|higher interest rates?/,
+      /الذهب.{0,24}(?:يتراجع|يهبط|ينخفض|يخسر|خسائر|هبوط|انخفاض)/,
+      /(?:تراجع|هبوط|انخفاض|خسائر).{0,24}الذهب/,
+      /قوة الدولار|ارتفاع الدولار|صعود الدولار|ارتفاع العوائد|رفع الفائدة|تشديد نقدي/
+    ]
+  } : {
+    positive: [
+      /nasdaq.{0,35}(?:rises?|gains?|jumps?|surges?|rallies|climbs?)/,
+      /stocks? (?:rally|rise|gain|jump|surge)|tech shares? (?:rise|gain|rally)/,
+      /earnings? (?:beat|top estimates)|strong corporate earnings|risk appetite improves/,
+      /rate cuts?|dovish|easing|yields? (?:fall|drop|decline)/,
+      /ناسداك.{0,24}(?:يرتفع|يصعد|يقفز|مكاسب|ارتفاع|صعود)/,
+      /(?:ارتفاع|صعود|مكاسب|قفزة).{0,24}ناسداك/,
+      /الأسهم الأمريكية ترتفع|أسهم التكنولوجيا ترتفع|نتائج الشركات تتجاوز التوقعات|انخفاض العوائد|خفض الفائدة|تحسن شهية المخاطرة/
+    ],
+    negative: [
+      /nasdaq.{0,35}(?:falls?|drops?|slides?|declines?|sinks?|retreats?)/,
+      /stocks? (?:sell ?off|fall|drop|decline|sink)|tech shares? (?:fall|drop|slide)/,
+      /earnings? (?:miss|disappoint)|recession fears?|trade war|tariffs?|risk aversion/,
+      /rate hikes?|hawkish|yields? (?:rise|jump|climb)|higher interest rates?/,
+      /war escalat|military escalation|geopolitical tensions?|market uncertainty/,
+      /ناسداك.{0,24}(?:يتراجع|يهبط|ينخفض|خسائر|هبوط|انخفاض)/,
+      /(?:تراجع|هبوط|انخفاض|خسائر).{0,24}ناسداك/,
+      /الأسهم الأمريكية تتراجع|أسهم التكنولوجيا تهبط|مخاوف الركود|حرب تجارية|رسوم جمركية|ارتفاع العوائد|رفع الفائدة|تصعيد عسكري|توترات جيوسياسية/
+    ]
+  };
+  const positiveHits = rules.positive.filter(pattern => pattern.test(text)).length;
+  const negativeHits = rules.negative.filter(pattern => pattern.test(text)).length;
+  let direction = "neutral";
+  if (positiveHits > negativeHits) direction = "positive";
+  else if (negativeHits > positiveHits) direction = "negative";
+  const reasons = {
+    gold: {
+      positive: "قد يستفيد الذهب من ضعف الدولار أو تراجع العوائد أو زيادة الطلب على الملاذات.",
+      negative: "قد يتعرض الذهب لضغط من قوة الدولار أو ارتفاع العوائد أو تشدد السياسة النقدية.",
+      neutral: "العنوان لا يقدم دلالة اتجاهية واضحة للذهب؛ يلزم سياق إضافي."
+    },
+    nasdaq: {
+      positive: "قد تستفيد أسهم التقنية من تحسن شهية المخاطرة أو تراجع العوائد.",
+      negative: "قد يتعرض ناسداك لضغط من العزوف عن المخاطرة أو ارتفاع العوائد أو مخاوف النمو.",
+      neutral: "العنوان لا يقدم دلالة اتجاهية واضحة لناسداك؛ يلزم سياق إضافي."
+    }
+  };
+  return {
+    direction,
+    label: direction === "positive" ? "إيجابي محتمل" : direction === "negative" ? "سلبي محتمل" : "محايد / غير واضح",
+    reason: reasons[asset][direction],
+    confidence: direction === "neutral" ? "low" : (Math.abs(positiveHits - negativeHits) >= 2 ? "medium" : "low")
+  };
+}
+
 function safeHttpsUrl(value) {
   try {
     const url = new URL(value);
@@ -78,7 +146,11 @@ function parseFeed(xml, category) {
       source: source.slice(0, 100),
       publishedAt: new Date(publishedAt).toISOString(),
       category: classifyAsset(cleanTitle, category),
-      impact: classifyImpact(cleanTitle)
+      impact: classifyImpact(cleanTitle),
+      sentiment: {
+        gold: evaluateAssetBias(cleanTitle, "gold"),
+        nasdaq: evaluateAssetBias(cleanTitle, "nasdaq")
+      }
     });
   }
   return items;
@@ -117,7 +189,7 @@ module.exports = async function handler(req, res) {
       articles,
       updatedAt: new Date().toISOString(),
       source: "Google News RSS",
-      note: "Impact labels are automated topic classifications, not a forecast or trading recommendation."
+      note: "Impact and asset sentiment are rule-based headline assessments, not forecasts or trading recommendations."
     });
   } catch (error) {
     console.error("Market news fetch failed:", error);
