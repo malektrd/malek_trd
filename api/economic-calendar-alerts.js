@@ -15,10 +15,65 @@ function bias(e,d){const n=String(e.name||"").toLowerCase(),up=d>0;
 }
 function expected(e){const f=num(e.forecast),p=num(e.revisedPrevious??e.previous);return f===null||p===null?bias(e,0):bias(e,f-p);}
 function surprise(e){const a=num(e.actual),f=num(e.forecast);if(a===null||f===null)return"لا يمكن حساب المفاجأة لغياب الفعلي أو التوقع.";const d=a-f;return(d>0?"أعلى من المتوقع":d<0?"أقل من المتوقع":"مطابق للتوقع")+(d===0?"":" بفارق "+fmt(Math.abs(d),e.unit));}
-function pre(e){const b=expected(e);return["⏳ <b>MALEK TRD | تنبيه اقتصادي بعد 10 دقائق</b>","","📌 <b>"+esc(e.name)+"</b>","🕒 الموعد: "+esc(time(e.time)),"🇺🇸 الولايات المتحدة · USD · الأهمية: "+(String(e.importance||"").toLowerCase()==="high"?"مرتفعة":String(e.importance||"").toLowerCase()==="medium"?"متوسطة":String(e.importance||"").toLowerCase()==="low"?"منخفضة":"غير مصنفة"),"","📊 <b>القراءات</b>","• السابق: "+esc(fmt(e.revisedPrevious??e.previous,e.unit)),"• المتوقع: "+esc(fmt(e.forecast,e.unit)),"","🟡 <b>الذهب:</b> "+esc(b.gold[0])+" — "+esc(b.gold[1]),"📈 <b>ناسداك:</b> "+esc(b.nasdaq[0])+" — "+esc(b.nasdaq[1]),"💵 <b>الدولار:</b> راقب عوائد السندات الأمريكية؛ فهي قناة التأثير الرئيسية غالباً.","","⚠️ سيناريوهات مشروطة وليست توصية تداول. قد يتغير رد فعل السوق حسب السياق والسيولة."].join("\n");}
-function actual(e){const d=num(e.actual)===null||num(e.forecast)===null?null:num(e.actual)-num(e.forecast),b=d===null?{gold:["غير محسوم","لا تتوفر مقارنة فعلية كافية."],nasdaq:["غير محسوم","لا تتوفر مقارنة فعلية كافية."]}:bias(e,d);
- return["🚨 <b>MALEK TRD | صدرت البيانات الاقتصادية</b>","","📌 <b>"+esc(e.name)+"</b>","🕒 الموعد: "+esc(time(e.time)),"","📊 <b>النتائج</b>","• الفعلي: <b>"+esc(fmt(e.actual,e.unit))+"</b>","• المتوقع: "+esc(fmt(e.forecast,e.unit)),"• السابق: "+esc(fmt(e.revisedPrevious??e.previous,e.unit)),"• المفاجأة: <b>"+esc(surprise(e))+"</b>","","🟡 <b>الذهب:</b> "+esc(b.gold[0])+" — "+esc(b.gold[1]),"📈 <b>ناسداك:</b> "+esc(b.nasdaq[0])+" — "+esc(b.nasdaq[1]),"💵 <b>الدولار:</b> "+(d===null?"القراءة وحدها لا تكفي؛ راقب DXY والعوائد.":d>0?"القراءة أعلى من المتوقع وقد تدعم الدولار إذا عززت توقعات التشدد.":d<0?"القراءة أقل من المتوقع وقد تضغط على الدولار إذا خففت توقعات التشدد.":"مطابقة للتوقع؛ قد يعتمد رد الفعل على التفاصيل."),"","⚠️ التحليل آلي ومشروط بنوع المؤشر، وليس توصية شراء أو بيع."].join("\n");}
-async function fetchWithRetry(url,options={},attempts=3){let last;for(let i=0;i<attempts;i++){try{const r=await fetch(url,{...options,signal:AbortSignal.timeout(7000)});if(r.ok)return r;last=Error("Calendar source HTTP "+r.status);if(r.status<500&&r.status!==429)throw last;}catch(err){last=err;}if(i<attempts-1)await new Promise(resolve=>setTimeout(resolve,500*(i+1)));}throw last||Error("Calendar source unavailable");}
+function pre(e){const b=expected(e);const imp=String(e.importance||"").toLowerCase();const label=imp==="high"?"مرتفعة":imp==="medium"?"متوسطة":imp==="low"?"منخفضة":"غير مصنفة";return[
+"⏳ <b>MALEK TRD | ECONOMIC INTELLIGENCE</b>",
+"",
+"🇺🇸 <b>تنبيه اقتصادي — يقترب صدور الخبر</b>",
+"📌 <b>"+esc(e.name)+"</b>",
+"🕒 الموعد: "+esc(time(e.time)),
+"⚡ الأهمية: <b>"+label+"</b>",
+"",
+"📊 <b>توقعات السوق</b>",
+"• السابق: "+esc(fmt(e.revisedPrevious??e.previous,e.unit)),
+"• المتوقع: <b>"+esc(fmt(e.forecast,e.unit))+"</b>",
+"",
+"🟡 <b>GOLD · XAUUSD</b>",
+"التأثير المحتمل: "+esc(b.gold[0])+" — "+esc(b.gold[1]),
+"",
+"📈 <b>NASDAQ</b>",
+"التأثير المحتمل: "+esc(b.nasdaq[0])+" — "+esc(b.nasdaq[1]),
+"",
+"💵 <b>US DOLLAR</b>",
+"راقب مؤشر الدولار DXY وعوائد السندات الأمريكية لتأكيد رد الفعل.",
+"",
+"🎯 <b>خطة المتابعة</b>",
+"ننتظر القراءة الفعلية، ثم نقارنها بالتوقعات ونراقب تأكيد حركة السعر والسيولة.",
+"",
+"⚠️ سيناريوهات مشروطة وليست توصية تداول. لا تعتمد على الخبر وحده لاتخاذ قرار."
+].join("\\n");}
+function actual(e){const a=num(e.actual),f=num(e.forecast),p=num(e.revisedPrevious??e.previous),d=a===null||f===null?null:a-f;const b=d===null?{gold:["غير محسوم","لا تتوفر مقارنة فعلية كافية."],nasdaq:["غير محسوم","لا تتوفر مقارنة فعلية كافية."]}:bias(e,d);const imp=String(e.importance||"").toLowerCase();const label=imp==="high"?"مرتفعة":imp==="medium"?"متوسطة":imp==="low"?"منخفضة":"غير مصنفة";const diff=d===null?"غير متاح":(d>0?"+":"")+fmt(d,e.unit);return[
+"🚨 <b>MALEK TRD | ECONOMIC INTELLIGENCE</b>",
+"",
+"🇺🇸 <b>صدرت البيانات الاقتصادية</b>",
+"📌 <b>"+esc(e.name)+"</b>",
+"🕒 موعد الإصدار: "+esc(time(e.time)),
+"⚡ الأهمية: <b>"+label+"</b>",
+"",
+"📊 <b>النتائج الاقتصادية</b>",
+"• السابق: "+esc(fmt(p,e.unit)),
+"• المتوقع: "+esc(fmt(f,e.unit)),
+"• الفعلي: <b>"+esc(fmt(a,e.unit))+"</b>",
+"• المفاجأة: <b>"+esc(surprise(e))+"</b>",
+"• الفرق عن التوقع: "+esc(diff),
+"",
+"🟡 <b>GOLD · XAUUSD</b>",
+"التأثير المحتمل: <b>"+esc(b.gold[0])+"</b>",
+esc(b.gold[1]),
+"",
+"📈 <b>NASDAQ</b>",
+"التأثير المحتمل: <b>"+esc(b.nasdaq[0])+"</b>",
+esc(b.nasdaq[1]),
+"",
+"💵 <b>US DOLLAR</b>",
+d===null?"القراءة وحدها لا تكفي؛ راقب DXY والعوائد.":d>0?"القراءة أعلى من المتوقع وقد تدعم الدولار إذا عززت توقعات التشدد النقدي.":d<0?"القراءة أقل من المتوقع وقد تضغط على الدولار إذا خففت توقعات التشدد النقدي.":"القراءة مطابقة للتوقع؛ راقب التفاصيل ورد فعل العوائد.",
+"",
+"🎯 <b>الخلاصة التحليلية</b>",
+d===null?"لا يمكن تحديد اتجاه واضح دون مقارنة فعلية مكتملة.":d>0?"المفاجأة إيجابية مقارنة بالتوقع؛ قد تدعم الدولار وتضغط على الذهب وناسداك، بحسب نوع المؤشر ورد فعل العوائد.":d<0?"المفاجأة سلبية مقارنة بالتوقع؛ قد تضغط على الدولار وتدعم الذهب وناسداك، بحسب نوع المؤشر ورد فعل العوائد.":"النتيجة مطابقة للتوقع؛ قد يعتمد رد الفعل على التفاصيل وتوقعات السوق.",
+"",
+"⚠️ <b>تنبيه تداول:</b> لا تدخل اعتماداً على المفاجأة وحدها. انتظر تأكيد حركة السعر والسيولة وبنية السوق وفق استراتيجية MALEK TRD.",
+"",
+"MALEK TRD © | Economic Intelligence"
+].join("\\n");}
 async function sb(path,options={}){const base=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!base||!key)throw Error("Supabase server configuration missing");return fetch(base.replace(/\/$/,"")+"/rest/v1/"+path,{...options,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",...(options.headers||{})},signal:AbortSignal.timeout(10000)});}
 async function claim(e,type){const r=await sb("economic_alert_deliveries?on_conflict=event_id,alert_type",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=representation"},body:JSON.stringify([{event_id:String(e.eventId),alert_type:type,event_time:e.time,status:"pending",payload:e}])});if(!r.ok)throw Error("Alert claim failed: "+r.status);return(await r.json()).length>0;}
 async function release(id,type){await sb("economic_alert_deliveries?event_id=eq."+encodeURIComponent(id)+"&alert_type=eq."+type+"&status=eq.pending",{method:"DELETE"});}
