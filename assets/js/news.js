@@ -41,7 +41,7 @@
    const view=sentiment[asset]||{direction:"neutral",label:"محايد / غير واضح",reason:"لا توجد دلالة اتجاهية كافية."};
    const direction=["positive","negative","neutral"].includes(view.direction)?view.direction:"neutral";
    const symbol=direction==="positive"?"↑":direction==="negative"?"↓":"↔";
-   const chip=el("span","news-bias is-"+direction,label+" "+symbol+" "+view.label);
+   const chip=el("span","news-bias is-"+direction+(direction==="neutral"?"":" is-blinking"),label+" "+symbol+" "+view.label);
    chip.title=view.reason||"تقييم آلي لاتجاه الخبر المحتمل";
    chip.setAttribute("aria-label",label+": "+view.label+". "+(view.reason||""));
    sentimentRow.append(chip);
@@ -71,15 +71,11 @@
   return state.articles.filter(item=>item.category===state.filter);
  }
  function render(){
-  const dashboardList=$("dashboardNewsFeed");
   const fullList=$("marketNewsFeed");
   const updated=$("marketNewsUpdated");
-  const status=$("marketNewsStatus");
-  const articles=filteredArticles();
-  if(dashboardList)renderList(dashboardList,state.articles.slice(0,4),true);
+    const articles=filteredArticles();
   if(fullList)renderList(fullList,articles,false);
   if(updated)updated.textContent=state.updatedAt?"آخر تحديث: "+dateLabel(state.updatedAt):"بانتظار التحديث";
-  if(status)status.textContent=state.loading?"جارٍ تحديث الأخبار…":state.error?"تعذر تحديث المصدر":"مصادر الأخبار";
   document.querySelectorAll("[data-news-filter]").forEach(button=>{
    const active=button.dataset.newsFilter===state.filter;
    button.classList.toggle("is-active",active);
