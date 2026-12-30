@@ -2106,3 +2106,55 @@ html[data-theme="light"] #dashboard .dashboard-kpi-balance:after{
 html[data-theme="light"] #dashboard .dashboard-kpi-risk:after{
  background:linear-gradient(90deg,transparent,rgba(188,137,48,.48),transparent)!important;
 }
+
+
+/* MALEK TRD icon language — consistent outline icons with branded emerald active state. */
+#dashboard aside button{
+ gap:12px;
+}
+#dashboard aside button .nav-icon-shell{
+ width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
+ border:1px solid transparent;border-radius:11px;
+ background:rgba(17,54,61,.52);color:#9bb4bd;
+ transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease;
+}
+#dashboard aside button .nav-icon{
+ width:20px;height:20px;display:block;fill:none;stroke:currentColor;
+ stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+#dashboard aside button:hover .nav-icon-shell{
+ background:rgba(0,214,160,.10);border-color:rgba(0,214,160,.18);
+ color:#5be0b7;transform:translateY(-1px);
+}
+#dashboard aside button.active .nav-icon-shell{
+ background:linear-gradient(145deg,rgba(0,214,160,.18),rgba(0,112,91,.16));
+ border-color:rgba(0,214,160,.28);color:#00d6a0;
+ box-shadow:0 3px 12px rgba(0,214,160,.08);
+}
+#dashboard aside #logoutBtn .nav-icon-shell{
+ background:rgba(190,72,91,.09);color:#d98b98;
+}
+html[data-theme="light"] #dashboard aside button .nav-icon-shell{
+ background:#edf3f3;border-color:#e2ebea;color:#637b83;
+}
+html[data-theme="light"] #dashboard aside button:hover .nav-icon-shell{
+ background:#e2f4ed;border-color:#c8e7d9;color:#07835f;
+}
+html[data-theme="light"] #dashboard aside button.active .nav-icon-shell{
+ background:linear-gradient(145deg,#d9f1e8,#eff9f5);
+ border-color:#bce2d2;color:#07835f;
+ box-shadow:0 3px 10px rgba(7,131,95,.08);
+}
+html[data-theme="light"] #dashboard aside #logoutBtn .nav-icon-shell{
+ background:#fff0f2;border-color:#f1dadd;color:#b44b5c;
+}
+#dashboard aside button:focus-visible .nav-icon-shell{
+ outline:2px solid #37e5b2;outline-offset:3px;
+}
+@media(max-width:700px){
+ #dashboard aside button .nav-icon-shell{
+  width:30px;height:30px;flex-basis:30px;border-radius:9px;
+ }
+ #dashboard aside button .nav-icon{width:17px;height:17px}
+ #dashboard aside #logoutBtn .nav-icon-shell{width:32px;height:32px;flex-basis:32px}
+}
