@@ -54,7 +54,8 @@
   const foot=el("div","news-item-foot");
   foot.append(el("span","news-source",article.source||"المصدر"));
   foot.append(el("time","news-date",relativeLabel(article.publishedAt)));
-  card.append(top,sentimentRow,title,foot);
+  if((article.market||"global")==="global")card.append(top,sentimentRow,title,foot);
+   else card.append(top,title,foot);
   return card;
  }
  function renderList(host,articles,compact){
@@ -82,7 +83,9 @@
    button.setAttribute("aria-pressed",String(active));
   });
   const count=$("marketNewsCount");
-  if(count)count.textContent=articles.length+" عالمي · "+saudiArticles.length+" سعودي";
+  if(count)count.textContent=articles.length+" خبر";
+   const saudiCount=$("saudiNewsCount");
+   if(saudiCount)saudiCount.textContent=saudiArticles.length+" خبر";
  }
  async function loadMarketNews(options={}){
   const force=Boolean(options.force);
