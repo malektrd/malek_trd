@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/styles.css?v=20261229-account-delete1">
+<link rel="stylesheet" href="/assets/css/styles.css?v=20261230-dashboard2">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -140,6 +140,10 @@
   <div class="analytics-chart-card">
    <div class="analytics-chart-header"><div><h3>توزيع نتائج الصفقات</h3><p>مقارنة الصفقات الرابحة والخاسرة والمتعادلة</p></div><span class="chart-tag">TRADE OUTCOMES</span></div>
    <div class="chart-area doughnut-area"><canvas id="outcomeChart"></canvas></div>
+  </div>
+  <div class="analytics-chart-card trade-time-performance-card">
+   <div class="analytics-chart-header"><div><h3>Trade time performance</h3><p>نتيجة كل صفقة حسب وقت فتحها خلال اليوم</p></div><span class="chart-tag">TIME OF DAY</span></div>
+   <div class="chart-area trade-time-chart-area"><canvas id="tradeTimePerformanceChart"></canvas><div id="tradeTimePerformanceEmpty" class="trade-time-empty" hidden>لا توجد صفقات مغلقة بوقت فتح مسجل ضمن النطاق المحدد.</div></div>
   </div>
  </div>
 
@@ -325,7 +329,7 @@
 <script src="/assets/js/accounts.js?v=20261223-ledger1"></script>
 <script src="/assets/js/transactions.js?v=20261223-ledger1"></script>
 <script src="/assets/js/trades.js?v=20261223-ledger3"></script>
-<script src="/assets/js/analytics.js?v=20261230-dashboard1"></script>
+<script src="/assets/js/analytics.js?v=20261230-dashboard2"></script>
 <script src="/assets/js/calendar.js?v=20261230-dashboard1"></script>
 
 <script src="/assets/js/profile.js?v=20261222-3"></script>
