@@ -159,6 +159,7 @@ function updateDashboard(){
   else status.textContent=scopedAccounts.length+" حساب تجريبي · "+scopedRows.length+" صفقة مسجلة";
  }
  renderAnalyticsCharts(periodClosed);
+ renderTradeTimePerformance(periodClosed);
  if(typeof renderCalendar==="function")renderCalendar();
 }
 document.addEventListener("DOMContentLoaded",()=>{
@@ -168,6 +169,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 let equityChartInstance = null;
 let outcomeChartInstance = null;
+let tradeTimePerformanceChartInstance = null;
 let analyticsEquityInstance = null;
 let analyticsOutcomeInstance = null;
 
@@ -323,13 +325,63 @@ function renderAnalyticsCharts(sourceRows=getClosedTrades()) {
       "equityChart",
       "outcomeChart",
       equityChartInstance,
-      outcomeChartInstance
+      outcomeChartInstance,
+      sourceRows
     );
     equityChartInstance = res.equity;
     outcomeChartInstance = res.outcome;
   });
 }
 
+function tradeTimeParts(value){
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return null;
+ const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
+ const hour=Number(parts.find(part=>part.type==="hour")?.value);
+ const minute=Number(parts.find(part=>part.type==="minute")?.value);
+ if(!Number.isFinite(hour)||!Number.isFinite(minute))return null;
+ return {x:hour+minute/60,label:String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0")};
+}
+function renderTradeTimePerformance(rows=getClosedTrades()){
+ const canvas=$("tradeTimePerformanceChart");
+ const empty=$("tradeTimePerformanceEmpty");
+ if(!canvas||typeof Chart==="undefined")return;
+ if(tradeTimePerformanceChartInstance){tradeTimePerformanceChartInstance.destroy();tradeTimePerformanceChartInstance=null;}
+ const points=getClosedTrades(rows).map(trade=>{
+  const rawTime=trade.opened_at||trade.entry_time||trade.created_at;
+  const time=tradeTimeParts(rawTime);
+  if(!time)return null;
+  const pnl=Number(trade.profit_loss);
+  if(!Number.isFinite(pnl))return null;
+  return {x:time.x,y:pnl,time:time.label,date:rawTime,symbol:trade.symbol||"—",id:trade.id};
+ }).filter(Boolean);
+ const winners=points.filter(point=>point.y>0);
+ const losers=points.filter(point=>point.y<0);
+ const flats=points.filter(point=>point.y===0);
+ if(empty)empty.hidden=points.length>0;
+ tradeTimePerformanceChartInstance=new Chart(canvas.getContext("2d"),{
+  type:"scatter",
+  data:{datasets:[
+   {label:"رابحة",data:winners,backgroundColor:"#20bd91",borderColor:"#20bd91",pointRadius:4,pointHoverRadius:7},
+   {label:"خاسرة",data:losers,backgroundColor:"#ed6878",borderColor:"#ed6878",pointRadius:4,pointHoverRadius:7},
+   {label:"تعادل",data:flats,backgroundColor:"#9aa9b5",borderColor:"#9aa9b5",pointRadius:4,pointHoverRadius:7}
+  ]},
+  options:{
+   responsive:true,maintainAspectRatio:false,animation:{duration:250},
+   plugins:{
+    legend:{position:"bottom",labels:{color:"#c5d5dd",usePointStyle:true,pointStyle:"circle",padding:14,font:{size:10}}},
+    tooltip:{backgroundColor:"#071923",titleColor:"#fff",bodyColor:"#d7e4e9",padding:11,callbacks:{
+     title:items=>items.length?items[0].raw.time+" · "+items[0].raw.symbol:"",
+     label:context=>"صافي النتيجة: "+tradingMoney(context.parsed.y,"USD")
+    }}
+   },
+   scales:{
+    x:{type:"linear",min:0,max:24,grid:{color:"rgba(145,170,181,0.10)"},ticks:{stepSize:4,color:"#91aab5",callback:value=>String(Math.floor(value)%24).padStart(2,"0")+":00"},title:{display:true,text:"وقت فتح الصفقة · توقيت الرياض",color:"#91aab5",font:{size:10}}},
+    y:{grid:{color:"rgba(145,170,181,0.12)"},ticks:{color:"#91aab5",callback:value=>tradingMoney(value,"USD")},title:{display:true,text:"صافي النتيجة (USD)",color:"#91aab5",font:{size:10}}}
+   }
+  }
+ });
+}
 function renderDetailedAnalytics(rows=getClosedTrades()) {
   requestAnimationFrame(() => {
     const res = buildChartsForPair(
