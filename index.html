@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/styles.css?v=20261230-dashboard2">
+<link rel="stylesheet" href="/assets/css/styles.css?v=20261230-dashboard3">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -144,6 +144,13 @@
   <div class="analytics-chart-card trade-time-performance-card">
    <div class="analytics-chart-header"><div><h3>Trade time performance</h3><p>نتيجة كل صفقة حسب وقت فتحها خلال اليوم</p></div><span class="chart-tag">TIME OF DAY</span></div>
    <div class="chart-area trade-time-chart-area"><canvas id="tradeTimePerformanceChart"></canvas><div id="tradeTimePerformanceEmpty" class="trade-time-empty" hidden>لا توجد صفقات مغلقة بوقت فتح مسجل ضمن النطاق المحدد.</div></div>
+  </div>
+  <div class="analytics-chart-card trading-score-card">
+   <div class="analytics-chart-header"><div><h3>Trading score</h3><p>مؤشر مركب لقياس جودة الأداء والانضباط</p></div><span class="chart-tag">PERFORMANCE SCORE</span></div>
+   <div class="trading-score-layout">
+    <div class="chart-area trading-score-chart-area"><canvas id="tradingScoreChart"></canvas></div>
+    <div class="trading-score-summary"><div class="trading-score-number"><strong id="tradingScoreValue">—</strong><span>/ 100</span></div><div class="trading-score-meter"><i id="tradingScoreMeter"></i></div><p id="tradingScoreCaption">أضف صفقات مغلقة لاحتساب المؤشر.</p><small>يُحتسب من بيانات الحساب والفترة المختارة.</small></div>
+   </div>
   </div>
  </div>
 
@@ -329,7 +336,7 @@
 <script src="/assets/js/accounts.js?v=20261223-ledger1"></script>
 <script src="/assets/js/transactions.js?v=20261223-ledger1"></script>
 <script src="/assets/js/trades.js?v=20261223-ledger3"></script>
-<script src="/assets/js/analytics.js?v=20261230-dashboard2"></script>
+<script src="/assets/js/analytics.js?v=20261230-dashboard3"></script>
 <script src="/assets/js/calendar.js?v=20261230-dashboard1"></script>
 
 <script src="/assets/js/profile.js?v=20261222-3"></script>
