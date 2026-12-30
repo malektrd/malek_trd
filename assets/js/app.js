@@ -68,7 +68,8 @@ function goPage(page){
 
  $("welcome").textContent=titles[page];
 
- if(page==="home"){updateDashboard();}
+ if(page==="home"){updateDashboard();if(typeof loadMarketNews==="function")loadMarketNews();}
+ if(page==="news"&&typeof loadMarketNews==="function")loadMarketNews();
  if(page==="accounts")loadTradingAccounts();
  if(page==="trades")loadTrades();
  if(page==="analytics")calculateAnalytics();
@@ -153,7 +154,7 @@ const publicCopy={
   title:"مرحباً بك في MALEK TRD",email:"البريد الإلكتروني",password:"كلمة المرور",signup:"إنشاء حساب جديد",login:"تسجيل الدخول",
   dashboard:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",
   logout:"تسجيل الخروج",profile:"الملف الشخصي",profileShortcut:"حسابي",
-  pageTitles:{home:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",bot:"MALEK AI BOT",notes:"ملاحظاتي",profile:"مركز الحساب"}
+  pageTitles:{home:"لوحة التحكم",accounts:"حسابات التداول",trades:"سجل الصفقات",analytics:"تحليل الأداء",news:"مركز الأخبار",bot:"MALEK AI BOT",notes:"ملاحظاتي",profile:"مركز الحساب"}
  },
  en:{
   nav:["About","Subscriptions","Market Analysis","Courses","Tools","Strategy","Home"],
@@ -174,7 +175,7 @@ const publicCopy={
   title:"Welcome to MALEK TRD",email:"Email address",password:"Password",signup:"Create account",login:"Log in",
   dashboard:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",
   logout:"Log out",profile:"My profile",profileShortcut:"Profile",
-  pageTitles:{home:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",bot:"MALEK AI BOT",notes:"My notes",profile:"Account center"}
+  pageTitles:{home:"Dashboard",accounts:"Trading accounts",trades:"Trade journal",analytics:"Performance analytics",news:"Market news",bot:"MALEK AI BOT",notes:"My notes",profile:"Account center"}
  }
 };
 
