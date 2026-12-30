@@ -85,7 +85,7 @@ function renderDashboardRecentTrades(rows){
   const symbol=document.createElement("strong");symbol.textContent=trade.symbol||"—";
   const meta=document.createElement("span");meta.textContent=(String(trade.direction||"—").toUpperCase())+" · "+(trade.closed_at?"مغلقة":"مفتوحة");
   details.append(symbol,meta);
-  const result=document.createElement("b");const value=Number(trade.profit_loss)||0;result.textContent=trade.closed_at?dashboardMoney(value):"مفتوحة";result.className=value>0?"positive":value<0?"negative":"neutral";
+  const result=document.createElement("b");const value=Number(trade.profit_loss)||0;result.textContent=isClosedTrade(trade)?dashboardMoney(value):"مفتوحة";result.className=value>0?"positive":value<0?"negative":"neutral";
   card.append(details,result);host.appendChild(card);
  });
 }
@@ -169,7 +169,7 @@ function updateDashboard(){
  setText("winRateDetail",metrics.wins+" صفقة");
  setText("lossRate",metrics.losses+" صفقة");
  setText("totalTrades",String(metrics.total));
- setText("profitFactor",losses>0?(metrics.grossProfit/losses).toFixed(2):(gains>0?"∞":"—"));
+ setText("profitFactor",metrics.grossLoss>0?(metrics.grossProfit/metrics.grossLoss).toFixed(2):(metrics.grossProfit>0?"∞":"—"));
  setText("dashboardDrawdown",scopedAccounts.length?dashboardMoney(drawdown.amount):"—");
  setText("dashboardDrawdownCaption",scopedAccounts.length?tradingPercent(drawdown.percent)+" من رأس المال":"لا توجد حسابات تجريبية بالدولار");
  const status=$("dashboardDataStatus");
@@ -344,7 +344,8 @@ function renderAnalyticsCharts(sourceRows=getClosedTrades()) {
       "equityChart",
       "outcomeChart",
       equityChartInstance,
-      outcomeChartInstance
+      outcomeChartInstance,
+      sourceRows
     );
     equityChartInstance = res.equity;
     outcomeChartInstance = res.outcome;
