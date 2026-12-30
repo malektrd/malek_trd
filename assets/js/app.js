@@ -30,6 +30,13 @@ function applyTheme(theme){
   button.setAttribute("aria-label",label);
   button.setAttribute("aria-pressed",String(light));
  }
+ // Repaint Chart.js canvases so axes, labels and tooltips match the selected palette.
+ if(typeof requestAnimationFrame==="function"){
+  requestAnimationFrame(()=>{
+   if(typeof updateDashboard==="function")updateDashboard();
+   if(typeof renderSelectedAnalytics==="function"&&document.getElementById("analyticsEquityChart"))renderSelectedAnalytics();
+  });
+ }
 }
 
 let trades=[];
