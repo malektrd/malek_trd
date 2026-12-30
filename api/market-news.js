@@ -1,14 +1,16 @@
 "use strict";
 
 const FEEDS = [
-  { category: "gold", query: "(gold OR XAUUSD OR bullion)", locale: "en-US", region: "US", edition: "US:en" },
-  { category: "gold", query: "(الذهب OR أسعار الذهب)", locale: "ar", region: "SA", edition: "SA:ar" },
-  { category: "central-banks", query: '("Federal Reserve" OR FOMC OR "interest rate decision")', locale: "en-US", region: "US", edition: "US:en" },
-  { category: "central-banks", query: "(الفيدرالي OR \"الاحتياطي الفيدرالي\" OR الفائدة الأمريكية)", locale: "ar", region: "SA", edition: "SA:ar" },
-  { category: "us-data", query: '(CPI OR PCE OR "nonfarm payrolls" OR "US inflation")', locale: "en-US", region: "US", edition: "US:en" },
-  { category: "us-data", query: "(التضخم الأمريكي OR الوظائف الأمريكية)", locale: "ar", region: "SA", edition: "SA:ar" },
-  { category: "nasdaq-usd", query: '(Nasdaq OR NAS100 OR "US stocks" OR "Treasury yields")', locale: "en-US", region: "US", edition: "US:en" },
-  { category: "nasdaq-usd", query: "(ناسداك OR الدولار الأمريكي)", locale: "ar", region: "SA", edition: "SA:ar" }
+  { market: "saudi", category: "saudi", query: '(Saudi Arabia economy OR Saudi budget OR Saudi Vision 2030 OR SAMA OR Saudi Central Bank)', locale: "en-US", region: "US", edition: "US:en" },
+  { market: "saudi", category: "saudi", query: '(Saudi Aramco OR Saudi oil OR Tadawul OR Saudi stocks)', locale: "en-US", region: "US", edition: "US:en" },
+  { market: "saudi", category: "saudi", query: '(الاقتصاد السعودي OR البنك المركزي السعودي OR ساما OR ميزانية السعودية OR رؤية 2030)', locale: "ar", region: "SA", edition: "SA:ar" },
+  { market: "saudi", category: "saudi", query: '(أرامكو OR النفط السعودي OR تداول السعودية OR سوق الأسهم السعودي)', locale: "ar", region: "SA", edition: "SA:ar" },
+  { market: "global", category: "macro", query: '(Trump OR White House) (tariffs OR trade OR China OR Japan OR Federal Reserve OR markets)', locale: "en-US", region: "US", edition: "US:en" },
+  { market: "global", category: "macro", query: '(China economy OR China trade OR PBOC OR Chinese stimulus OR US China relations)', locale: "en-US", region: "US", edition: "US:en" },
+  { market: "global", category: "macro", query: '(Japan economy OR Bank of Japan OR BOJ OR yen OR Japanese yields)', locale: "en-US", region: "US", edition: "US:en" },
+  { market: "global", category: "gold", query: '(US Federal Reserve OR FOMC OR US inflation OR CPI OR PCE OR nonfarm payrolls OR gold)', locale: "en-US", region: "US", edition: "US:en" },
+  { market: "global", category: "nasdaq-usd", query: '(Nasdaq OR US stocks OR US Treasury yields OR US technology stocks)', locale: "en-US", region: "US", edition: "US:en" },
+  { market: "global", category: "macro", query: '(ترامب OR الصين OR اليابان OR الفيدرالي الأمريكي OR الاقتصاد الأمريكي OR الرسوم الجمركية)', locale: "ar", region: "SA", edition: "SA:ar" }
 ];
 
 function decodeXml(value) {
