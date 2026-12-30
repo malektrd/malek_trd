@@ -250,43 +250,43 @@ async function openTradeForm(existingTrade=null){
 
         <div>
           <label>سعر الدخول</label>
-          <input name="entry_price" type="number" step="any" min="0.00000001" required value="${existingTrade?.entry_price??""}">
+          <input name="entry_price" type="number" step="any" min="0.00000001" required value="${escapeHTML(String(existingTrade?.entry_price??""))}">
         </div>
 
         <div>
           <label>سعر وقف الخسارة SL</label>
-          <input name="stop_loss" type="number" step="any" value="${existingTrade?.stop_loss??""}">
+          <input name="stop_loss" type="number" step="any" value="${escapeHTML(String(existingTrade?.stop_loss??""))}">
         </div>
 
         <div>
           <label>سعر الهدف TP</label>
-          <input name="take_profit" type="number" step="any" value="${existingTrade?.take_profit??""}">
+          <input name="take_profit" type="number" step="any" value="${escapeHTML(String(existingTrade?.take_profit??""))}">
         </div>
 
         <div>
           <label>سعر الخروج</label>
-          <input name="exit_price" type="number" step="any" min="0.00000001" value="${existingTrade?.exit_price??""}">
+          <input name="exit_price" type="number" step="any" min="0.00000001" value="${escapeHTML(String(existingTrade?.exit_price??""))}">
         </div>
 
         <div>
           <label>حجم العقد</label>
-          <input name="volume" type="number" step="any" min="0.00000001" required value="${existingTrade?.volume??""}">
+          <input name="volume" type="number" step="any" min="0.00000001" required value="${escapeHTML(String(existingTrade?.volume??""))}">
         </div>
 
         <div>
           <label>صافي الربح أو الخسارة بعد التكاليف</label>
           <small class="field-hint">أدخل النتيجة الصافية كما تظهر في سجل الوسيط؛ العمولة والسواب للتوثيق ولا يُخصمان تلقائياً.</small>
-          <input name="profit_loss" type="number" step="any" value="${existingTrade?.profit_loss??""}">
+          <input name="profit_loss" type="number" step="any" value="${escapeHTML(String(existingTrade?.profit_loss??""))}">
         </div>
 
         <div>
           <label>العمولة (للتوثيق فقط)</label>
-          <input name="commission" type="number" step="any" min="0" value="${existingTrade?.commission??0}">
+          <input name="commission" type="number" step="any" min="0" value="${escapeHTML(String(existingTrade?.commission??0))}">
         </div>
 
         <div>
           <label>السواب (للتوثيق فقط)</label>
-          <input name="swap" type="number" step="any" value="${existingTrade?.swap??0}">
+          <input name="swap" type="number" step="any" value="${escapeHTML(String(existingTrade?.swap??0))}">
         </div>
 
       </div>
@@ -296,12 +296,12 @@ async function openTradeForm(existingTrade=null){
 
         <div>
           <label>مبلغ المخاطرة</label>
-          <input name="risk_amount" type="number" step="any" min="0" value="${existingTrade?.risk_amount??""}">
+          <input name="risk_amount" type="number" step="any" min="0" value="${escapeHTML(String(existingTrade?.risk_amount??""))}">
         </div>
 
         <div>
           <label>نسبة المخاطرة %</label>
-          <input name="risk_percent" type="number" step="any" min="0" max="100" value="${existingTrade?.risk_percent??""}">
+          <input name="risk_percent" type="number" step="any" min="0" max="100" value="${escapeHTML(String(existingTrade?.risk_percent??""))}">
         </div>
         <small class="field-hint risk-capital-hint" id="tradeCapitalHint">سيتم ربط المخاطرة برصيد الحساب المحدد.</small>
 
