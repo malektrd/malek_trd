@@ -18,42 +18,42 @@ function surprise(e){const a=num(e.actual),f=num(e.forecast);if(a===null||f===nu
 function pre(e){const b=expected(e);const imp=String(e.importance||"").toLowerCase();const label=imp==="high"?"مرتفعة":imp==="medium"?"متوسطة":imp==="low"?"منخفضة":"غير مصنفة";return[
 "⏳ <b>MALEK TRD | ECONOMIC INTELLIGENCE</b>",
 "",
-"🇺🇸 <b>تنبيه اقتصادي — يقترب صدور الخبر</b>",
+"🇺🇸 <b>تنبيه اقتصادي — باقي شوي على صدور الخبر</b>",
 "📌 <b>"+esc(e.name)+"</b>",
-"🕒 الموعد: "+esc(time(e.time)),
+"🕒 وقت الخبر: "+esc(time(e.time)),
 "⚡ الأهمية: <b>"+label+"</b>",
 "",
-"📊 <b>توقعات السوق</b>",
+"📊 <b>وش متوقع السوق؟</b>",
 "• السابق: "+esc(fmt(e.revisedPrevious??e.previous,e.unit)),
 "• المتوقع: <b>"+esc(fmt(e.forecast,e.unit))+"</b>",
 "",
 "🟡 <b>GOLD · XAUUSD</b>",
-"التأثير المحتمل: "+esc(b.gold[0])+" — "+esc(b.gold[1]),
+"التأثير المتوقع: "+esc(b.gold[0])+" — "+esc(b.gold[1]),
 "",
 "📈 <b>NASDAQ</b>",
 "التأثير المحتمل: "+esc(b.nasdaq[0])+" — "+esc(b.nasdaq[1]),
 "",
 "💵 <b>US DOLLAR</b>",
-"راقب مؤشر الدولار DXY وعوائد السندات الأمريكية لتأكيد رد الفعل.",
+"خل عينك على مؤشر الدولار DXY وعوائد السندات الأمريكية عشان تتأكد من ردة فعل السوق.",
 "",
-"🎯 <b>خطة المتابعة</b>",
-"ننتظر القراءة الفعلية، ثم نقارنها بالتوقعات ونراقب تأكيد حركة السعر والسيولة.",
+"🎯 <b>وش نتابع؟</b>",
+"ننتظر الرقم الفعلي، ونقارنه بالتوقعات، وبعدها نراقب حركة السعر والسيولة قبل أي قرار.",
 "",
-"⚠️ سيناريوهات مشروطة وليست توصية تداول. لا تعتمد على الخبر وحده لاتخاذ قرار."
+"⚠️ هذي سيناريوهات محتملة وليست توصية دخول. لا تدخل اعتماداً على الخبر لحاله."
 ].join("\n");}
 function actual(e){const a=num(e.actual),f=num(e.forecast),p=num(e.revisedPrevious??e.previous),d=a===null||f===null?null:a-f;const b=d===null?{gold:["غير محسوم","لا تتوفر مقارنة فعلية كافية."],nasdaq:["غير محسوم","لا تتوفر مقارنة فعلية كافية."]}:bias(e,d);const imp=String(e.importance||"").toLowerCase();const label=imp==="high"?"مرتفعة":imp==="medium"?"متوسطة":imp==="low"?"منخفضة":"غير مصنفة";const diff=d===null?"غير متاح":(d>0?"+":"")+fmt(d,e.unit);return[
 "🚨 <b>MALEK TRD | ECONOMIC INTELLIGENCE</b>",
 "",
-"🇺🇸 <b>صدرت البيانات الاقتصادية</b>",
+"🇺🇸 <b>صدرت البيانات الاقتصادية الآن</b>",
 "📌 <b>"+esc(e.name)+"</b>",
 "🕒 موعد الإصدار: "+esc(time(e.time)),
 "⚡ الأهمية: <b>"+label+"</b>",
 "",
-"📊 <b>النتائج الاقتصادية</b>",
+"📊 <b>نتائج الخبر</b>",
 "• السابق: "+esc(fmt(p,e.unit)),
 "• المتوقع: "+esc(fmt(f,e.unit)),
 "• الفعلي: <b>"+esc(fmt(a,e.unit))+"</b>",
-"• المفاجأة: <b>"+esc(surprise(e))+"</b>",
+"• النتيجة مقارنة بالتوقع: <b>"+esc(surprise(e))+"</b>",
 "• الفرق عن التوقع: "+esc(diff),
 "",
 "🟡 <b>GOLD · XAUUSD</b>",
@@ -65,12 +65,12 @@ esc(b.gold[1]),
 esc(b.nasdaq[1]),
 "",
 "💵 <b>US DOLLAR</b>",
-d===null?"القراءة وحدها لا تكفي؛ راقب DXY والعوائد.":d>0?"القراءة أعلى من المتوقع وقد تدعم الدولار إذا عززت توقعات التشدد النقدي.":d<0?"القراءة أقل من المتوقع وقد تضغط على الدولار إذا خففت توقعات التشدد النقدي.":"القراءة مطابقة للتوقع؛ راقب التفاصيل ورد فعل العوائد.",
+d===null?"الرقم لحاله ما يكفي؛ تابع مؤشر الدولار DXY والعوائد.":d>0?"القراءة أعلى من المتوقع وقد تدعم الدولار إذا عززت توقعات التشدد النقدي.":d<0?"القراءة أقل من المتوقع وقد تضغط على الدولار إذا خففت توقعات التشدد النقدي.":"القراءة مطابقة للتوقع؛ راقب التفاصيل ورد فعل العوائد.",
 "",
-"🎯 <b>الخلاصة التحليلية</b>",
+"🎯 <b>زبدة التحليل</b>",
 d===null?"لا يمكن تحديد اتجاه واضح دون مقارنة فعلية مكتملة.":d>0?"المفاجأة إيجابية مقارنة بالتوقع؛ قد تدعم الدولار وتضغط على الذهب وناسداك، بحسب نوع المؤشر ورد فعل العوائد.":d<0?"المفاجأة سلبية مقارنة بالتوقع؛ قد تضغط على الدولار وتدعم الذهب وناسداك، بحسب نوع المؤشر ورد فعل العوائد.":"النتيجة مطابقة للتوقع؛ قد يعتمد رد الفعل على التفاصيل وتوقعات السوق.",
 "",
-"⚠️ <b>تنبيه تداول:</b> لا تدخل اعتماداً على المفاجأة وحدها. انتظر تأكيد حركة السعر والسيولة وبنية السوق وفق استراتيجية MALEK TRD.",
+"⚠️ <b>تنبيه تداول:</b> لا تستعجل بالدخول بسبب الخبر لحاله. انتظر تأكيد حركة السعر والسيولة حسب استراتيجية MALEK TRD.",
 "",
 "MALEK TRD © | Economic Intelligence"
 ].join("\n");}
@@ -81,7 +81,7 @@ async function sent(id,type,messageId){const r=await sb("economic_alert_deliveri
 async function telegramPoll(question,options){const token=process.env.TELEGRAM_BOT_TOKEN,chat=process.env.TELEGRAM_CHANNEL_ID;if(!token||!chat)throw Error("Telegram configuration missing");const r=await fetch("https://api.telegram.org/bot"+token+"/sendPoll",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,question,options,is_anonymous:true,type:"regular",allows_multiple_answers:false}),signal:AbortSignal.timeout(10000)});const j=await r.json();if(!r.ok||!j.ok)throw Error("Telegram poll failed: "+(j.description||r.status));return j.result.message_id;}
 async function telegram(text){const token=process.env.TELEGRAM_BOT_TOKEN,chat=process.env.TELEGRAM_CHANNEL_ID;if(!token||!chat)throw Error("Telegram configuration missing");const r=await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text,parse_mode:"HTML",disable_web_page_preview:true}),signal:AbortSignal.timeout(10000)});const j=await r.json();if(!r.ok||!j.ok)throw Error("Telegram send failed: "+(j.description||r.status));return j.result.message_id;}
 module.exports=async function handler(req,res){if(req.method!=="POST"){res.setHeader("Allow","POST");return res.status(405).json({ok:false,error:"Method not allowed"});}const secret=process.env.CRON_SECRET;if(!secret||req.headers.authorization!=="Bearer "+secret)return res.status(401).json({ok:false,error:"Unauthorized"});
- try{if(req.query&&req.query.launch==="1"){const announcement=["🚀 <b>خبر سار من MALEK TRD</b>","","أحب أشارككم أنني أصبحت جاهزاً لإطلاق موقع <b>MALEK TRD</b>!","اشتغلنا على تطويره وتجهيزه، وبإذن الله قريباً نعلن الإطلاق الرسمي ونشارككم التفاصيل.","","","😄 مين حابب يكون من أوائل الناس اللي يجرّبوا الموقع؟"].join("\n");const messageId=await telegram(announcement);let pollId=null;try{pollId=await telegramPoll("هل تحبّون تجربة موقع MALEK TRD عند إطلاقه؟",["أكيد! أرسلوا لنا خبر الإطلاق 🚀","مهتم، بدي أعرف التفاصيل 👀","حالياً لا، بالتوفيق ❤️"]);}catch(pollError){console.error("Launch poll failed:",pollError);return res.status(502).json({ok:false,announcement_sent:true,message_id:messageId,poll_sent:false,error:"Poll could not be sent"});}return res.status(200).json({ok:true,announcement_sent:true,message_id:messageId,poll_sent:true,poll_message_id:pollId});}if(req.query&&req.query.test==="1"){const id=await telegram(["🧪 <b>MALEK TRD | اختبار إرسال التنبيهات</b>","","📌 <b>خبر تجريبي: مؤشر مديري المشتريات الأمريكي (PMI)</b>","🕒 هذا مثال تجريبي — ليس خبراً اقتصادياً منشوراً ولا قراءة فعلية.","📊 السابق: 51.0","📊 المتوقع: 51.5","📊 الفعلي: بانتظار صدور البيانات","","🟡 <b>الذهب:</b> قد يتعرض لضغط إذا جاءت القراءة أعلى من المتوقع وارتفع الدولار والعائد.","📈 <b>ناسداك:</b> قد يتأثر سلباً بارتفاع العوائد، مع مراعاة تفاصيل البيانات.","💵 <b>الدولار:</b> راقب رد فعل السوق والعوائد.","","✅ إذا وصلتك هذه الرسالة، فالاتصال بين MALEK TRD وTelegram يعمل."].join("\n"));return res.status(200).json({ok:true,test:true,telegram_message_id:id});}const r=await fetchWithRetry(API_BASE,{headers:{Accept:"application/json"}},3);const data=await r.json(),events=Array.isArray(data)?data:Array.isArray(data.events)?data.events:[],now=Date.now();let preSent=0,actualSent=0,skipped=0;
+ try{if(req.query&&req.query.launch==="1"){const announcement=["🚀 <b>خبر سار من MALEK TRD</b>","","حاب أشارككم إني صرت جاهز لإطلاق موقع <b>MALEK TRD</b>!","اشتغلنا عليه وجهزناه، وبإذن الله قريب نعلن موعد الإطلاق الرسمي ونشارككم التفاصيل.","","","😄 مين ودّه يكون من أول الناس اللي يجرّبون الموقع؟"].join("\n");const messageId=await telegram(announcement);let pollId=null;try{pollId=await telegramPoll("ودّك تكون من أوّل اللي يجرّبون موقع MALEK TRD؟",["أكيد! علّمونا أول ما يطلق 🚀","مهتم، أبي أعرف التفاصيل 👀","حالياً لا، الله يوفقكم ❤️"]);}catch(pollError){console.error("Launch poll failed:",pollError);return res.status(502).json({ok:false,announcement_sent:true,message_id:messageId,poll_sent:false,error:"Poll could not be sent"});}return res.status(200).json({ok:true,announcement_sent:true,message_id:messageId,poll_sent:true,poll_message_id:pollId});}if(req.query&&req.query.test==="1"){const id=await telegram(["🧪 <b>MALEK TRD | اختبار إرسال التنبيهات</b>","","📌 <b>خبر تجريبي: مؤشر مديري المشتريات الأمريكي (PMI)</b>","🕒 هذا مثال للتجربة فقط، مو خبر حقيقي ولا أرقام فعلية.","📊 السابق: 51.0","📊 المتوقع: 51.5","📊 الفعلي: بانتظار صدور البيانات","","🟡 <b>الذهب:</b> قد يتعرض لضغط إذا جاءت القراءة أعلى من المتوقع وارتفع الدولار والعائد.","📈 <b>ناسداك:</b> قد يتأثر سلباً بارتفاع العوائد، مع مراعاة تفاصيل البيانات.","💵 <b>الدولار:</b> راقب رد فعل السوق والعوائد.","","✅ إذا وصلتك الرسالة، معناته الربط بين MALEK TRD وتيليغرام شغّال."].join("\n"));return res.status(200).json({ok:true,test:true,telegram_message_id:id});}const r=await fetchWithRetry(API_BASE,{headers:{Accept:"application/json"}},3);const data=await r.json(),events=Array.isArray(data)?data:Array.isArray(data.events)?data.events:[],now=Date.now();let preSent=0,actualSent=0,skipped=0;
  for(const e of events){if(!e||!e.eventId||!e.name||!e.time||String(e.timeMode||"exact").toLowerCase()!=="exact"){skipped++;continue;}if(String(e.countryCode||"").toUpperCase()!=="US"&&String(e.currency||"").toUpperCase()!=="USD")continue;const t=Date.parse(e.time);if(!Number.isFinite(t)){skipped++;continue;}const m=(t-now)/60000;let type,msg;if(m>0&&m<=10.25){type="pre10";msg=pre(e);}else if(m<=0&&m>=-120&&num(e.actual)!==null){type="actual";msg=actual(e);}else continue;
  const fresh=await claim(e,type);if(!fresh)continue;try{const id=await telegram(msg);await sent(String(e.eventId),type,id);if(type==="pre10")preSent++;else actualSent++;}catch(err){await release(String(e.eventId),type);throw err;}}
  return res.status(200).json({ok:true,source:"BiQuote",checked:events.length,preSent,actualSent,skipped});
