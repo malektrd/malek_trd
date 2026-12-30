@@ -68,7 +68,7 @@ function goPage(page){
 
  $("welcome").textContent=titles[page];
 
- if(page==="home"){updateDashboard();if(typeof loadMarketNews==="function")loadMarketNews();}
+ if(page==="home"){updateDashboard();}
  if(page==="news"&&typeof loadMarketNews==="function")loadMarketNews();
  if(page==="accounts")loadTradingAccounts();
  if(page==="trades")loadTrades();
