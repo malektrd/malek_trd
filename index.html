@@ -56,6 +56,7 @@
  <button data-page="accounts" title="حسابات التداول"><span class="nav-icon-shell"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M7 15h3"/></svg></span><span class="nav-label">حسابات التداول</span></button>
  <button data-page="trades" title="سجل الصفقات"><span class="nav-icon-shell"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5V8h4M8 12h8M8 16h5"/></svg></span><span class="nav-label">سجل الصفقات</span></button>
   <button data-page="analytics" title="تحليل الأداء"><span class="nav-icon-shell"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/><path d="M16 6h4v4"/></svg></span><span class="nav-label">تحليل الأداء</span></button>
+  <button data-page="news" title="مركز الأخبار"><span class="nav-icon-shell"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 1 4 16.5z"/><path d="M4 6h16M8 10h8M8 13.5h8M8 17h5"/></svg></span><span class="nav-label">مركز الأخبار</span></button>
  
 <button data-page="notes" title="ملاحظاتي"><span class="nav-icon-shell"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5V8h4M8 12h8M8 16h8"/></svg></span><span class="nav-label">ملاحظاتي</span></button> <button id="logoutBtn" class="secondary" title="تسجيل الخروج"><span class="nav-icon-shell"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10"/><path d="M14 8l4 4-4 4M18 12H9"/></svg></span><span class="logout-label">تسجيل الخروج</span></button>
 <div class="social-links">
@@ -154,6 +155,15 @@
   </div>
  </div>
 
+ <section class="market-news-dashboard panel" aria-labelledby="dashboardNewsTitle">
+  <div class="market-news-heading">
+   <div><span class="dashboard-eyebrow">MARKET INTELLIGENCE</span><h2 id="dashboardNewsTitle">أهم أخبار الأسواق</h2><p>متابعة عناوين الذهب والاقتصاد الأمريكي وناسداك من مصادر إخبارية.</p></div>
+   <div class="market-news-actions"><span id="marketNewsStatus" class="market-news-status">مصادر الأخبار</span><button type="button" class="secondary news-refresh-btn" data-news-refresh aria-label="تحديث الأخبار">↻ تحديث</button><button type="button" class="secondary" onclick="goPage('news')">مركز الأخبار ←</button></div>
+  </div>
+  <div id="dashboardNewsFeed" class="dashboard-news-feed" aria-live="polite"><div class="news-empty">جارٍ تحميل الأخبار…</div></div>
+  <div class="market-news-disclaimer"><span>ⓘ</span> تصنيف التأثير آلي لتسهيل الفرز، وليس توقعاً لحركة السوق أو توصية تداول.</div>
+ </section>
+
  <section class="trading-calendar panel" id="tradingCalendar" aria-labelledby="calendarTitle">
   <div class="calendar-heading">
    <div><span class="calendar-eyebrow">TRADING ACTIVITY</span><h2 id="calendarTitle">تقويم التداول التفاعلي</h2><p>استكشف نشاطك ونتائج صفقاتك يوماً بيوم</p></div>
@@ -189,6 +199,31 @@
   </div>
  </section>
  <div class="section panel dashboard-recent-section"><div class="dashboard-section-heading"><div><span class="dashboard-eyebrow">LATEST ACTIVITY</span><h2>آخر الصفقات</h2></div><button type="button" class="secondary" onclick="goPage('trades')">عرض سجل الصفقات</button></div><div id="recentTrades" class="empty">جارٍ التحميل...</div></div>
+</section>
+
+<!-- Market news center -->
+<section id="page-news" class="page market-news-page">
+ <header class="market-news-page-heading">
+  <div><span class="dashboard-eyebrow">MALEK TRD / MARKET INTELLIGENCE</span><h2>مركز الأخبار الاقتصادية</h2><p>عناوين مختارة لمتابعة الذهب وناسداك والدولار ومحركات الأسواق الأمريكية.</p></div>
+  <div class="market-news-page-tools"><span id="marketNewsUpdated">بانتظار التحديث</span><button type="button" class="primary" data-news-refresh>↻ تحديث الأخبار</button></div>
+ </header>
+ <section class="market-news-overview">
+  <article><span class="news-overview-icon">◉</span><div><strong>تغطية الأسواق</strong><small>الذهب · ناسداك · الدولار</small></div></article>
+  <article><span class="news-overview-icon">◷</span><div><strong>أحدث العناوين</strong><small>مرتبة حسب وقت النشر</small></div></article>
+  <article><span class="news-overview-icon">!</span><div><strong>تصنيف التأثير</strong><small>مؤشر آلي للمساعدة في الفرز</small></div></article>
+ </section>
+ <section class="market-news-panel panel">
+  <div class="market-news-list-heading"><div><h3>آخر الأخبار</h3><p>افتح الخبر لقراءة التفاصيل لدى الناشر الأصلي.</p></div><span id="marketNewsCount">—</span></div>
+  <div class="market-news-filters" role="group" aria-label="تصفية الأخبار">
+   <button type="button" data-news-filter="all" class="is-active" aria-pressed="true">كل الأخبار</button>
+   <button type="button" data-news-filter="gold" aria-pressed="false">الذهب</button>
+   <button type="button" data-news-filter="nasdaq" aria-pressed="false">ناسداك</button>
+   <button type="button" data-news-filter="macro" aria-pressed="false">الدولار والاقتصاد</button>
+  </div>
+  <div id="marketNewsFeed" class="market-news-feed" aria-live="polite"><div class="news-empty">جارٍ تحميل الأخبار…</div></div>
+  <footer class="market-news-footer"><span>المصدر: Google News RSS · آخر 7 أيام</span><span>الأوقات بتوقيت الرياض</span></footer>
+ </section>
+ <aside class="market-news-risk-note"><strong>ملاحظة تداولية:</strong> الخبر وحده ليس إشارة دخول. راقب توقيت الإصدار، والسيولة، واتساع السبريد، وتأكيد حركة السعر قبل اتخاذ القرار.</aside>
 </section>
 
 <!-- Accounts -->
@@ -338,6 +373,7 @@
 <script src="/assets/js/trades.js?v=20261223-ledger3"></script>
 <script src="/assets/js/analytics.js?v=20261230-dashboard4"></script>
 <script src="/assets/js/calendar.js?v=20261230-dashboard1"></script>
+<script src="/assets/js/news.js?v=20261230-news1"></script>
 
 <script src="/assets/js/profile.js?v=20261222-3"></script>
 
