@@ -67,15 +67,17 @@
   }
   articles.forEach(article=>host.append(makeArticle(article,compact)));
  }
- function filteredArticles(){
-  if(state.filter==="all")return state.articles;
-  return state.articles.filter(item=>item.category===state.filter);
+ function filteredArticles(market){
+  return state.articles.filter(item=>(item.market||"global")===market&&(market==="saudi"||state.filter==="all"||item.category===state.filter));
  }
  function render(){
-  const fullList=$("globalNewsFeed");
+  const globalList=$("globalNewsFeed");
+  const saudiList=$("saudiNewsFeed");
   const updated=$("marketNewsUpdated");
-    const articles=filteredArticles();
-  if(fullList)renderList(fullList,articles,false);
+  const articles=filteredArticles("global");
+  const saudiArticles=filteredArticles("saudi");
+  if(globalList)renderList(globalList,articles,false);
+  if(saudiList)renderList(saudiList,saudiArticles,false);
   if(updated)updated.textContent=state.updatedAt?"آخر تحديث: "+dateLabel(state.updatedAt):"بانتظار التحديث";
   document.querySelectorAll("[data-news-filter]").forEach(button=>{
    const active=button.dataset.newsFilter===state.filter;
@@ -84,8 +86,8 @@
   });
   const count=$("marketNewsCount");
   if(count)count.textContent=articles.length+" خبر";
-   const saudiCount=$("saudiNewsCount");
-   if(saudiCount)saudiCount.textContent=saudiArticles.length+" خبر";
+  const saudiCount=$("saudiNewsCount");
+  if(saudiCount)saudiCount.textContent=saudiArticles.length+" خبر";
  }
  async function loadMarketNews(options={}){
   const force=Boolean(options.force);
