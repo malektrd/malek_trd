@@ -35,6 +35,17 @@
   const top=el("div","news-item-meta");
   top.append(el("span","news-category",categoryLabels[article.category]||"أسواق"));
   top.append(el("span","news-impact "+(impactClass[article.impact]||"is-low"),impactLabels[article.impact]||"متابعة"));
+  const sentiment=article.sentiment||{};
+  const sentimentRow=el("div","news-sentiment");
+  [["gold","الذهب"],["nasdaq","ناسداك"]].forEach(([asset,label])=>{
+   const view=sentiment[asset]||{direction:"neutral",label:"محايد / غير واضح",reason:"لا توجد دلالة اتجاهية كافية."};
+   const direction=["positive","negative","neutral"].includes(view.direction)?view.direction:"neutral";
+   const symbol=direction==="positive"?"↑":direction==="negative"?"↓":"↔";
+   const chip=el("span","news-bias is-"+direction,label+" "+symbol+" "+view.label);
+   chip.title=view.reason||"تقييم آلي لاتجاه الخبر المحتمل";
+   chip.setAttribute("aria-label",label+": "+view.label+". "+(view.reason||""));
+   sentimentRow.append(chip);
+  });
   const title=el("a","news-item-title",article.title);
   title.href=article.url;
   title.target="_blank";
@@ -43,7 +54,7 @@
   const foot=el("div","news-item-foot");
   foot.append(el("span","news-source",article.source||"المصدر"));
   foot.append(el("time","news-date",relativeLabel(article.publishedAt)));
-  card.append(top,title,foot);
+  card.append(top,sentimentRow,title,foot);
   return card;
  }
  function renderList(host,articles,compact){
