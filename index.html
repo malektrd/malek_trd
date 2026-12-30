@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/styles.css?v=20261230-events1">
+<link rel="stylesheet" href="/assets/css/styles.css?v=20261230-markets2">
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -195,7 +195,7 @@
 <!-- Market news center -->
 <section id="page-news" class="page market-news-page">
  <header class="market-news-page-heading">
-  <div><span class="dashboard-eyebrow">MALEK TRD / MARKET INTELLIGENCE</span><h2>مركز الأخبار الاقتصادية</h2><p>عناوين مختارة لمتابعة الذهب وناسداك والدولار ومحركات الأسواق الأمريكية.</p></div>
+  <div><span class="dashboard-eyebrow">MALEK TRD / MARKET INTELLIGENCE</span><h2>مركز الأخبار الاقتصادية</h2><p>عناوين مختارة لمتابعة السوق السعودي، وأخبار الذهب وناسداك العالمية المرتبطة بترامب والصين واليابان والولايات المتحدة.</p></div>
   <div class="market-news-page-tools"><span id="marketNewsUpdated">بانتظار التحديث</span><button type="button" class="primary" data-news-refresh>↻ تحديث الأخبار</button></div>
  </header>
  <section class="market-news-overview">
@@ -210,15 +210,20 @@
   <footer class="market-news-footer"><span>المصدر: biquote Economic Calendar</span><span>جميع المواعيد بتوقيت الرياض</span></footer>
  </section>
  <section class="market-news-panel panel">
-  <div class="market-news-list-heading"><div><h3>آخر الأخبار</h3><p>افتح الخبر لقراءة التفاصيل لدى الناشر الأصلي.</p></div><span id="marketNewsCount">—</span></div>
-  <div class="market-news-filters" role="group" aria-label="تصفية الأخبار">
-   <button type="button" data-news-filter="all" class="is-active" aria-pressed="true">كل الأخبار</button>
+  <div class="market-news-list-heading"><div><h3>السوق العالمي · الذهب وناسداك</h3><p>تغطية مركزة لأخبار ترامب والصين واليابان والولايات المتحدة فقط.</p></div><span id="marketNewsCount">—</span></div>
+  <div class="market-news-filters" role="group" aria-label="تصفية أخبار السوق العالمي">
+   <button type="button" data-news-filter="all" class="is-active" aria-pressed="true">كل العالمي</button>
    <button type="button" data-news-filter="gold" aria-pressed="false">الذهب</button>
    <button type="button" data-news-filter="nasdaq" aria-pressed="false">ناسداك</button>
-   <button type="button" data-news-filter="macro" aria-pressed="false">الدولار والاقتصاد</button>
+   <button type="button" data-news-filter="macro" aria-pressed="false">ترامب · الصين · اليابان · أمريكا</button>
   </div>
-  <div id="marketNewsFeed" class="market-news-feed" aria-live="polite"><div class="news-empty">جارٍ تحميل الأخبار…</div></div>
+  <div id="globalNewsFeed" class="market-news-feed" aria-live="polite"><div class="news-empty">جارٍ تحميل الأخبار العالمية…</div></div>
   <footer class="market-news-footer"><span>المصدر: Google News RSS · آخر 7 أيام</span><span>الأوقات بتوقيت الرياض</span></footer>
+ </section>
+ <section class="market-news-panel panel saudi-news-panel">
+  <div class="market-news-list-heading"><div><h3>السوق السعودي</h3><p>الاقتصاد السعودي، ساما، أرامكو، النفط، وتداول السعودية.</p></div><span id="saudiNewsCount">—</span></div>
+  <div id="saudiNewsFeed" class="market-news-feed" aria-live="polite"><div class="news-empty">جارٍ تحميل أخبار السوق السعودي…</div></div>
+  <footer class="market-news-footer"><span>المصدر: Google News RSS · أخبار محلية مختارة</span><span>الأوقات بتوقيت الرياض</span></footer>
  </section>
  <aside class="market-news-risk-note"><strong>ملاحظة تداولية:</strong> الخبر وحده ليس إشارة دخول. راقب توقيت الإصدار، والسيولة، واتساع السبريد، وتأكيد حركة السعر قبل اتخاذ القرار.</aside>
 </section>
@@ -370,7 +375,7 @@
 <script src="/assets/js/trades.js?v=20261230-security1"></script>
 <script src="/assets/js/analytics.js?v=20261230-dashboard4"></script>
 <script src="/assets/js/calendar.js?v=20261230-dashboard1"></script>
-<script src="/assets/js/news.js?v=20261230-events1"></script>
+<script src="/assets/js/news.js?v=20261230-markets2"></script>
 
 <script src="/assets/js/profile.js?v=20261222-3"></script>
 
