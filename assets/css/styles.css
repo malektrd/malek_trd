@@ -2014,3 +2014,54 @@ html{font-variant-numeric:lining-nums tabular-nums}
 .trading-score-summary small{color:#8199a7;font-size:10px;line-height:1.6}
 @media(max-width:1100px){.dashboard-primary-charts{grid-template-columns:1fr}.trading-score-layout{grid-template-columns:minmax(0,1fr) minmax(150px,.7fr)}}
 @media(max-width:620px){.trading-score-layout{grid-template-columns:1fr}.trading-score-summary{border-inline-start:0;border-top:1px solid rgba(145,170,181,.13)}.trading-score-chart-area{height:250px}}
+
+/* Light appearance: harmonized dashboard analytics surfaces and chart contrast. */
+html[data-theme="light"] #dashboard .dashboard-primary-charts .analytics-chart-card,
+html[data-theme="light"] #dashboard .analytics-chart-card{
+ background:linear-gradient(150deg,#ffffff 0%,#f7fbfa 100%)!important;
+ border:1px solid #d8e6e5!important;
+ box-shadow:0 10px 28px rgba(25,62,68,.055)!important;
+ color:#193943!important;
+}
+html[data-theme="light"] #dashboard .analytics-chart-header h3{
+ color:#193943!important;
+}
+html[data-theme="light"] #dashboard .analytics-chart-header p{
+ color:#647d84!important;
+}
+html[data-theme="light"] #dashboard .chart-tag{
+ background:#e8f5f0!important;
+ border-color:#c8e5d9!important;
+ color:#087e60!important;
+}
+html[data-theme="light"] #dashboard .trade-time-empty{
+ color:#526b73!important;
+ background:rgba(255,255,255,.94)!important;
+ border:1px dashed #c8dcd8!important;
+}
+html[data-theme="light"] #dashboard .trading-score-summary{
+ border-color:#dce8e7!important;
+}
+html[data-theme="light"] #dashboard .trading-score-number,
+html[data-theme="light"] #dashboard .trading-score-number span{
+ color:#637b83!important;
+}
+html[data-theme="light"] #dashboard .trading-score-number strong{
+ color:#173943!important;
+}
+html[data-theme="light"] #dashboard .trading-score-meter{
+ background:#e5efed!important;
+}
+html[data-theme="light"] #dashboard .trading-score-summary p{
+ color:#38565e!important;
+}
+html[data-theme="light"] #dashboard .trading-score-summary small{
+ color:#71868c!important;
+}
+html[data-theme="light"] #dashboard .analytics-chart-card canvas{
+ filter:none!important;
+}
+html[data-theme="light"] #dashboard .dashboard-primary-charts .analytics-chart-card:hover{
+ border-color:#b9d9d0!important;
+ box-shadow:0 14px 32px rgba(25,100,82,.08)!important;
+}
