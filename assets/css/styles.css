@@ -2158,3 +2158,49 @@ html[data-theme="light"] #dashboard aside #logoutBtn .nav-icon-shell{
  #dashboard aside button .nav-icon{width:17px;height:17px}
  #dashboard aside #logoutBtn .nav-icon-shell{width:32px;height:32px;flex-basis:32px}
 }
+
+
+/* Stronger, unmistakable navigation icon treatment (desktop and mobile). */
+#dashboard aside button > .nav-icon-shell{
+ width:40px!important;height:40px!important;min-width:40px!important;
+ flex:0 0 40px!important;display:grid!important;place-items:center!important;
+ box-sizing:border-box!important;border-radius:12px!important;
+ background:#102c36!important;border:1px solid #214651!important;
+ color:#b6cbd1!important;
+}
+#dashboard aside button > .nav-icon-shell > .nav-icon{
+ width:21px!important;height:21px!important;
+ stroke:currentColor!important;stroke-width:1.85!important;
+ fill:none!important;opacity:1!important;
+}
+#dashboard aside button:hover > .nav-icon-shell{
+ background:#123f43!important;border-color:#287968!important;color:#7be6c6!important;
+}
+#dashboard aside button.active > .nav-icon-shell{
+ background:linear-gradient(145deg,#0b5949,#103d40)!important;
+ border-color:#19a982!important;color:#45e2b4!important;
+ box-shadow:0 0 0 3px rgba(0,214,160,.10),0 5px 14px rgba(0,214,160,.10)!important;
+}
+html[data-theme="light"] #dashboard aside button > .nav-icon-shell{
+ background:#ffffff!important;border:1px solid #d6e5e1!important;
+ color:#55727a!important;box-shadow:0 2px 6px rgba(22,61,64,.04)!important;
+}
+html[data-theme="light"] #dashboard aside button:hover > .nav-icon-shell{
+ background:#e8f6f0!important;border-color:#a9d8c5!important;color:#087d5d!important;
+}
+html[data-theme="light"] #dashboard aside button.active > .nav-icon-shell{
+ background:linear-gradient(145deg,#d5f1e5,#effaf5)!important;
+ border-color:#8fcfb5!important;color:#007e60!important;
+ box-shadow:0 0 0 3px rgba(0,126,96,.08),0 5px 14px rgba(0,126,96,.08)!important;
+}
+#dashboard aside #logoutBtn > .nav-icon-shell{
+ background:#38202a!important;border-color:#70404b!important;color:#ef9ba8!important;
+}
+html[data-theme="light"] #dashboard aside #logoutBtn > .nav-icon-shell{
+ background:#fff0f2!important;border-color:#efcbd2!important;color:#b34459!important;
+}
+@media(max-width:700px){
+ #dashboard aside button > .nav-icon-shell{width:32px!important;height:32px!important;min-width:32px!important;flex-basis:32px!important;border-radius:10px!important}
+ #dashboard aside button > .nav-icon-shell > .nav-icon{width:18px!important;height:18px!important}
+ #dashboard aside #logoutBtn > .nav-icon-shell{width:34px!important;height:34px!important;min-width:34px!important;flex-basis:34px!important}
+}
