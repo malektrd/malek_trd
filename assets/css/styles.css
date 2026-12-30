@@ -2204,3 +2204,146 @@ html[data-theme="light"] #dashboard aside #logoutBtn > .nav-icon-shell{
  #dashboard aside button > .nav-icon-shell > .nav-icon{width:18px!important;height:18px!important}
  #dashboard aside #logoutBtn > .nav-icon-shell{width:34px!important;height:34px!important;min-width:34px!important;flex-basis:34px!important}
 }
+
+
+/* MALEK TRD — Market Intelligence / News Center */
+#dashboard .market-news-dashboard,.market-news-panel{
+ background:linear-gradient(145deg,rgba(12,31,42,.96),rgba(7,22,31,.98));
+ border:1px solid rgba(105,145,158,.20);
+ border-radius:20px;padding:22px;margin-top:22px;
+ box-shadow:0 14px 36px rgba(0,0,0,.10);
+}
+.market-news-heading,.market-news-page-heading,.market-news-list-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:18px;
+}
+.market-news-heading h2,.market-news-page-heading h2{
+ margin:6px 0;font-size:22px;color:var(--text,#f3f7fa);
+}
+.market-news-heading p,.market-news-page-heading p,.market-news-list-heading p{
+ margin:4px 0 0;color:var(--muted,#8fa7b3);font-size:13px;
+}
+.market-news-actions,.market-news-page-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.market-news-status,.market-news-page-tools>span{
+ color:var(--muted,#8fa7b3);font-size:12px;
+}
+.news-refresh-btn{display:inline-flex;align-items:center;gap:6px}
+.dashboard-news-feed{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px;
+}
+.news-item{
+ min-width:0;padding:16px;border-radius:14px;
+ background:rgba(255,255,255,.035);border:1px solid rgba(128,158,169,.16);
+ display:flex;flex-direction:column;gap:10px;transition:border-color .18s ease,transform .18s ease,background .18s ease;
+}
+.news-item:hover{border-color:rgba(0,214,160,.38);background:rgba(0,214,160,.045);transform:translateY(-1px)}
+.news-item-meta,.news-item-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.news-category,.news-impact{
+ display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;
+ font-size:11px;font-weight:700;line-height:1.5;
+}
+.news-category{background:rgba(0,214,160,.09);color:#52d9b1;border:1px solid rgba(0,214,160,.15)}
+.news-impact.is-high{background:rgba(231,77,99,.12);color:#ff8798;border:1px solid rgba(231,77,99,.2)}
+.news-impact.is-medium{background:rgba(218,164,65,.12);color:#e8bd69;border:1px solid rgba(218,164,65,.2)}
+.news-impact.is-low{background:rgba(119,151,166,.12);color:#a7bdc6;border:1px solid rgba(119,151,166,.18)}
+.news-item-title{color:var(--text,#f1f6f8);font-size:14px;line-height:1.8;font-weight:650;text-decoration:none}
+.news-item-title:hover{color:#42d9ad;text-decoration:underline;text-underline-offset:3px}
+.news-item-foot{color:var(--muted,#829aa5);font-size:11px}
+.news-source{font-weight:600;color:var(--muted,#9db0b8)}
+.news-empty{
+ grid-column:1/-1;padding:24px;text-align:center;color:var(--muted,#8fa7b3);
+ border:1px dashed rgba(128,158,169,.24);border-radius:14px;background:rgba(255,255,255,.025);font-size:13px;
+}
+.market-news-disclaimer{
+ display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding-top:13px;
+ border-top:1px solid rgba(128,158,169,.14);color:var(--muted,#829aa5);font-size:11px;line-height:1.7;
+}
+.market-news-disclaimer span{color:#39cda1;font-weight:800}
+.market-news-page{padding-bottom:28px}
+.market-news-page-heading{margin:8px 0 20px}
+.market-news-overview{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px;
+}
+.market-news-overview article{
+ display:flex;align-items:center;gap:12px;padding:16px;border-radius:15px;
+ background:var(--panel,rgba(13,32,43,.92));border:1px solid var(--border,rgba(128,158,169,.18));
+}
+.news-overview-icon{
+ width:40px;height:40px;display:grid;place-items:center;flex:0 0 40px;
+ border-radius:12px;background:rgba(0,214,160,.10);color:#42d9ad;font-size:19px;font-weight:800;
+}
+.market-news-overview strong,.market-news-overview small{display:block}
+.market-news-overview strong{font-size:13px;color:var(--text,#f1f6f8)}
+.market-news-overview small{margin-top:4px;color:var(--muted,#8fa7b3);font-size:11px}
+.market-news-panel{margin-top:0}
+.market-news-list-heading h3{margin:0;color:var(--text,#f1f6f8);font-size:19px}
+.market-news-list-heading>span{color:#40d5aa;font-size:12px;font-weight:700}
+.market-news-filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
+.market-news-filters button{
+ padding:8px 14px;border-radius:999px;background:rgba(128,158,169,.09);
+ border:1px solid rgba(128,158,169,.18);color:var(--muted,#9eb2bb);font-size:12px;
+}
+.market-news-filters button.is-active{
+ background:rgba(0,214,160,.13);border-color:rgba(0,214,160,.35);color:#43d9ad;
+}
+.market-news-feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.market-news-feed .news-item{padding:18px}
+.market-news-feed .news-item-title{font-size:15px}
+.market-news-footer{
+ display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ padding-top:15px;margin-top:16px;border-top:1px solid rgba(128,158,169,.14);
+ color:var(--muted,#8199a4);font-size:11px;
+}
+.market-news-risk-note{
+ margin-top:14px;padding:14px 16px;border-radius:13px;
+ background:rgba(218,164,65,.07);border:1px solid rgba(218,164,65,.18);
+ color:var(--muted,#aebcc1);font-size:12px;line-height:1.8;
+}
+.market-news-risk-note strong{color:#e8bd69}
+html[data-theme="light"] #dashboard .market-news-dashboard,
+html[data-theme="light"] .market-news-panel{
+ background:linear-gradient(145deg,#ffffff,#f7fbfa)!important;
+ border-color:#d9e7e5!important;box-shadow:0 10px 28px rgba(25,62,68,.055)!important;
+}
+html[data-theme="light"] .market-news-heading h2,
+html[data-theme="light"] .market-news-page-heading h2,
+html[data-theme="light"] .market-news-list-heading h3,
+html[data-theme="light"] .market-news-overview strong{color:#193943}
+html[data-theme="light"] .market-news-heading p,
+html[data-theme="light"] .market-news-page-heading p,
+html[data-theme="light"] .market-news-list-heading p,
+html[data-theme="light"] .market-news-status,
+html[data-theme="light"] .market-news-page-tools>span{color:#71868c}
+html[data-theme="light"] .news-item{
+ background:#ffffff;border-color:#dfeae8;
+}
+html[data-theme="light"] .news-item:hover{background:#f6fcf9;border-color:#a9d8c5}
+html[data-theme="light"] .news-item-title{color:#193943}
+html[data-theme="light"] .news-item-title:hover{color:#087e60}
+html[data-theme="light"] .news-source{color:#526b73}
+html[data-theme="light"] .news-item-foot{color:#71868c}
+html[data-theme="light"] .news-category{background:#e8f5f0;border-color:#c8e5d9;color:#087e60}
+html[data-theme="light"] .news-impact.is-high{background:#fff0f2;border-color:#f2d0d7;color:#b83f56}
+html[data-theme="light"] .news-impact.is-medium{background:#fff7e9;border-color:#f0dfb9;color:#936a1c}
+html[data-theme="light"] .news-impact.is-low{background:#f0f4f5;border-color:#dce6e8;color:#617780}
+html[data-theme="light"] .news-empty{background:#fbfdfd;border-color:#d5e4e2;color:#71868c}
+html[data-theme="light"] .market-news-overview article{background:#ffffff;border-color:#dfeae8}
+html[data-theme="light"] .news-overview-icon{background:#e8f5f0;color:#087e60}
+html[data-theme="light"] .market-news-filters button{background:#f2f6f6;border-color:#dce7e5;color:#617780}
+html[data-theme="light"] .market-news-filters button.is-active{background:#e2f4ed;border-color:#b9dfce;color:#087e60}
+html[data-theme="light"] .market-news-disclaimer{border-color:#e2ebea;color:#71868c}
+html[data-theme="light"] .market-news-footer{border-color:#e2ebea;color:#71868c}
+html[data-theme="light"] .market-news-risk-note{background:#fffaf0;border-color:#f0e1bd;color:#667a80}
+html[data-theme="light"] .market-news-risk-note strong{color:#936a1c}
+@media(max-width:900px){
+ .market-news-heading,.market-news-page-heading{align-items:flex-start;flex-direction:column}
+ .market-news-actions{width:100%}
+ .market-news-overview{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+ .dashboard-news-feed,.market-news-feed{grid-template-columns:1fr}
+ #dashboard .market-news-dashboard,.market-news-panel{padding:15px;border-radius:16px}
+ .market-news-actions button{flex:1}
+ .market-news-page-tools{width:100%;justify-content:space-between}
+ .market-news-page-tools button{flex:1}
+ .news-item{padding:14px}
+}
