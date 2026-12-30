@@ -1998,3 +1998,19 @@ html{font-variant-numeric:lining-nums tabular-nums}
 .trade-time-empty[hidden]{display:none}
 @media(max-width:1100px){.dashboard-primary-charts{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-time-performance-card{grid-column:1/-1}}
 @media(max-width:900px){.dashboard-primary-charts{grid-template-columns:1fr}.trade-time-performance-card{grid-column:auto}}
+
+/* Trading score radar card */
+.dashboard-primary-charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trading-score-card{min-width:0}
+.trading-score-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(145px,.75fr);align-items:center;gap:10px}
+.trading-score-chart-area{height:280px;min-width:0}
+.trading-score-summary{min-width:0;padding:12px;border-inline-start:1px solid rgba(145,170,181,.13)}
+.trading-score-number{display:flex;align-items:baseline;gap:6px;color:#8da6b5}
+.trading-score-number strong{font-size:clamp(30px,3vw,42px);line-height:1;color:#f3f8fb;font-variant-numeric:tabular-nums}
+.trading-score-number span{font-size:12px}
+.trading-score-meter{height:8px;margin:14px 0 10px;overflow:hidden;border-radius:20px;background:rgba(145,170,181,.13)}
+.trading-score-meter i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e8b65b,#8270ce,#20bd91);transition:width .25s ease}
+.trading-score-summary p{margin:0 0 7px;color:#d7e4e9;font-size:12px;line-height:1.7}
+.trading-score-summary small{color:#8199a7;font-size:10px;line-height:1.6}
+@media(max-width:1100px){.dashboard-primary-charts{grid-template-columns:1fr}.trading-score-layout{grid-template-columns:minmax(0,1fr) minmax(150px,.7fr)}}
+@media(max-width:620px){.trading-score-layout{grid-template-columns:1fr}.trading-score-summary{border-inline-start:0;border-top:1px solid rgba(145,170,181,.13)}.trading-score-chart-area{height:250px}}
