@@ -1,10 +1,14 @@
 "use strict";
 
 const FEEDS = [
-  { category: "gold", query: '(gold OR XAUUSD OR bullion OR الذهب OR أسعار الذهب)' },
-  { category: "central-banks", query: '("Federal Reserve" OR FOMC OR "interest rates" OR "الاحتياطي الفيدرالي" OR الفائدة)' },
-  { category: "us-data", query: '(CPI OR PCE OR NFP OR "US inflation" OR "US jobs" OR التضخم OR الوظائف الأمريكية)' },
-  { category: "nasdaq-usd", query: '(Nasdaq OR NAS100 OR "US dollar" OR "Treasury yields" OR ناسداك OR الدولار)' }
+  { category: "gold", query: "(gold OR XAUUSD OR bullion)", locale: "en-US", region: "US", edition: "US:en" },
+  { category: "gold", query: "(الذهب OR أسعار الذهب)", locale: "ar", region: "SA", edition: "SA:ar" },
+  { category: "central-banks", query: '("Federal Reserve" OR FOMC OR "interest rate decision")', locale: "en-US", region: "US", edition: "US:en" },
+  { category: "central-banks", query: "(الفيدرالي OR \"الاحتياطي الفيدرالي\" OR الفائدة الأمريكية)", locale: "ar", region: "SA", edition: "SA:ar" },
+  { category: "us-data", query: '(CPI OR PCE OR "nonfarm payrolls" OR "US inflation")', locale: "en-US", region: "US", edition: "US:en" },
+  { category: "us-data", query: "(التضخم الأمريكي OR الوظائف الأمريكية)", locale: "ar", region: "SA", edition: "SA:ar" },
+  { category: "nasdaq-usd", query: '(Nasdaq OR NAS100 OR "US stocks" OR "Treasury yields")', locale: "en-US", region: "US", edition: "US:en" },
+  { category: "nasdaq-usd", query: "(ناسداك OR الدولار الأمريكي)", locale: "ar", region: "SA", edition: "SA:ar" }
 ];
 
 function decodeXml(value) {
@@ -56,15 +60,19 @@ function parseFeed(xml, category) {
     const title = readTag(item, "title");
     const link = safeHttpsUrl(readTag(item, "link"));
     const publishedAt = Date.parse(readTag(item, "pubDate"));
-    const source = readTag(item, "source") || "Google News";
-    if (!title || !link || !Number.isFinite(publishedAt)) continue;
+    let source = readTag(item, "source") || "Google News";
+    if (source.startsWith("http://") || source.startsWith("https://")) {
+      try { source = new URL(source).hostname.replace(/^www\./, ""); } catch (_) { source = "Google News"; }
+    }
+    const cleanTitle = title.replace(/\s+-\s+https?:\/\/\S+$/i, "").replace(/\s+/g, " ").trim();
+    if (!cleanTitle || !link || !Number.isFinite(publishedAt)) continue;
     items.push({
-      title: title.replace(/\\s+/g, " ").slice(0, 260),
+      title: cleanTitle.slice(0, 260),
       url: link,
       source: source.slice(0, 100),
       publishedAt: new Date(publishedAt).toISOString(),
-      category: classifyAsset(title, category),
-      impact: classifyImpact(title)
+      category: classifyAsset(cleanTitle, category),
+      impact: classifyImpact(cleanTitle)
     });
   }
   return items;
@@ -82,7 +90,7 @@ module.exports = async function handler(req, res) {
   try {
     const results = await Promise.all(FEEDS.map(async feed => {
       const query = encodeURIComponent(feed.query + " when:7d");
-      const url = "https://news.google.com/rss/search?q=" + query + "&hl=ar&gl=SA&ceid=SA:ar";
+      const url = "https://news.google.com/rss/search?q=" + query + "&hl=" + feed.locale + "&gl=" + feed.region + "&ceid=" + feed.edition;
       const response = await fetch(url, {
         headers: { "User-Agent": "MALEK-TRD-NewsCenter/1.0 (+https://malektrd.vercel.app)" },
         signal: AbortSignal.timeout(9000)
@@ -93,7 +101,7 @@ module.exports = async function handler(req, res) {
 
     const seen = new Set();
     const articles = results.flat().filter(article => {
-      const key = article.title.toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, "").slice(0, 100);
+      const key = article.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 100);
       if (!key || seen.has(key)) return false;
       seen.add(key);
       return true;
