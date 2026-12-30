@@ -124,7 +124,7 @@ function safeHttpsUrl(value) {
   }
 }
 
-function parseFeed(xml, category) {
+function parseFeed(xml, feed) {
   const items = [];
   const matches = String(xml || "").match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi) || [];
   for (const item of matches) {
@@ -146,7 +146,8 @@ function parseFeed(xml, category) {
       url: link,
       source: source.slice(0, 100),
       publishedAt: new Date(publishedAt).toISOString(),
-      category: classifyAsset(cleanTitle, category),
+      market: feed.market || "global",
+      category: feed.market === "saudi" ? "saudi" : classifyAsset(cleanTitle, feed.category),
       impact: classifyImpact(cleanTitle),
       sentiment: {
         gold: evaluateAssetBias(cleanTitle, "gold"),
@@ -175,7 +176,7 @@ module.exports = async function handler(req, res) {
         signal: AbortSignal.timeout(9000)
       });
       if (!response.ok) throw new Error("News feed unavailable");
-      return parseFeed(await response.text(), feed.category);
+      return parseFeed(await response.text(), feed);
     }));
     const successfulFeeds = results.filter(result => result.status === "fulfilled");
     const failedFeeds = results.length - successfulFeeds.length;
@@ -195,7 +196,7 @@ module.exports = async function handler(req, res) {
       source: "Google News RSS",
       feedsAvailable: successfulFeeds.length,
       feedsUnavailable: failedFeeds,
-      note: "Impact and asset sentiment are rule-based headline assessments, not forecasts or trading recommendations."
+      note: "Saudi market news is separated from global trading news. Global coverage is focused on Trump, China, Japan and the United States. Headline sentiment is a rule-based assessment, not a forecast or trading recommendation."
     });
   } catch (error) {
     console.error("Market news fetch failed:", error);
