@@ -6,7 +6,7 @@
   all:"الكل",gold:"الذهب",nasdaq:"ناسداك",macro:"الدولار والاقتصاد",
   high:"عالي التأثير",medium:"متوسط التأثير",low:"متابعة"
  };
- const categoryLabels={gold:"الذهب",nasdaq:"ناسداك",macro:"الاقتصاد الأمريكي"};
+ const categoryLabels={gold:"الذهب",nasdaq:"ناسداك",macro:"الاقتصاد الأمريكي",saudi:"السوق السعودي"};
  const impactLabels={high:"تأثير مرتفع",medium:"تأثير متوسط",low:"متابعة"};
  const impactClass={high:"is-high",medium:"is-medium",low:"is-low"};
  const $=id=>document.getElementById(id);
@@ -71,7 +71,7 @@
   return state.articles.filter(item=>item.category===state.filter);
  }
  function render(){
-  const fullList=$("marketNewsFeed");
+  const fullList=$("globalNewsFeed");
   const updated=$("marketNewsUpdated");
     const articles=filteredArticles();
   if(fullList)renderList(fullList,articles,false);
@@ -82,7 +82,7 @@
    button.setAttribute("aria-pressed",String(active));
   });
   const count=$("marketNewsCount");
-  if(count)count.textContent=articles.length+" خبر";
+  if(count)count.textContent=articles.length+" عالمي · "+saudiArticles.length+" سعودي";
  }
  async function loadMarketNews(options={}){
   const force=Boolean(options.force);
