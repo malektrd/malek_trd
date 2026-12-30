@@ -31,8 +31,8 @@ function readTag(xml, tag) {
 
 function classifyImpact(title) {
   const text = String(title || "").toLowerCase();
-  if (/fomc|federal reserve|fed rate|interest rate decision|cpi|pce|nonfarm|payrolls|inflation report|central bank decision|الحرب|تصعيد عسكري|قرار الفائدة|الفيدرالي|التضخم/.test(text)) return "high";
-  if (/jobs|unemployment|retail sales|gdp|pmi|ism|treasury yield|bond yield|dollar|nasdaq|gold|الذهب|ناسداك|البطالة|الناتج المحلي/.test(text)) return "medium";
+  if (/fomc|federal reserve|fed rate|interest rate decision|cpi|pce|nonfarm|payrolls|inflation report|central bank decision|الحرب|تصعيد عسكري|قرار الفائدة|الفيدرالي|التضخم|الوظائف الأمريكية|بيانات الوظائف|محضر الفيدرالي/.test(text)) return "high";
+  if (/jobs|unemployment|retail sales|gdp|pmi|ism|treasury yield|bond yield|dollar|nasdaq|gold|الذهب|ناسداك|الدولار|البطالة|الناتج المحلي/.test(text)) return "medium";
   return "low";
 }
 
@@ -41,6 +41,8 @@ function classifyAsset(title, fallback) {
   if (/gold|xauusd|bullion|الذهب/.test(text)) return "gold";
   if (/nasdaq|nas100|technology stocks|ناسداك/.test(text)) return "nasdaq";
   if (/dollar|dxy|treasury|fed|fomc|cpi|pce|nfp|inflation|الاحتياطي|الفيدرالي|التضخم|الدولار/.test(text)) return "macro";
+  if (fallback === "central-banks" || fallback === "us-data") return "macro";
+  if (fallback === "nasdaq-usd") return "nasdaq";
   return fallback;
 }
 
@@ -64,8 +66,12 @@ function parseFeed(xml, category) {
     if (source.startsWith("http://") || source.startsWith("https://")) {
       try { source = new URL(source).hostname.replace(/^www\./, ""); } catch (_) { source = "Google News"; }
     }
-    const cleanTitle = title.replace(/\s+-\s+https?:\/\/\S+$/i, "").replace(/\s+/g, " ").trim();
+    let cleanTitle = title.replace(/\s+-\s+https?:\/\/\S+$/i, "").replace(/\s+/g, " ").trim();
+    if (source && cleanTitle.toLowerCase().endsWith(" - " + source.toLowerCase())) {
+      cleanTitle = cleanTitle.slice(0, -(source.length + 3)).trim();
+    }
     if (!cleanTitle || !link || !Number.isFinite(publishedAt)) continue;
+    if (/basketball|football|soccer|lottery|casino|video game/i.test(cleanTitle)) continue;
     items.push({
       title: cleanTitle.slice(0, 260),
       url: link,
