@@ -69,6 +69,26 @@ function dashboardSelectedAccounts(){
  const selected=selector?.value||"all";
  return selected==="all"?eligible:eligible.filter(account=>account.id===selected);
 }
+function dashboardScopedTradeRows(){
+ const ids=new Set(dashboardSelectedAccounts().map(account=>account.id));
+ return (Array.isArray(trades)?trades:[]).filter(trade=>ids.has(trade.account_id));
+}
+function renderDashboardRecentTrades(rows){
+ const host=$("recentTrades");if(!host)return;
+ host.replaceChildren();
+ const recent=rows.slice().sort((a,b)=>new Date(b.closed_at||b.opened_at||b.created_at||0)-new Date(a.closed_at||a.opened_at||a.created_at||0)).slice(0,5);
+ if(!recent.length){host.className="empty";host.textContent="لا توجد صفقات تجريبية بالدولار لعرضها حالياً.";return;}
+ host.className="dashboard-recent-list";
+ recent.forEach(trade=>{
+  const card=document.createElement("div");card.className="dashboard-recent-item";
+  const details=document.createElement("div");details.className="dashboard-recent-details";
+  const symbol=document.createElement("strong");symbol.textContent=trade.symbol||"—";
+  const meta=document.createElement("span");meta.textContent=(String(trade.direction||"—").toUpperCase())+" · "+(trade.closed_at?"مغلقة":"مفتوحة");
+  details.append(symbol,meta);
+  const result=document.createElement("b");const value=Number(trade.profit_loss)||0;result.textContent=trade.closed_at?dashboardMoney(value):"مفتوحة";result.className=value>0?"positive":value<0?"negative":"neutral";
+  card.append(details,result);host.appendChild(card);
+ });
+}
 function dashboardPeriodRows(rows){
  const selector=$("dashboardPeriodFilter");
  const days=Number(selector?.value||0);
@@ -121,7 +141,7 @@ function updateDashboard(){
  refreshDashboardAccountOptions();
  const scopedAccounts=dashboardSelectedAccounts();
  const accountIds=new Set(scopedAccounts.map(account=>account.id));
- const scopedRows=(Array.isArray(trades)?trades:[]).filter(trade=>accountIds.has(trade.account_id));
+ const scopedRows=dashboardScopedTradeRows();
  const allClosed=getClosedTrades(scopedRows);
  const periodClosed=dashboardPeriodRows(allClosed);
  const metrics=getTradeMetrics(periodClosed);
@@ -159,7 +179,8 @@ function updateDashboard(){
   else status.textContent=scopedAccounts.length+" حساب تجريبي · "+scopedRows.length+" صفقة مسجلة";
  }
  renderAnalyticsCharts(periodClosed);
- if(typeof renderCalendar==="function")renderCalendar();
+ renderDashboardRecentTrades(scopedRows);
+ if(typeof renderTradingCalendar==="function")renderTradingCalendar();
 }
 document.addEventListener("DOMContentLoaded",()=>{
  $("dashboardAccountFilter")?.addEventListener("change",updateDashboard);

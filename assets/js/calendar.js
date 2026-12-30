@@ -22,7 +22,8 @@
   const tradeDate=t=>t.closed_at||t.opened_at||t.created_at;
   function calendarRows(){
     const market=$cal("calendarMarketFilter")?.value||"all";
-    return getClosedTrades(trades||[]).filter(t=>market==="all"||String(t.symbol||"").toUpperCase()===market);
+    const source=typeof window.dashboardScopedTradeRows==="function"?window.dashboardScopedTradeRows():(trades||[]);
+    return getClosedTrades(source).filter(t=>market==="all"||String(t.symbol||"").toUpperCase()===market);
   }
   function hijriParts(date){
     const parts=new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(date);
