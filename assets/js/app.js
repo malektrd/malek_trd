@@ -70,6 +70,7 @@ function goPage(page){
 
  if(page==="home"){updateDashboard();}
  if(page==="news"&&typeof loadMarketNews==="function")loadMarketNews();
+ if(page==="news"&&typeof loadUpcomingEvents==="function")loadUpcomingEvents();
  if(page==="accounts")loadTradingAccounts();
  if(page==="trades")loadTrades();
  if(page==="analytics")calculateAnalytics();
