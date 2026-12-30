@@ -166,7 +166,7 @@ module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
 
   try {
-    const results = await Promise.all(FEEDS.map(async feed => {
+    const results = await Promise.allSettled(FEEDS.map(async feed => {
       const query = encodeURIComponent(feed.query + " when:7d");
       const url = "https://news.google.com/rss/search?q=" + query + "&hl=" + feed.locale + "&gl=" + feed.region + "&ceid=" + feed.edition;
       const response = await fetch(url, {
@@ -176,9 +176,12 @@ module.exports = async function handler(req, res) {
       if (!response.ok) throw new Error("News feed unavailable");
       return parseFeed(await response.text(), feed.category);
     }));
+    const successfulFeeds = results.filter(result => result.status === "fulfilled");
+    const failedFeeds = results.length - successfulFeeds.length;
+    if (!successfulFeeds.length) throw new Error("All market news feeds unavailable");
 
     const seen = new Set();
-    const articles = results.flat().filter(article => {
+    const articles = successfulFeeds.flatMap(result => result.value).filter(article => {
       const key = article.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 100);
       if (!key || seen.has(key)) return false;
       seen.add(key);
@@ -189,6 +192,8 @@ module.exports = async function handler(req, res) {
       articles,
       updatedAt: new Date().toISOString(),
       source: "Google News RSS",
+      feedsAvailable: successfulFeeds.length,
+      feedsUnavailable: failedFeeds,
       note: "Impact and asset sentiment are rule-based headline assessments, not forecasts or trading recommendations."
     });
   } catch (error) {
