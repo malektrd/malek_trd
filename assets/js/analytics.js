@@ -175,7 +175,18 @@ let tradingScoreChartInstance = null;
 let analyticsEquityInstance = null;
 let analyticsOutcomeInstance = null;
 
+function dashboardChartTheme(){
+ const light=document.documentElement.dataset.theme==="light";
+ return light?{
+  text:"#526b73",muted:"#71868c",grid:"rgba(37,75,82,.12)",tooltip:"#ffffff",tooltipText:"#193943",border:"#ffffff",
+  green:"#079b75",greenFill:"rgba(7,155,117,.18)"
+ }:{
+  text:"#91aab5",muted:"#c5d5dd",grid:"rgba(145,170,181,.12)",tooltip:"#071923",tooltipText:"#d7e4e9",border:"#081923",
+  green:"#00d6a0",greenFill:"rgba(0,214,160,.30)"
+ };
+}
 function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOutcome, sourceRows=getClosedTrades()) {
+  const chartTheme=dashboardChartTheme();
   const equityCanvas = document.getElementById(equityCanvasId);
   const outcomeCanvas = document.getElementById(outcomeCanvasId);
 
@@ -228,8 +239,8 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
 
   const ctx = equityCanvas.getContext("2d");
   const gradient = ctx.createLinearGradient(0, 0, 0, 280);
-  gradient.addColorStop(0, "rgba(0,214,160,0.30)");
-  gradient.addColorStop(1, "rgba(0,214,160,0)");
+  gradient.addColorStop(0, chartTheme.greenFill);
+  gradient.addColorStop(1, "rgba(7,155,117,0)");
 
   const equityChart = new Chart(ctx, {
     type: "line",
@@ -238,14 +249,14 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
       datasets: [{
         label: "صافي الربح التراكمي",
         data: equityValues,
-        borderColor: "#00d6a0",
+        borderColor: chartTheme.green,
         backgroundColor: gradient,
         fill: true,
         tension: 0.35,
         borderWidth: 3,
         pointRadius: sortedTrades.length > 25 ? 0 : 4,
         pointHoverRadius: 7,
-        pointBackgroundColor: "#00d6a0"
+        pointBackgroundColor: chartTheme.green
       }]
     },
     options: {
@@ -259,9 +270,9 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: "#071923",
-          titleColor: "#ffffff",
-          bodyColor: "#00d6a0",
+          backgroundColor: chartTheme.tooltip,
+          titleColor: chartTheme.tooltipText,
+          bodyColor: chartTheme.green,
           padding: 12,
           callbacks: {
             label: context =>
@@ -272,11 +283,11 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
       scales: {
         x: {
           grid: { display: false },
-          ticks: { color: "#91aab5" }
+          ticks: { color: chartTheme.text }
         },
         y: {
-          grid: { color: "rgba(145,170,181,0.12)" },
-          ticks: { color: "#91aab5" }
+          grid: { color: chartTheme.grid },
+          ticks: { color: chartTheme.text }
         }
       }
     }
@@ -291,7 +302,7 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
         backgroundColor: hasAnyOutcome
           ? ["#00d6a0", "#ff647c", "#8ba2b0"]
           : ["rgba(139,162,176,0.22)"],
-        borderColor: "#081923",
+        borderColor: chartTheme.border,
         borderWidth: 5,
         hoverOffset: hasAnyOutcome ? 8 : 0
       }]
@@ -305,7 +316,7 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
         legend: {
           position: "bottom",
           labels: {
-            color: "#d4e4e8",
+            color: chartTheme.text,
             usePointStyle: true,
             pointStyle: "circle",
             padding: 20
@@ -364,6 +375,7 @@ function tradingScoreMetrics(rows,accountsInScope){
  return {score,values,labels:["Win %","Profit factor","Avg win/loss","Recovery factor","Drawdown control","Consistency"],total:closed.length};
 }
 function renderTradingScore(rows=getClosedTrades(),accountsInScope=[]){
+ const chartTheme=dashboardChartTheme();
  const canvas=$("tradingScoreChart");
  const valueEl=$("tradingScoreValue");
  const meter=$("tradingScoreMeter");
@@ -376,8 +388,8 @@ function renderTradingScore(rows=getClosedTrades(),accountsInScope=[]){
   if(meter)meter.style.width="0%";
   if(caption)caption.textContent="لا توجد صفقات مغلقة كافية لاحتساب المؤشر.";
   tradingScoreChartInstance=new Chart(canvas.getContext("2d"),{
-   type:"radar",data:{labels:["Win %","Profit factor","Avg win/loss","Recovery factor","Drawdown control","Consistency"],datasets:[{data:[0,0,0,0,0,0],backgroundColor:"rgba(123,145,160,.08)",borderColor:"rgba(123,145,160,.45)",pointBackgroundColor:"#91aab5",pointRadius:2,borderWidth:2}]},
-   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{r:{min:0,max:100,ticks:{display:false,stepSize:20},grid:{color:"rgba(145,170,181,.12)"},angleLines:{color:"rgba(145,170,181,.12)"},pointLabels:{color:"#91aab5",font:{size:10}}}}}
+   type:"radar",data:{labels:["Win %","Profit factor","Avg win/loss","Recovery factor","Drawdown control","Consistency"],datasets:[{data:[0,0,0,0,0,0],backgroundColor:document.documentElement.dataset.theme==="light"?"rgba(7,126,96,.05)":"rgba(123,145,160,.08)",borderColor:chartTheme.grid,pointBackgroundColor:chartTheme.text,pointRadius:2,borderWidth:2}]},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{r:{min:0,max:100,ticks:{display:false,stepSize:20},grid:{color:chartTheme.grid},angleLines:{color:chartTheme.grid},pointLabels:{color:chartTheme.text,font:{size:10}}}}}
   });
   return;
  }
@@ -388,7 +400,7 @@ function renderTradingScore(rows=getClosedTrades(),accountsInScope=[]){
  tradingScoreChartInstance=new Chart(canvas.getContext("2d"),{
   type:"radar",
   data:{labels:result.labels,datasets:[{label:"Score",data:result.values,backgroundColor:"rgba(112,91,190,.22)",borderColor:"#8270ce",pointBackgroundColor:"#8270ce",pointBorderColor:"#fff",pointRadius:3,pointHoverRadius:5,borderWidth:2}]},
-  options:{responsive:true,maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{backgroundColor:"#071923",titleColor:"#fff",bodyColor:"#d7e4e9",callbacks:{label:context=>" "+context.label+": "+context.formattedValue+"/100"}}},scales:{r:{min:0,max:100,ticks:{display:false,stepSize:20},grid:{color:"rgba(145,170,181,.13)"},angleLines:{color:"rgba(145,170,181,.13)"},pointLabels:{color:"#aebec8",font:{size:10}}}}}
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{backgroundColor:chartTheme.tooltip,titleColor:chartTheme.tooltipText,bodyColor:chartTheme.text,callbacks:{label:context=>" "+context.label+": "+context.formattedValue+"/100"}}},scales:{r:{min:0,max:100,ticks:{display:false,stepSize:20},grid:{color:chartTheme.grid},angleLines:{color:chartTheme.grid},pointLabels:{color:chartTheme.text,font:{size:10}}}}}
  });
 }
 function tradeTimeParts(value){
@@ -401,6 +413,7 @@ function tradeTimeParts(value){
  return {x:hour+minute/60,label:String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0")};
 }
 function renderTradeTimePerformance(rows=getClosedTrades()){
+ const chartTheme=dashboardChartTheme();
  const canvas=$("tradeTimePerformanceChart");
  const empty=$("tradeTimePerformanceEmpty");
  if(!canvas||typeof Chart==="undefined")return;
@@ -427,15 +440,15 @@ function renderTradeTimePerformance(rows=getClosedTrades()){
   options:{
    responsive:true,maintainAspectRatio:false,animation:{duration:250},
    plugins:{
-    legend:{position:"bottom",labels:{color:"#c5d5dd",usePointStyle:true,pointStyle:"circle",padding:14,font:{size:10}}},
-    tooltip:{backgroundColor:"#071923",titleColor:"#fff",bodyColor:"#d7e4e9",padding:11,callbacks:{
+    legend:{position:"bottom",labels:{color:chartTheme.text,usePointStyle:true,pointStyle:"circle",padding:14,font:{size:10}}},
+    tooltip:{backgroundColor:chartTheme.tooltip,titleColor:chartTheme.tooltipText,bodyColor:chartTheme.text,padding:11,callbacks:{
      title:items=>items.length?items[0].raw.time+" · "+items[0].raw.symbol:"",
      label:context=>"صافي النتيجة: "+tradingMoney(context.parsed.y,"USD")
     }}
    },
    scales:{
-    x:{type:"linear",min:0,max:24,grid:{color:"rgba(145,170,181,0.10)"},ticks:{stepSize:4,color:"#91aab5",callback:value=>String(Math.floor(value)%24).padStart(2,"0")+":00"},title:{display:true,text:"وقت فتح الصفقة · توقيت الرياض",color:"#91aab5",font:{size:10}}},
-    y:{grid:{color:"rgba(145,170,181,0.12)"},ticks:{color:"#91aab5",callback:value=>tradingMoney(value,"USD")},title:{display:true,text:"صافي النتيجة (USD)",color:"#91aab5",font:{size:10}}}
+    x:{type:"linear",min:0,max:24,grid:{color:chartTheme.grid},ticks:{stepSize:4,color:chartTheme.text,callback:value=>String(Math.floor(value)%24).padStart(2,"0")+":00"},title:{display:true,text:"وقت فتح الصفقة · توقيت الرياض",color:chartTheme.text,font:{size:10}}},
+    y:{grid:{color:chartTheme.grid},ticks:{color:chartTheme.text,callback:value=>tradingMoney(value,"USD")},title:{display:true,text:"صافي النتيجة (USD)",color:chartTheme.text,font:{size:10}}}
    }
   }
  });
