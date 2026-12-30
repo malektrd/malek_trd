@@ -2369,3 +2369,24 @@ html[data-theme="light"] .news-bias.is-neutral{background:#f0f4f5;border-color:#
 @keyframes news-positive-pulse{0%,100%{box-shadow:0 0 0 0 rgba(22,163,112,0);background:rgba(22,163,112,.12)}50%{box-shadow:0 0 0 4px rgba(22,163,112,.13);background:rgba(22,163,112,.29)}}
 @keyframes news-negative-pulse{0%,100%{box-shadow:0 0 0 0 rgba(225,75,96,0);background:rgba(225,75,96,.12)}50%{box-shadow:0 0 0 4px rgba(225,75,96,.15);background:rgba(225,75,96,.30)}}
 @media(prefers-reduced-motion:reduce){.news-bias.is-blinking{animation:none!important}}
+
+
+/* Upcoming economic releases — MALEK TRD */
+.upcoming-events-panel{margin-bottom:18px}
+.upcoming-events-legend{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0;color:var(--muted,#91a7b0);font-size:11px}
+.upcoming-events-legend>span{display:inline-flex;align-items:center;gap:6px}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend-dot.is-positive{background:#25c58b;box-shadow:0 0 8px rgba(37,197,139,.55)}
+.legend-dot.is-negative{background:#ed6276;box-shadow:0 0 8px rgba(237,98,118,.55)}
+.legend-dot.is-neutral{background:#8b9da5}
+.upcoming-event-item{gap:12px}
+.upcoming-event-item .news-item-title{font-size:14px}
+.upcoming-event-time{color:var(--muted,#a0b4bc);font-size:12px;font-weight:650}
+.upcoming-event-values{display:flex;gap:9px;flex-wrap:wrap}
+.upcoming-event-value{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;background:rgba(128,158,169,.08);border:1px solid rgba(128,158,169,.14);font-size:11px}
+.upcoming-event-value small{color:var(--muted,#91a7b0)}
+.upcoming-event-value b{color:var(--text,#eaf1f3);font-variant-numeric:tabular-nums}
+html[data-theme="light"] .upcoming-event-time{color:#617780}
+html[data-theme="light"] .upcoming-event-value{background:#f3f7f6;border-color:#dce8e5}
+html[data-theme="light"] .upcoming-event-value b{color:#193943}
+@media(max-width:640px){.upcoming-events-legend{gap:9px}.upcoming-event-values{gap:6px}}
