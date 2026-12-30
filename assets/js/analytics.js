@@ -160,6 +160,7 @@ function updateDashboard(){
  }
  renderAnalyticsCharts(periodClosed);
  renderTradeTimePerformance(periodClosed);
+ renderTradingScore(periodClosed,scopedAccounts);
  if(typeof renderCalendar==="function")renderCalendar();
 }
 document.addEventListener("DOMContentLoaded",()=>{
@@ -170,6 +171,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 let equityChartInstance = null;
 let outcomeChartInstance = null;
 let tradeTimePerformanceChartInstance = null;
+let tradingScoreChartInstance = null;
 let analyticsEquityInstance = null;
 let analyticsOutcomeInstance = null;
 
@@ -333,6 +335,62 @@ function renderAnalyticsCharts(sourceRows=getClosedTrades()) {
   });
 }
 
+function clampScore(value){return Math.max(0,Math.min(100,Number.isFinite(value)?value:0));}
+function tradingScoreMetrics(rows,accountsInScope){
+ const closed=getClosedTrades(rows);
+ if(!closed.length)return null;
+ const metrics=getTradeMetrics(closed);
+ const dd=dashboardDrawdown(accountsInScope,closed);
+ const winScore=clampScore(metrics.winRate);
+ const pf=metrics.grossLoss>0?metrics.grossProfit/metrics.grossLoss:(metrics.grossProfit>0?10:0);
+ const profitFactorScore=clampScore(pf/(pf+1)*100);
+ const avgRatio=metrics.averageLoss>0?metrics.averageWin/metrics.averageLoss:(metrics.averageWin>0?10:0);
+ const avgWinLossScore=clampScore(avgRatio/(avgRatio+1)*100);
+ const recovery=dd.amount>0?Math.max(0,metrics.net)/dd.amount:(metrics.net>0?10:0);
+ const recoveryScore=clampScore(recovery/(recovery+1)*100);
+ const drawdownScore=clampScore(100-Math.min(100,dd.percent*4));
+ const dayResults=new Map();
+ closed.forEach(trade=>{
+  const raw=trade.closed_at||trade.opened_at||trade.created_at;
+  const date=new Date(raw);
+  if(Number.isNaN(date.getTime()))return;
+  const key=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+  dayResults.set(key,(dayResults.get(key)||0)+(Number(trade.profit_loss)||0));
+ });
+ const activeDays=[...dayResults.values()];
+ const consistencyScore=activeDays.length?clampScore(activeDays.filter(value=>value>0).length/activeDays.length*100):0;
+ const values=[winScore,profitFactorScore,avgWinLossScore,recoveryScore,drawdownScore,consistencyScore];
+ const score=values.reduce((sum,value)=>sum+value,0)/values.length;
+ return {score,values,labels:["Win %","Profit factor","Avg win/loss","Recovery factor","Drawdown control","Consistency"],total:closed.length};
+}
+function renderTradingScore(rows=getClosedTrades(),accountsInScope=[]){
+ const canvas=$("tradingScoreChart");
+ const valueEl=$("tradingScoreValue");
+ const meter=$("tradingScoreMeter");
+ const caption=$("tradingScoreCaption");
+ if(!canvas||typeof Chart==="undefined")return;
+ if(tradingScoreChartInstance){tradingScoreChartInstance.destroy();tradingScoreChartInstance=null;}
+ const result=tradingScoreMetrics(rows,accountsInScope);
+ if(!result){
+  if(valueEl)valueEl.textContent="—";
+  if(meter)meter.style.width="0%";
+  if(caption)caption.textContent="لا توجد صفقات مغلقة كافية لاحتساب المؤشر.";
+  tradingScoreChartInstance=new Chart(canvas.getContext("2d"),{
+   type:"radar",data:{labels:["Win %","Profit factor","Avg win/loss","Recovery factor","Drawdown control","Consistency"],datasets:[{data:[0,0,0,0,0,0],backgroundColor:"rgba(123,145,160,.08)",borderColor:"rgba(123,145,160,.45)",pointBackgroundColor:"#91aab5",pointRadius:2,borderWidth:2}]},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{r:{min:0,max:100,ticks:{display:false,stepSize:20},grid:{color:"rgba(145,170,181,.12)"},angleLines:{color:"rgba(145,170,181,.12)"},pointLabels:{color:"#91aab5",font:{size:10}}}}}
+  });
+  return;
+ }
+ const score=Math.round(result.score*10)/10;
+ if(valueEl)valueEl.textContent=score.toFixed(1);
+ if(meter)meter.style.width=score+"%";
+ if(caption)caption.textContent=score>=80?"أداء قوي وفق المؤشرات المسجلة.":score>=60?"أداء جيد مع فرص للتحسين.":score>=40?"أداء متوسط؛ راجع نقاط الضعف.":"الأداء يحتاج إلى مراجعة وإدارة مخاطر أكثر انضباطاً.";
+ tradingScoreChartInstance=new Chart(canvas.getContext("2d"),{
+  type:"radar",
+  data:{labels:result.labels,datasets:[{label:"Score",data:result.values,backgroundColor:"rgba(112,91,190,.22)",borderColor:"#8270ce",pointBackgroundColor:"#8270ce",pointBorderColor:"#fff",pointRadius:3,pointHoverRadius:5,borderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{backgroundColor:"#071923",titleColor:"#fff",bodyColor:"#d7e4e9",callbacks:{label:context=>" "+context.label+": "+context.formattedValue+"/100"}}},scales:{r:{min:0,max:100,ticks:{display:false,stepSize:20},grid:{color:"rgba(145,170,181,.13)"},angleLines:{color:"rgba(145,170,181,.13)"},pointLabels:{color:"#aebec8",font:{size:10}}}}}
+ });
+}
 function tradeTimeParts(value){
  const date=new Date(value);
  if(Number.isNaN(date.getTime()))return null;
