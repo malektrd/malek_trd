@@ -2390,3 +2390,8 @@ html[data-theme="light"] .upcoming-event-time{color:#617780}
 html[data-theme="light"] .upcoming-event-value{background:#f3f7f6;border-color:#dce8e5}
 html[data-theme="light"] .upcoming-event-value b{color:#193943}
 @media(max-width:640px){.upcoming-events-legend{gap:9px}.upcoming-event-values{gap:6px}}
+
+/* Two independent news markets */
+.saudi-news-panel{margin-top:18px}
+.saudi-news-panel .news-category{background:rgba(22,163,112,.12);border-color:rgba(22,163,112,.24);color:#51d9a8}
+html[data-theme="light"] .saudi-news-panel .news-category{background:#e8f6ef;border-color:#c5e7d5;color:#087e60}
