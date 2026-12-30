@@ -2357,9 +2357,15 @@ html[data-theme="light"] .market-news-risk-note strong{color:#936a1c}
  cursor:help;white-space:normal;
 }
 .news-bias.is-positive{background:rgba(22,163,112,.13);border-color:rgba(22,163,112,.24);color:#51d9a8}
+.news-bias.is-positive.is-blinking{animation:news-positive-pulse 1.35s ease-in-out infinite;}
 .news-bias.is-negative{background:rgba(225,75,96,.13);border-color:rgba(225,75,96,.24);color:#ff8b9b}
+.news-bias.is-negative.is-blinking{animation:news-negative-pulse 1.35s ease-in-out infinite;}
 .news-bias.is-neutral{background:rgba(130,151,161,.12);border-color:rgba(130,151,161,.2);color:#b1c0c7}
 html[data-theme="light"] .news-bias.is-positive{background:#e8f6ef;border-color:#c5e7d5;color:#087e60}
 html[data-theme="light"] .news-bias.is-negative{background:#fff0f2;border-color:#f0cfd6;color:#b83f56}
 html[data-theme="light"] .news-bias.is-neutral{background:#f0f4f5;border-color:#dce6e8;color:#617780}
 @media(max-width:640px){.news-bias{font-size:10px;padding:4px 7px}}
+
+@keyframes news-positive-pulse{0%,100%{box-shadow:0 0 0 0 rgba(22,163,112,0);background:rgba(22,163,112,.12)}50%{box-shadow:0 0 0 4px rgba(22,163,112,.13);background:rgba(22,163,112,.29)}}
+@keyframes news-negative-pulse{0%,100%{box-shadow:0 0 0 0 rgba(225,75,96,0);background:rgba(225,75,96,.12)}50%{box-shadow:0 0 0 4px rgba(225,75,96,.15);background:rgba(225,75,96,.30)}}
+@media(prefers-reduced-motion:reduce){.news-bias.is-blinking{animation:none!important}}
