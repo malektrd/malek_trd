@@ -56,48 +56,115 @@ function tradingPercent(value){
   return Number.isFinite(Number(value))?Number(value).toFixed(2)+"%":"—";
 }
 
-function updateDashboard(){
- const metrics=getTradeMetrics();
- const closed=getClosedTrades();
- const total=metrics.net;
- const winners=closed.filter(t=>Number(t.profit_loss)>0);
- const losers=closed.filter(t=>Number(t.profit_loss)<0);
-
- const losses=Math.abs(losers.reduce(
-  (sum,t)=>sum+Number(t.profit_loss),0
- ));
-
- const gains=winners.reduce(
-  (sum,t)=>sum+Number(t.profit_loss),0
- );
-
- const rate=metrics.winRate;
-
- const factor=losses===0?
-  (gains>0?"∞":"0"):(gains/losses).toFixed(2);
-
- const lossRate=metrics.total?losers.length/metrics.total*100:0;
- const totalProfitEl=$("totalProfit");
- const winRateEl=$("winRate");
- const factorEl=$("profitFactor");
- totalProfitEl.textContent=total.toFixed(2);
- totalProfitEl.classList.toggle("positive",total>0);
- totalProfitEl.classList.toggle("negative",total<0);
- totalProfitEl.classList.toggle("neutral",total===0);
- winRateEl.textContent=rate.toFixed(1)+"%";
- winRateEl.classList.toggle("positive",metrics.total>0&&rate>50);
- winRateEl.classList.toggle("negative",metrics.total>0&&rate<50);
- winRateEl.classList.toggle("neutral",!metrics.total||rate===50);
- $("winRateDetail").textContent=rate.toFixed(1)+"%";
- $("lossRate").textContent=lossRate.toFixed(1)+"%";
- $("totalTrades").textContent=metrics.total;
- factorEl.textContent=factor;
- factorEl.classList.toggle("positive",gains>losses);
- factorEl.classList.toggle("negative",gains<losses);
- factorEl.classList.toggle("neutral",gains===losses);
-
- renderAnalyticsCharts();
+function dashboardDemoUsdAccounts(){
+ return (Array.isArray(accounts)?accounts:[]).filter(account=>{
+  const type=String(account.account_type||"").trim().toLowerCase();
+  const currency=String(account.currency||"USD").trim().toUpperCase();
+  return (type.includes("demo")||type.includes("تجريبي"))&&currency==="USD";
+ });
 }
+function dashboardSelectedAccounts(){
+ const eligible=dashboardDemoUsdAccounts();
+ const selector=$("dashboardAccountFilter");
+ const selected=selector?.value||"all";
+ return selected==="all"?eligible:eligible.filter(account=>account.id===selected);
+}
+function dashboardPeriodRows(rows){
+ const selector=$("dashboardPeriodFilter");
+ const days=Number(selector?.value||0);
+ if(!days)return rows;
+ const cutoff=Date.now()-days*86400000;
+ return rows.filter(trade=>{
+  const stamp=new Date(trade.closed_at||trade.opened_at||trade.created_at||0).getTime();
+  return Number.isFinite(stamp)&&stamp>=cutoff;
+ });
+}
+function dashboardMoney(value){
+ return tradingMoney(value,"USD");
+}
+function dashboardDrawdown(accountsInScope,rows){
+ const ids=new Set(accountsInScope.map(account=>account.id));
+ const events=getClosedTrades(rows).filter(t=>ids.has(t.account_id)).map(t=>({
+  date:new Date(t.closed_at||t.opened_at||t.created_at||0).getTime(),
+  value:Number(t.profit_loss)||0
+ })).filter(event=>Number.isFinite(event.date)).sort((a,b)=>a.date-b.date);
+ let equity=accountsInScope.reduce((sum,account)=>sum+(Number(account.initial_balance)||0),0);
+ let peak=equity,maxAmount=0,maxPercent=0;
+ for(const event of events){
+  equity+=event.value;
+  peak=Math.max(peak,equity);
+  const amount=Math.max(0,peak-equity);
+  maxAmount=Math.max(maxAmount,amount);
+  if(peak>0)maxPercent=Math.max(maxPercent,amount/peak*100);
+ }
+ return {amount:maxAmount,percent:maxPercent};
+}
+function refreshDashboardAccountOptions(){
+ const selector=$("dashboardAccountFilter");
+ if(!selector)return;
+ const previous=selector.value||"all";
+ const eligible=dashboardDemoUsdAccounts();
+ selector.replaceChildren();
+ const all=document.createElement("option");
+ all.value="all";
+ all.textContent="جميع الحسابات التجريبية";
+ selector.appendChild(all);
+ eligible.forEach(account=>{
+  const option=document.createElement("option");
+  option.value=account.id;
+  option.textContent=account.account_name||account.broker||"حساب تداول";
+  selector.appendChild(option);
+ });
+ selector.value=eligible.some(account=>account.id===previous)?previous:"all";
+}
+function updateDashboard(){
+ refreshDashboardAccountOptions();
+ const scopedAccounts=dashboardSelectedAccounts();
+ const accountIds=new Set(scopedAccounts.map(account=>account.id));
+ const scopedRows=(Array.isArray(trades)?trades:[]).filter(trade=>accountIds.has(trade.account_id));
+ const allClosed=getClosedTrades(scopedRows);
+ const periodClosed=dashboardPeriodRows(allClosed);
+ const metrics=getTradeMetrics(periodClosed);
+ const allMetrics=getTradeMetrics(allClosed);
+ const initialCapital=scopedAccounts.reduce((sum,account)=>sum+(Number(account.initial_balance)||0),0);
+ const gains=allMetrics.grossProfit;
+ const losses=allMetrics.grossLoss;
+ const returnPercent=initialCapital>0?allMetrics.net/initialCapital*100:0;
+ const transactions=(Array.isArray(accountTransactions)?accountTransactions:[]).filter(tx=>accountIds.has(tx.account_id));
+ const deposits=transactions.filter(tx=>tx.transaction_type==="deposit").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
+ const withdrawals=transactions.filter(tx=>tx.transaction_type==="withdrawal").reduce((sum,tx)=>sum+Math.abs(Number(tx.amount)||0),0);
+ const balanceReady=accountTransactionsLoaded===true;
+ const currentBalance=balanceReady?initialCapital+allMetrics.net+deposits-withdrawals:null;
+ const drawdown=dashboardDrawdown(scopedAccounts,scopedRows);
+ const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ const setMoneyClass=(id,value)=>{const el=$(id);if(!el)return;el.classList.toggle("positive",value>0);el.classList.toggle("negative",value<0);el.classList.toggle("neutral",value===0);};
+ setText("dashboardInitialCapital",dashboardMoney(initialCapital));
+ setText("dashboardCurrentBalance",balanceReady?dashboardMoney(currentBalance):"—");
+ setText("dashboardBalanceCaption",balanceReady?"يشمل نتائج التداول والإيداعات والسحوبات":"تعذر تأكيد سجل الحركات المالية");
+ setText("totalProfit",dashboardMoney(metrics.net));
+ setMoneyClass("totalProfit",metrics.net);
+ setText("dashboardReturn",tradingPercent(returnPercent));
+ setMoneyClass("dashboardReturn",returnPercent);
+ setText("winRate",tradingPercent(metrics.winRate));
+ setText("winRateDetail",metrics.wins+" صفقة");
+ setText("lossRate",metrics.losses+" صفقة");
+ setText("totalTrades",String(metrics.total));
+ setText("profitFactor",losses>0?(metrics.grossProfit/losses).toFixed(2):(gains>0?"∞":"—"));
+ setText("dashboardDrawdown",scopedAccounts.length?dashboardMoney(drawdown.amount):"—");
+ setText("dashboardDrawdownCaption",scopedAccounts.length?tradingPercent(drawdown.percent)+" من رأس المال":"لا توجد حسابات تجريبية بالدولار");
+ const status=$("dashboardDataStatus");
+ if(status){
+  if(!scopedAccounts.length)status.textContent="لا توجد حسابات Demo بعملة USD في قاعدة البيانات.";
+  else if(!accountTransactionsLoaded)status.textContent="تم تحميل الحسابات والصفقات؛ بيانات الحركات المالية غير مكتملة.";
+  else status.textContent=scopedAccounts.length+" حساب تجريبي · "+scopedRows.length+" صفقة مسجلة";
+ }
+ renderAnalyticsCharts(periodClosed);
+ if(typeof renderCalendar==="function")renderCalendar();
+}
+document.addEventListener("DOMContentLoaded",()=>{
+ $("dashboardAccountFilter")?.addEventListener("change",updateDashboard);
+ $("dashboardPeriodFilter")?.addEventListener("change",updateDashboard);
+},{once:true});
 
 let equityChartInstance = null;
 let outcomeChartInstance = null;
@@ -250,7 +317,7 @@ function buildChartsForPair(equityCanvasId, outcomeCanvasId, prevEquity, prevOut
   return { equity: equityChart, outcome: outcomeChart };
 }
 
-function renderAnalyticsCharts() {
+function renderAnalyticsCharts(sourceRows=getClosedTrades()) {
   requestAnimationFrame(() => {
     const res = buildChartsForPair(
       "equityChart",
