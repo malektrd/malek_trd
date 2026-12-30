@@ -51,14 +51,15 @@ function evaluateAssetBias(title, asset) {
   const text = String(title || "").toLowerCase();
   const rules = asset === "gold" ? {
     positive: [
-      /gold (?:prices? )?(?:rises?|gains?|jumps?|surges?|rallies|climbs?|advances?)/,
+      /gold (?:prices? )?(?:rises?|gains?|jumps?|surges?|rallies|climbs?|advances?|hits? (?:a )?record highs?)/,
       /bullion (?:rises?|gains?|jumps?|surges?)/,
       /weaker dollar|dollar falls?|dollar slides?|yields? (?:fall|drop|decline)|treasury yields? (?:fall|drop)/,
       /rate cuts?|cut interest rates?|dovish|easing|lower interest rates?/,
       /safe haven|geopolitical tensions?|war escalat|military escalation|central bank gold buying/,
-      /الذهب.{0,24}(?:يرتفع|يصعد|يقفز|يكسب|مكاسب|ارتفاع|صعود)/,
-      /(?:ارتفاع|صعود|مكاسب|قفزة).{0,24}الذهب/,
-      /ضعف الدولار|تراجع الدولار|انخفاض العوائد|خفض الفائدة|تيسير نقدي|طلب الملاذ الآمن|تصعيد عسكري|توترات جيوسياسية|شراء البنوك المركزية للذهب/
+      /الذهب.{0,30}(?:يرتفع|يصعد|يقفز|يكسب|مكاسب|ارتفاع|صعود|أعلى مستوى|قمة قياسية|مستوى قياسي)/,
+      /(?:ارتفاع|صعود|مكاسب|قفزة|أعلى مستوى|قمة قياسية).{0,30}الذهب/,
+      /ضعف الدولار|تراجع الدولار|انخفاض العوائد|خفض الفائدة|تيسير نقدي|طلب الملاذ الآمن|تصعيد عسكري|توترات جيوسياسية|شراء البنوك المركزية للذهب/,
+/الدولار.{0,30}(?:يتراجع|ينخفض|يهبط|يفقد|أدنى مستوى)/
     ],
     negative: [
       /gold (?:prices? )?(?:falls?|drops?|slides?|declines?|sinks?|retreats?)/,
@@ -66,16 +67,16 @@ function evaluateAssetBias(title, asset) {
       /rate hikes?|hike interest rates?|hawkish|higher interest rates?/,
       /الذهب.{0,24}(?:يتراجع|يهبط|ينخفض|يخسر|خسائر|هبوط|انخفاض)/,
       /(?:تراجع|هبوط|انخفاض|خسائر).{0,24}الذهب/,
-      /قوة الدولار|ارتفاع الدولار|صعود الدولار|ارتفاع العوائد|رفع الفائدة|تشديد نقدي/
+      /قوة الدولار|ارتفاع الدولار|صعود الدولار|ارتفاع العوائد|رفع الفائدة|تشديد نقدي|الدولار.{0,30}(?:أعلى مستوى|يرتفع|يصعد|يقوى|يتعافى|مكاسب)/
     ]
   } : {
     positive: [
-      /nasdaq.{0,35}(?:rises?|gains?|jumps?|surges?|rallies|climbs?)/,
-      /stocks? (?:rally|rise|gain|jump|surge)|tech shares? (?:rise|gain|rally)/,
+      /nasdaq.{0,35}(?:rises?|gains?|jumps?|surges?|rallies|climbs?|hits? (?:a )?record highs?)/,
+      /stocks? (?:rally|rise|gain|jump|surge)|tech shares? (?:rise|gain|rally)|wall street (?:rallies|rises?)/,
       /earnings? (?:beat|top estimates)|strong corporate earnings|risk appetite improves/,
       /rate cuts?|dovish|easing|yields? (?:fall|drop|decline)/,
-      /ناسداك.{0,24}(?:يرتفع|يصعد|يقفز|مكاسب|ارتفاع|صعود)/,
-      /(?:ارتفاع|صعود|مكاسب|قفزة).{0,24}ناسداك/,
+      /ناسداك.{0,30}(?:يرتفع|يصعد|يقفز|مكاسب|ارتفاع|صعود|أعلى مستوى|قمة قياسية)/,
+      /(?:ارتفاع|صعود|مكاسب|قفزة|أعلى مستوى|قمة قياسية).{0,30}ناسداك/,
       /الأسهم الأمريكية ترتفع|أسهم التكنولوجيا ترتفع|نتائج الشركات تتجاوز التوقعات|انخفاض العوائد|خفض الفائدة|تحسن شهية المخاطرة/
     ],
     negative: [
@@ -86,7 +87,7 @@ function evaluateAssetBias(title, asset) {
       /war escalat|military escalation|geopolitical tensions?|market uncertainty/,
       /ناسداك.{0,24}(?:يتراجع|يهبط|ينخفض|خسائر|هبوط|انخفاض)/,
       /(?:تراجع|هبوط|انخفاض|خسائر).{0,24}ناسداك/,
-      /الأسهم الأمريكية تتراجع|أسهم التكنولوجيا تهبط|مخاوف الركود|حرب تجارية|رسوم جمركية|ارتفاع العوائد|رفع الفائدة|تصعيد عسكري|توترات جيوسياسية/
+      /الأسهم الأمريكية تتراجع|أسهم التكنولوجيا تهبط|مخاوف الركود|حرب تجارية|رسوم جمركية|ارتفاع العوائد|رفع الفائدة|تصعيد عسكري|توترات جيوسياسية|الدولار.{0,30}(?:أعلى مستوى|يرتفع|يصعد|يقوى|يتعافى)/
     ]
   };
   const positiveHits = rules.positive.filter(pattern => pattern.test(text)).length;
