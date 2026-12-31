@@ -75,7 +75,7 @@ module.exports = async function handler(req, res) {
     if (!connections?.length) return res.status(409).json({ error: "No X account is connected" });
     const connection = connections[0];
     const due = await db(supabaseUrl, serviceKey,
-      "x_post_queue?status=eq.queued&scheduled_at=lte." + encodeURIComponent(new Date().toISOString()) + "&select=id,text,attempts&order=scheduled_at.asc&limit=10");
+      "x_post_queue?status=eq.queued&scheduled_at=lte." + encodeURIComponent(new Date().toISOString()) + "&select=id,text,image_url,attempts&order=scheduled_at.asc&limit=10");
     for (const post of (due || [])) {
       summary.processed++;
       const claim = await db(supabaseUrl, serviceKey, "x_post_queue?id=eq." + post.id + "&status=eq.queued", {
@@ -85,10 +85,30 @@ module.exports = async function handler(req, res) {
       if (!claim?.length) { summary.skipped++; continue; }
       try {
         const access = await getAccessToken(connection, serviceKey, supabaseUrl);
-        const published = await fetch("https://api.twitter.com/2/tweets", {
+        let mediaIds;
+        if (post.image_url) {
+          const imageResponse = await fetch(post.image_url, { signal: AbortSignal.timeout(15000) });
+          if (!imageResponse.ok) throw new Error("Image download failed (" + imageResponse.status + ")");
+          const contentType = (imageResponse.headers.get("content-type") || "").split(";")[0].toLowerCase();
+          if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) throw new Error("Image must be JPEG, PNG, or WebP");
+          const imageBytes = Buffer.from(await imageResponse.arrayBuffer());
+          if (!imageBytes.length || imageBytes.length > 5 * 1024 * 1024) throw new Error("Image must be between 1 byte and 5 MB");
+          const upload = await fetch("https://api.x.com/2/media/upload", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + access, "Content-Type": "application/json" },
+            body: JSON.stringify({ media: imageBytes.toString("base64"), media_category: "tweet_image" }),
+            signal: AbortSignal.timeout(30000)
+          });
+          const uploaded = await upload.json().catch(() => ({}));
+          if (!upload.ok || !uploaded.data?.id) throw new Error("X media upload failed (" + upload.status + ")");
+          mediaIds = [String(uploaded.data.id)];
+        }
+        const tweetBody = { text: post.text };
+        if (mediaIds) tweetBody.media = { media_ids: mediaIds };
+        const published = await fetch("https://api.x.com/2/tweets", {
           method: "POST",
           headers: { Authorization: "Bearer " + access, "Content-Type": "application/json" },
-          body: JSON.stringify({ text: post.text }),
+          body: JSON.stringify(tweetBody),
           signal: AbortSignal.timeout(15000)
         });
         const result = await published.json().catch(() => ({}));
