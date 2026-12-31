@@ -2393,3 +2393,12 @@ html[data-theme="light"] .saudi-news-panel .news-category{background:#e8f6ef;bor
  .brand-social-links a{width:34px;height:34px;min-width:34px;}
  .brand-social-links svg{width:16px;height:16px;}
 }
+
+
+/* Social shortcuts inside the signed-in dashboard header. */
+#dashboard .dashboard-social-links{display:flex;align-items:center;gap:7px;direction:ltr;}
+#dashboard .dashboard-social-links a{width:34px;height:34px;min-width:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(0,214,160,.25);border-radius:10px;background:linear-gradient(145deg,rgba(0,214,160,.10),rgba(91,115,255,.08));color:#dce9f2;text-decoration:none;transition:transform .2s ease,border-color .2s ease,background .2s ease;}
+#dashboard .dashboard-social-links svg{width:16px;height:16px;fill:currentColor;}
+#dashboard .dashboard-social-links a:hover{color:#00d6a0;border-color:#00d6a0;background:rgba(0,214,160,.16);transform:translateY(-2px);}
+html[data-theme="light"] #dashboard .dashboard-social-links a{color:#41616a;background:#f0f8f5;border-color:#c9e5d9;}
+@media(max-width:700px){#dashboard .top-actions{flex-wrap:wrap;}#dashboard .dashboard-social-links{order:5;flex:0 0 100%;justify-content:flex-end;padding-top:3px;}}
