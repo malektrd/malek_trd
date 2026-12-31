@@ -68,7 +68,7 @@ module.exports = async function handler(req, res) {
       access_token_ciphertext: encrypt(tokens.access_token),
       refresh_token_ciphertext: tokens.refresh_token ? encrypt(tokens.refresh_token) : null,
       token_expires_at: new Date(Date.now() + Number(tokens.expires_in || 7200) * 1000).toISOString(),
-      scopes: typeof tokens.scope === "string" ? tokens.scope.split(/\\s+/).filter(Boolean) : (Array.isArray(tokens.scope) ? tokens.scope : []), connected_at: new Date().toISOString(), updated_at: new Date().toISOString()
+      scopes: typeof tokens.scope === "string" ? tokens.scope.split(/\s+/).filter(Boolean) : (Array.isArray(tokens.scope) ? tokens.scope : []), connected_at: new Date().toISOString(), updated_at: new Date().toISOString()
     };
     const save = await fetch(supabaseUrl.replace(/\/$/, "") + "/rest/v1/x_oauth_connections?on_conflict=provider", {
       method: "POST",
