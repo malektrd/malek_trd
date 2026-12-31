@@ -14,7 +14,7 @@
  function dateLabel(value){
   const date=new Date(value);
   if(!Number.isFinite(date.getTime()))return "وقت النشر غير متاح";
-  return new Intl.DateTimeFormat("ar-SA",{timeZone:"Asia/Riyadh",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:true}).format(date)+" · الرياض";
+  return new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{calendar:"gregory",timeZone:"Asia/Riyadh",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:true}).format(date)+" · الرياض";
  }
  function relativeLabel(value){
   const minutes=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/60000));
@@ -156,10 +156,10 @@
   if(!raw)return "الوقت غير محدد";
   const date=new Date(raw);
   if(!Number.isFinite(date.getTime()))return "موعد غير متاح";
-  const dateText=new Intl.DateTimeFormat("ar-SA",{timeZone:"Asia/Riyadh",weekday:"short",day:"numeric",month:"short"}).format(date);
+  const dateText=new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{calendar:"gregory",timeZone:"Asia/Riyadh",weekday:"short",day:"numeric",month:"short"}).format(date);
   const mode=String(event.timeMode||"").toLowerCase();
   if(["date","notime","tentative"].includes(mode))return dateText+" · الوقت غير مؤكد";
-  return dateText+" · "+new Intl.DateTimeFormat("ar-SA",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:true}).format(date)+" الرياض";
+  return dateText+" · "+new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn",{calendar:"gregory",timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:true}).format(date)+" الرياض";
  }
  function eventChip(asset,label,bias){
   const direction=["positive","negative","neutral"].includes(bias.direction)?bias.direction:"neutral";
