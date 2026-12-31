@@ -566,3 +566,28 @@ body{padding-bottom:58px}
 .top-profile-shortcut>i{position:absolute;bottom:0;right:0;width:10px;height:10px;border:2px solid #07151d;border-radius:50%;background:#00dfa0}
 .top-profile-shortcut:hover{transform:translateY(-2px) scale(1.04)!important;filter:brightness(1.12)}
 @media(max-width:700px){#dashboard main>.top{top:0;margin:-3px -3px 14px;padding:10px 11px}.dashboard-top-actions{gap:7px}.top-profile-shortcut{width:40px!important;height:40px!important;min-width:40px!important}}
+
+
+/* Compact social icons above MALEK TRD in customer sidebar */
+#dashboard aside.dashboard-sidebar .sidebar-social-links{
+ display:flex;align-items:center;justify-content:center;gap:10px;
+ padding:2px 8px 13px;margin:0 0 2px;
+ border-bottom:1px solid rgba(66,123,125,.22);
+}
+#dashboard aside.dashboard-sidebar .sidebar-social-links a{
+ width:29px;height:29px;display:grid;place-items:center;
+ border:1px solid rgba(0,214,160,.24);border-radius:9px;
+ color:#9bb9ba;background:linear-gradient(145deg,rgba(8,44,48,.9),rgba(7,24,33,.9));
+ transition:transform .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#dashboard aside.dashboard-sidebar .sidebar-social-links svg{width:14px;height:14px;fill:currentColor}
+#dashboard aside.dashboard-sidebar .sidebar-social-links a:hover{
+ color:#00e6a0;border-color:#00d6a0;transform:translateY(-2px);
+ box-shadow:0 5px 16px rgba(0,214,160,.15);
+}
+@media(max-width:900px){
+ #dashboard aside.dashboard-sidebar .sidebar-social-links{width:100%;order:0;padding:2px 8px 10px}
+}
+@media(max-width:700px){
+ #dashboard aside.dashboard-sidebar .sidebar-social-links{display:flex;width:auto;flex:0 0 auto;border:0;padding:0 7px;margin:0}
+}
