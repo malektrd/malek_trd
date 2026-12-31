@@ -33,11 +33,5 @@
         }
       ]
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/x/publish-due",
-      "schedule": "*/15 * * * *"
-    }
   ]
 }
