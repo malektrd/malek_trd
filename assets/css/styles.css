@@ -222,35 +222,25 @@ body{background:radial-gradient(ellipse at 50% 0%,#09212b 0%,#030b12 58%);color:
     height: 240px;
   }
 }
-.social-links {
-  display: flex;
-  gap: 10px;
-  margin: 18px 12px 12px;
-  direction: ltr;
+.brand-social-links,.social-links {
+  display:flex;align-items:center;justify-content:center;gap:7px;direction:ltr;
 }
-
-.social-links a {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 8px;
-  border: 1px solid rgba(0, 214, 160, 0.25);
-  border-radius: 12px;
-  background: rgba(0, 214, 160, 0.07);
-  color: #d4e4e8;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
-  transition: all 0.25s ease;
+.brand-social-links { margin-inline:12px; }
+.social-links { margin:16px 12px 12px; }
+.brand-social-links a,.social-links a {
+  width:32px;height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid rgba(0,214,160,.25);border-radius:10px;
+  background:linear-gradient(145deg,rgba(0,214,160,.10),rgba(91,115,255,.08));
+  color:#dce9f2;text-decoration:none;transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
 }
-
-.social-links a:hover {
-  background: rgba(0, 214, 160, 0.18);
-  border-color: #00d6a0;
-  color: #00d6a0;
-  transform: translateY(-2px);
+.social-links a { width:34px;height:34px;min-width:34px; }
+.brand-social-links svg,.social-links svg { width:15px;height:15px;fill:currentColor; }
+.brand-social-links a:hover,.social-links a:hover {
+  color:#00d6a0;border-color:#00d6a0;background:rgba(0,214,160,.16);
+  transform:translateY(-2px);box-shadow:0 5px 16px rgba(0,214,160,.12);
 }
+@media(max-width:900px){.brand-social-links{gap:5px;margin-inline:6px}.brand-social-links a{width:29px;height:29px;min-width:29px}.brand-social-links svg{width:13px;height:13px}}
+@media(max-width:560px){.brand-social-links{display:none}.social-links{justify-content:flex-start}}
 /* MALEK AI — interactive avatar assistant */
  
 #malekAIBox{
