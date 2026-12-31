@@ -63,7 +63,7 @@ async function getAccessToken(connection, serviceKey, supabaseUrl) {
 }
 module.exports = async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.X_CRON_SECRET || process.env.CRON_SECRET;
   const auth = String(req.headers.authorization || "");
   if (!secret || auth !== "Bearer " + secret) return res.status(401).json({ error: "Unauthorized" });
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
