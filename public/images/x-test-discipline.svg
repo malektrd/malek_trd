@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07131f"/><stop offset="1" stop-color="#142d3d"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d6a84d"/><stop offset="1" stop-color="#f4df9a"/></linearGradient></defs>
+<rect width="1200" height="675" fill="url(#bg)"/><g opacity=".13" stroke="#b8c6d1"><path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M0 600H1200"/><path d="M100 0V675M200 0V675M300 0V675M400 0V675M500 0V675M600 0V675M700 0V675M800 0V675M900 0V675M1000 0V675M1100 0V675"/></g>
+<path d="M80 455 L230 410 340 430 455 310 560 350 690 235 810 280 930 170 1100 205" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 455 L230 410 340 430 455 310 560 350 690 235 810 280 930 170 1100 205 L1100 570 L80 570Z" fill="#d6a84d" opacity=".08"/>
+<g fill="#d6a84d"><circle cx="455" cy="310" r="8"/><circle cx="690" cy="235" r="8"/><circle cx="930" cy="170" r="8"/></g>
+<text x="105" y="145" fill="#f5f7fa" font-family="Arial,sans-serif" font-size="58" font-weight="700">MALEK TRD</text>
+<text x="108" y="205" fill="#d6a84d" font-family="Arial,sans-serif" font-size="30" letter-spacing="5">TRADING • DISCIPLINE • RISK</text>
+<text x="108" y="535" fill="#f5f7fa" font-family="Arial,sans-serif" font-size="34" font-weight="600">الانضباط قبل الدخول</text>
+<text x="108" y="590" fill="#b8c6d1" font-family="Arial,sans-serif" font-size="22">اقرأ السيولة، انتظر التأكيد، واحمِ رأس مالك.</text>
+<rect x="80" y="625" width="1040" height="2" fill="#d6a84d" opacity=".7"/>
+</svg>
