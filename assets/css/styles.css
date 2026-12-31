@@ -591,3 +591,17 @@ body{padding-bottom:58px}
 @media(max-width:700px){
  #dashboard aside.dashboard-sidebar .sidebar-social-links{display:flex;width:auto;flex:0 0 auto;border:0;padding:0 7px;margin:0}
 }
+
+
+/* Restored homepage social icons */
+.site-header .brand-social-links{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto}
+.site-header .brand-social-links a{width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(0,214,160,.24);border-radius:9px;color:#a9c4c5;background:rgba(8,36,43,.72);transition:all .2s ease}
+.site-header .brand-social-links svg{width:16px;height:16px;fill:currentColor}
+.site-header .brand-social-links a:hover{color:#00e6a0;border-color:#00d6a0;transform:translateY(-2px);box-shadow:0 5px 16px rgba(0,214,160,.15)}
+.signup-captcha{margin:16px 0;padding:14px;border:1px solid rgba(148,163,184,.22);border-radius:12px;background:rgba(148,163,184,.06);text-align:start}
+.signup-captcha[hidden]{display:none!important}
+.signup-captcha>label{display:block;margin-bottom:10px;color:var(--text,#e8edf5);font-size:13px;font-weight:700}
+#turnstileWidget{min-height:65px;display:flex;justify-content:flex-start;align-items:center}
+#captchaHint{display:block;margin-top:7px;color:var(--muted,#9aa8b8);font-size:11px;line-height:1.5}
+@media(max-width:1100px){.site-header .brand-social-links{gap:5px}.site-header .brand-social-links a{width:28px;height:28px}}
+@media(max-width:760px){.site-header .brand-social-links{display:none}}
