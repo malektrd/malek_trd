@@ -11,11 +11,17 @@ module.exports = async function handler(req, res) {
   const rows = [];
   for (const item of items) {
     const text = typeof item?.text === "string" ? item.text.trim() : "";
-    const scheduled = Date.parse(item?.scheduled_at);
-    if (!text || [...text].length > 280 || !Number.isFinite(scheduled) || scheduled < now - 60000) {
-      return res.status(400).json({ error: "Each post needs text (1-280 characters) and a valid future scheduled_at timestamp" });
+    const imageUrl = typeof item?.image_url === "string" ? item.image_url.trim() : null;
+    let parsedImageUrl = null;
+    if (imageUrl) {
+      try { parsedImageUrl = new URL(imageUrl); } catch (_) { return res.status(400).json({ error: "image_url must be a valid HTTPS URL" }); }
+      if (parsedImageUrl.protocol !== "https:") return res.status(400).json({ error: "image_url must use HTTPS" });
     }
-    rows.push({ text, scheduled_at: new Date(scheduled).toISOString(), status: "queued" });
+    const scheduled = Date.parse(item?.scheduled_at);
+    if (!text || [...text].length > 160 || !Number.isFinite(scheduled) || scheduled < now - 60000) {
+      return res.status(400).json({ error: "Each post needs text (1-160 characters), optional HTTPS image_url, and a valid future scheduled_at timestamp" });
+    }
+    rows.push({ text, image_url: imageUrl, scheduled_at: new Date(scheduled).toISOString(), status: "queued" });
   }
   try {
     const response = await fetch(supabaseUrl.replace(/\/$/, "") + "/rest/v1/x_post_queue", {
