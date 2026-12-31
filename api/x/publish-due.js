@@ -25,8 +25,13 @@ async function db(url, serviceKey, path, options = {}) {
   const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/" + path, {
     ...options, headers: dbHeaders(serviceKey, options.headers || {})
   });
-  const body = response.status === 204 ? null : await response.json().catch(() => null);
-  if (!response.ok) throw new Error("Supabase request failed (" + response.status + ")");
+  const raw = response.status === 204 ? "" : await response.text().catch(() => "");
+  let body = null;
+  try { body = raw ? JSON.parse(raw) : null; } catch (_) { body = null; }
+  if (!response.ok) {
+    const detail = [body && body.message, body && body.code, body && body.hint].filter(Boolean).join(" | ").slice(0, 220);
+    throw new Error("Supabase request failed (" + response.status + ")" + (detail ? ": " + detail : ""));
+  }
   return body;
 }
 async function getAccessToken(connection, serviceKey, supabaseUrl) {
