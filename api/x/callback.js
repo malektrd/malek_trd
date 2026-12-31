@@ -26,7 +26,7 @@ module.exports = async function handler(req, res) {
     const [payload, signature] = raw.split(".");
     const secret = process.env.X_OAUTH_STATE_SECRET || "";
     const expected = crypto.createHmac("sha256", secret).update(payload || "").digest("base64url");
-    if (!payload || !signature || !secret || !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) {
+    if (!payload || !signature || !secret || signature.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) {
       return res.status(400).send("OAuth state validation failed. Start the connection again.");
     }
     const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
@@ -68,7 +68,7 @@ module.exports = async function handler(req, res) {
       access_token_ciphertext: encrypt(tokens.access_token),
       refresh_token_ciphertext: tokens.refresh_token ? encrypt(tokens.refresh_token) : null,
       token_expires_at: new Date(Date.now() + Number(tokens.expires_in || 7200) * 1000).toISOString(),
-      scopes: tokens.scope || [], updated_at: new Date().toISOString()
+      scopes: typeof tokens.scope === "string" ? tokens.scope.split(/\\s+/).filter(Boolean) : (Array.isArray(tokens.scope) ? tokens.scope : []), connected_at: new Date().toISOString(), updated_at: new Date().toISOString()
     };
     const save = await fetch(supabaseUrl.replace(/\/$/, "") + "/rest/v1/x_oauth_connections?on_conflict=provider", {
       method: "POST",
