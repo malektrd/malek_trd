@@ -65,6 +65,8 @@ function showLanding(){
 }
 function showAuth(mode="login"){
   authMode=mode;
+  $("headerLoginBtn")?.classList.toggle("is-selected",mode==="login");
+  $("headerSignupBtn")?.classList.toggle("is-selected",mode==="signup");
   $("landingPage").style.display="none";
   $("publicFooter").style.display="none";
   $("authBox").style.display="block";
