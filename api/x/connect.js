@@ -22,7 +22,7 @@ module.exports = async function handler(req, res) {
     const url = new URL("https://twitter.com/i/oauth2/authorize");
     url.search = new URLSearchParams({
       response_type: "code", client_id: clientId, redirect_uri: callbackUri(req),
-      scope: "tweet.read tweet.write users.read media offline.access",
+      scope: "tweet.read tweet.write users.read media.write offline.access",
       state, code_challenge: challenge, code_challenge_method: "S256"
     }).toString();
     return res.redirect(302, url.toString());
