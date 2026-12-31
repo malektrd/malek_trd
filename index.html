@@ -19,6 +19,11 @@
 <header class="site-header" id="publicHeader">
  <a class="brand" href="#home" style="text-decoration:none;color:#f4f8fb"><span class="brand-mark">◢</span><span>JAMACO<small>جماكو</small></span></a>
  <nav class="site-nav"><a href="#about">من نحن</a><a href="#services">الاشتراكات</a><a href="#services">التحليلات</a><a href="#services">الدورات</a><a href="#services">الأدوات</a><a href="#strategy">الاستراتيجية</a><a href="#home" style="color:var(--green)">الرئيسية</a></nav>
+ <div class="brand-social-links" aria-label="روابط MALEK TRD الاجتماعية">
+  <a href="https://x.com/lookh93" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.8 2h6.5l4.5 6.7L18.9 2Zm-1.1 18h1.7L7.2 3.9H5.4L17.8 20Z"/></svg></a>
+  <a href="https://www.tiktok.com/@jmalek9" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.1a7 7 0 0 1-4.3-1.5v8.1a6.2 6.2 0 1 1-6.2-6.2c.4 0 .8 0 1.2.1v3.4a2.9 2.9 0 1 0 2 2.7V2h3.1a7 7 0 0 0 4.2 4.2v.9Z"/></svg></a>
+  <a href="https://t.me/JAMCO123" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.6 3.4-3.3 16c-.2 1.1-.8 1.4-1.7.9l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.8 8.8-8c.4-.4-.1-.6-.6-.2L6.3 13.4l-4.7-1.5c-1-.3-1-1 .2-1.5L20.2 3c.9-.3 1.7.2 1.4.4Z"/></svg></a>
+ </div>
  <div class="header-actions"><button class="btn-outline" id="languageBtn" aria-label="تغيير اللغة">EN</button><button class="btn-outline" onclick="showAuth('login')">تسجيل الدخول</button><button class="btn-glow" onclick="showAuth('signup')">إنشاء حساب</button></div>
 </header>
 
@@ -41,6 +46,7 @@
  <p style="color:#aab5ca">منصة ذكاء وتحليل التداول — إحدى منتجات JAMACO</p>
  <input id="email" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
  <div class="password-field"><input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button id="togglePassword" type="button" aria-label="إظهار كلمة المرور" aria-pressed="false">◎</button></div>
+ <div id="signupCaptcha" class="signup-captcha" hidden><label data-ar="التحقق من أنك إنسان" data-en="Verify you are human">التحقق من أنك إنسان</label><div id="turnstileWidget"></div><small id="captchaHint" role="status">أكمل التحقق للمتابعة.</small></div>
  <button id="loginBtn" class="secondary">تسجيل الدخول</button>
  <button id="signupBtn">إنشاء حساب</button>
  <div id="message" class="message"></div>
