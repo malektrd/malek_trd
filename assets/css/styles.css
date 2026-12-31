@@ -2385,3 +2385,11 @@ html[data-theme="light"] .upcoming-event-value b{color:#193943}
 .saudi-news-panel{margin-top:18px}
 .saudi-news-panel .news-category{background:rgba(22,163,112,.12);border-color:rgba(22,163,112,.24);color:#51d9a8}
 html[data-theme="light"] .saudi-news-panel .news-category{background:#e8f6ef;border-color:#c5e7d5;color:#087e60}
+
+/* Keep social links visible on mobile */
+@media(max-width:560px){
+ .site-header{flex-wrap:wrap;}
+ .brand-social-links{display:flex!important;order:3;flex:0 0 100%;width:100%;justify-content:center;margin:4px auto 2px;gap:12px;}
+ .brand-social-links a{width:34px;height:34px;min-width:34px;}
+ .brand-social-links svg{width:16px;height:16px;}
+}
