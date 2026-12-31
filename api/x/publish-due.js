@@ -130,6 +130,6 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true, ...summary });
   } catch (error) {
     console.error("X publish cron failed:", error.message);
-    return res.status(500).json({ error: "Publishing job failed", ...summary });
+    return res.status(500).json({ error: "Publishing job failed", diagnostic: String(error.message || "unknown").slice(0, 160), ...summary });
   }
 };
