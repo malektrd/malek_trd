@@ -72,6 +72,8 @@ function showAuth(mode="login"){
   $("loginBtn").style.display=mode==="signup"?"none":"block";
   $("signupBtn").style.display=mode==="signup"?"block":"none";
   $("message").textContent="";
+  const captchaSection=$("signupCaptcha");if(captchaSection)captchaSection.hidden=false;
+  prepareSignupCaptcha();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -139,6 +141,37 @@ $("languageBtn").onclick=toggleLanguage;
 $("dashboardLanguageBtn")?.addEventListener("click",toggleLanguage);
 $("dashboardProfileShortcut")?.addEventListener("click",()=>goPage("profile"));
 
+// Cloudflare Turnstile human verification for Supabase Auth.
+const TURNSTILE_SITE_KEY = "0x4AAAAAAHCsqY9529HkDevy";
+let turnstileWidgetId=null, turnstileToken="", turnstileScriptPromise=null;
+function loadTurnstileApi(){
+ if(window.turnstile)return Promise.resolve(window.turnstile);
+ if(turnstileScriptPromise)return turnstileScriptPromise;
+ turnstileScriptPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.defer=true;
+  script.onload=()=>window.turnstile?resolve(window.turnstile):reject(new Error("Turnstile API unavailable"));
+  script.onerror=()=>reject(new Error("Could not load Turnstile"));document.head.appendChild(script);
+ });return turnstileScriptPromise;
+}
+function resetSignupCaptcha(){
+ turnstileToken="";const hint=$("captchaHint");
+ if(hint)hint.textContent=currentLanguage==="en"?"Complete the human check to continue.":"أكمل التحقق للمتابعة.";
+ if(turnstileWidgetId!==null&&window.turnstile){try{window.turnstile.reset(turnstileWidgetId);}catch(e){console.warn("Turnstile reset failed",e);}}
+}
+async function prepareSignupCaptcha(){
+ const section=$("signupCaptcha");if(!section)return;
+ section.hidden=false;resetSignupCaptcha();
+ try{
+  const api=await loadTurnstileApi();
+  if(turnstileWidgetId!==null){api.reset(turnstileWidgetId);return;}
+  turnstileWidgetId=api.render("#turnstileWidget",{sitekey:TURNSTILE_SITE_KEY,theme:"auto",
+   callback:token=>{turnstileToken=token;const h=$("captchaHint");if(h)h.textContent=currentLanguage==="en"?"Verification complete.":"تم التحقق بنجاح."},
+   "expired-callback":()=>resetSignupCaptcha(),
+   "error-callback":()=>{turnstileToken="";const h=$("captchaHint");if(h)h.textContent=currentLanguage==="en"?"Verification failed. Please try again.":"فشل التحقق؛ حاول مرة أخرى.";return true;}
+  });
+ }catch(error){const h=$("captchaHint");if(h)h.textContent=currentLanguage==="en"?"Could not load human verification. Check your connection and retry.":"تعذر تحميل التحقق البشري؛ تحقق من الاتصال ثم أعد المحاولة."}
+}
+
 // Authentication
 function getCredentials(){
  const email=$("email").value.trim();
@@ -164,7 +197,9 @@ $("signupBtn").onclick=async()=>{
 
  showMessage("جارٍ إنشاء الحساب...",true);
 
- const {data,error}=await db.auth.signUp(credentials);
+ if(!turnstileToken){showMessage("أكمل التحقق البشري أولاً.");return;}
+ const {data,error}=await db.auth.signUp({...credentials,options:{captchaToken:turnstileToken}});
+ resetSignupCaptcha();
 
  if(error){
   showMessage(error.message);
@@ -189,7 +224,9 @@ $("loginBtn").onclick=async()=>{
 
  showMessage("جارٍ تسجيل الدخول...",true);
 
- const {error}=await db.auth.signInWithPassword(credentials);
+ if(!turnstileToken){showMessage("أكمل التحقق البشري أولاً.");return;}
+ const {error}=await db.auth.signInWithPassword({...credentials,options:{captchaToken:turnstileToken}});
+ resetSignupCaptcha();
 
  if(error){
   showMessage(error.message);
